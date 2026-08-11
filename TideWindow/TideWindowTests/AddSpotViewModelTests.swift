@@ -88,20 +88,30 @@ struct AddSpotViewModelTests {
         #expect(outcomes.compactMap { $0 }.count == 1)
     }
 
-    @Test("isSubmitting is set synchronously so the button disables on the first tap")
-    func isSubmittingGuardsSynchronously() async {
-        let (sut, _) = makeSUT()
+    /// The in-flight guard must RELEASE. `isSubmitting` is cleared by `defer`,
+    /// so a later, legitimate save proceeds — a guard that latched would leave
+    /// the button permanently disabled after the first tap, which no other test
+    /// here would catch.
+    ///
+    /// (An earlier version of this test tried to assert the guard's synchrony by
+    /// racing `Task { save() }` against a direct `save()`. That depends on task
+    /// start ordering, which is not guaranteed, so it failed for a reason that
+    /// had nothing to do with the behaviour under test. The invariant it was
+    /// reaching for — exactly one write from two concurrent taps — is proven
+    /// above by `doubleTapWritesOneSpot`.)
+    @Test("The in-flight guard releases, so a later save still works")
+    func submissionGuardReleases() async {
+        let (sut, repository) = makeSUT()
         sut.coordinate = pin
         sut.name = "Cove B"
         await sut.bindStation()
 
-        let task = Task { await sut.save() }
-        // No await between the guard and the flag inside save(), so a second
-        // caller arriving now is rejected.
-        let duplicate = await sut.save()
-        _ = await task.value
+        _ = await sut.save()
+        #expect(sut.isSubmitting == false, "the guard must not latch")
 
-        #expect(duplicate == nil)
+        _ = await sut.save()
+        let saveCount = await repository.saveCallCount
+        #expect(saveCount == 2, "a second, non-concurrent save must be allowed")
     }
 
     // MARK: - R-4.1.1 free-tier cap
