@@ -1,0 +1,323 @@
+{
+  "_schema": "iOS Claude Code Framework — gate registry v1",
+  "_version": "v26.2",
+  "_why": [
+    "SINGLE SOURCE OF TRUTH for every gate. Before v26 there were two, and they disagreed.",
+    "quality-gates.md defined 18 numbered gates. ux-hig-enforcement.md defined 7 more.",
+    "The workflow slices enforced gates as INLINE UNNUMBERED PROSE ('GATE: Zero concrete types in Domain/').",
+    "scripts/conformance.sh section 3 proved the consequence: GATE 2,3,4,5,6,7 and 14 were defined in the",
+    "rules catalog and invoked BY NUMBER from nowhere. They were being enforced -- as restated prose in a",
+    "different file -- so nobody noticed the catalog had drifted into a parallel document. CI reasoned about",
+    "the numbers; the pipeline read the prose. That is the same dual-source shape as the v25.1 preset rename",
+    "and the v25.2 CLAUDE.md preset reference: two places to change, one gets changed.",
+    "In v26 this file is authoritative. quality-gates.md is prose ABOUT these entries, not a second definition.",
+    "Workflow slices cite gate ids. scripts/gate-run.sh executes any gate uniformly from this file.",
+    "conformance.sh validates registry <-> workflow <-> script existence in all directions."
+  ],
+  "_outcomes": {
+    "PASS": "exit 0 — the check ran and the condition held",
+    "FAIL": "exit 1 — the check ran and the condition did not hold",
+    "INCONCLUSIVE": "exit 78 — the check could NOT run (no host, no artifact, no toolchain). Never collapses to PASS. See scripts/lib/gate-preflight.sh"
+  },
+  "_types": {
+    "script": "a shell command that exits 0/1/78",
+    "prompt": "a single-turn model judgment via a type:prompt hook or subagent — for things a grep cannot decide",
+    "agent": "a full subagent dispatch returning a structured verdict",
+    "inline": "enforced by the phase task text itself; registry entry exists so it is countable and cannot silently vanish"
+  },
+  "gates": [
+    {
+      "id": "FW-1",
+      "name": "Compilation",
+      "phases": [
+        "all"
+      ],
+      "type": "script",
+      "blocking": true,
+      "check": "xcodebuild -scheme $SCHEME -destination 'generic/platform=iOS' build",
+      "pass": "zero errors, zero warnings (Swift 6 strict concurrency is a build setting since v25.1, so GATE 9 folded into this)"
+    },
+    {
+      "id": "FW-2",
+      "name": "SwiftLint",
+      "phases": [
+        "7"
+      ],
+      "type": "script",
+      "blocking": true,
+      "check": "swiftlint --strict",
+      "pass": "zero violations"
+    },
+    {
+      "id": "FW-3",
+      "name": "Test Coverage",
+      "phases": [
+        "4",
+        "7"
+      ],
+      "type": "script",
+      "blocking": true,
+      "check": "bash scripts/test-coverage.sh",
+      "pass": ">=80% line coverage; INCONCLUSIVE if no coverage report exists (v25.1 fixed this passing at zero tests)"
+    },
+    {
+      "id": "FW-4",
+      "name": "Force-Unwrap Ban",
+      "phases": [
+        "3",
+        "4"
+      ],
+      "type": "script",
+      "blocking": true,
+      "check": "bash scripts/ci-checks.sh --section force-unwrap",
+      "pass": "no ! outside tests and IBOutlets"
+    },
+    {
+      "id": "FW-5",
+      "name": "Security",
+      "phases": [
+        "7"
+      ],
+      "type": "script",
+      "blocking": true,
+      "check": "bash scripts/security-scan.sh",
+      "pass": "no secrets, no PII in logs, Keychain for credentials"
+    },
+    {
+      "id": "FW-6",
+      "name": "Accessibility",
+      "phases": [
+        "6"
+      ],
+      "type": "script",
+      "blocking": true,
+      "check": "bash scripts/ci-checks.sh --section a11y",
+      "pass": "VoiceOver labels, Dynamic Type, 44pt targets, contrast",
+      "v26_2_note": "P1-9: this entry claimed a contrast check since v25.x and `grep -in contrast scripts/ci-checks.sh` returned zero hits — WCAG AA was specified in PRD Section 19.3 and gate G-12 and enforced nowhere. scripts/contrast-check.sh now computes real ratios from the PRD Section 0.3 hex pairs (text pairs at 4.5:1 per WCAG 1.4.3, colorPrimary/colorAccent at 3.0:1 per 1.4.11) and run_a11y() calls it. Standalone, with a 78 path: bash scripts/ci-checks.sh --section contrast"
+    },
+    {
+      "id": "FW-7",
+      "name": "No Placeholder Text",
+      "phases": [
+        "11"
+      ],
+      "type": "script",
+      "blocking": true,
+      "check": "bash scripts/ci-checks.sh --section placeholders",
+      "pass": "no lorem ipsum, TODO, FIXME, TBD in shipped strings"
+    },
+    {
+      "id": "FW-8",
+      "name": "Architecture Compliance",
+      "phases": [
+        "3",
+        "4"
+      ],
+      "type": "script",
+      "blocking": true,
+      "check": "bash scripts/ci-checks.sh --section architecture",
+      "pass": "no SwiftUI import in ViewModel, no concrete types in Domain/, protocol==impl==mock counts",
+      "exceptions": "single-use signature components listed in design-direction.md survive the Phase 6 extract-to-Component sweep"
+    },
+    {
+      "id": "FW-9",
+      "name": "Swift 6 Concurrency",
+      "phases": [],
+      "type": "retired",
+      "blocking": false,
+      "retired_in": "v25.1",
+      "superseded_by": "FW-1",
+      "note": "kept in the registry deliberately. Deleting a retired id lets it be silently re-used later for something else."
+    },
+    {
+      "id": "FW-10",
+      "name": "UX Copy Compliance",
+      "phases": [
+        "4",
+        "6"
+      ],
+      "type": "script",
+      "blocking": true,
+      "check": "bash scripts/ci-checks.sh --section copy",
+      "pass": "none of the 7 banned literals; String(localized:) not NSLocalizedString"
+    },
+    {
+      "id": "FW-11",
+      "name": "Hardcoded UI Values Ban",
+      "phases": [
+        "4",
+        "6"
+      ],
+      "type": "script",
+      "blocking": true,
+      "check": "bash scripts/ci-checks.sh --section tokens",
+      "pass": "no .system(size:), no Color(red:), no magic padding — AppTheme tokens only"
+    },
+    {
+      "id": "FW-12",
+      "name": "Minimum Tap Target",
+      "phases": [
+        "4",
+        "6"
+      ],
+      "type": "script",
+      "blocking": true,
+      "check": "bash scripts/ci-checks.sh --section tap-targets",
+      "pass": "every interactive element >=44x44pt"
+    },
+    {
+      "id": "FW-13",
+      "name": "UX Psychology",
+      "phases": [
+        "4",
+        "6"
+      ],
+      "type": "prompt",
+      "blocking": true,
+      "check": ".claude/gates/prompts/ux-psychology.md",
+      "pass": "the screen's primary action is unambiguous and the cognitive load matches ux-behavior.md",
+      "v26_note": "was MANUAL self-attestation into CHECKPOINT.md — i.e. the model asserting it had checked. Now a real single-turn judgment that can return false."
+    },
+    {
+      "id": "FW-14",
+      "name": "Interaction Choreography",
+      "phases": [
+        "4",
+        "6"
+      ],
+      "type": "prompt",
+      "blocking": true,
+      "check": ".claude/gates/prompts/choreography.md",
+      "pass": "every state change is animated with an AppMotion token and the sequence reads as intentional",
+      "v26_note": "same upgrade as FW-13. Also: FW-14 != PRD-G-14. Different gates, different documents, colliding numbers — retained as a known hazard.",
+      "collides_with": "PRD-G-14 (Premium Aesthetic Direction Locked) in the PRD generator"
+    },
+    {
+      "id": "FW-15",
+      "name": "Design Direction Locked",
+      "phases": [
+        "2.5"
+      ],
+      "type": "script",
+      "blocking": true,
+      "check": "bash scripts/design-direction-check.sh",
+      "pass": "design-direction.md exists and is complete",
+      "satisfies": "PRD-G-14"
+    },
+    {
+      "id": "FW-16",
+      "name": "Visual Verification",
+      "phases": [
+        "4",
+        "6"
+      ],
+      "type": "script",
+      "blocking": true,
+      "check": "bash scripts/ui-visual-capture.sh $SCHEME $SCREEN",
+      "verify": "bash scripts/ui-visual-capture.sh --verify $SCREEN",
+      "pass": "4 renders captured AND READ; capturing is not verifying. TWO invocations: `check` captures, then you Read the four PNGs and fill MANIFEST.md, then `verify` reads the verdict back. The gate is not passed until `verify` exits 0.",
+      "v26_2_note": "P1-4: `check` alone wrote MANIFEST.md and exited 0 without ever reading its STATUS: line, so an unread capture and a read one were indistinguishable to every caller — and the compensating control (FW-18) was itself off the schedule (P0-2). `--verify` exits 1 on an unticked STATUS, 1 on FIX REQUIRED, 1 on a ticked PASS above a blank verdict table, and 78 when nothing has been captured yet.",
+      "v26_1_note": "F-02: until v26.1 this script never installed, launched or navigated anything — it screenshotted whatever was already on the simulator. Verified on a real macOS host (Xcode 26.3, iPhone 16 Pro / iOS 18.0): it asked for ProfileScreen and captured Apple Settings. Now build -> install -> launch -screen <name> -> assert frontmost -> capture.",
+      "v26_1_note_2": "F-07: sources scripts/lib/gate-preflight.sh. No xcrun / no bootable simulator / no baseline / no scheme now exit 78 INCONCLUSIVE. They exited 3 or 1, which this runner mapped to FAIL — a red UI gate for a host that never rendered a pixel."
+    },
+    {
+      "id": "FW-17",
+      "name": "Project Manifest In Sync",
+      "phases": [
+        "2",
+        "3"
+      ],
+      "type": "script",
+      "blocking": true,
+      "check": "test -f project.yml || { echo 'INCONCLUSIVE: no project.yml in this tree — there is no manifest to be out of sync with'; exit 78; }; command -v xcodegen >/dev/null 2>&1 || { echo 'INCONCLUSIVE: xcodegen is not installed — cannot regenerate the project to compare'; exit 78; }; xcodegen generate --spec project.yml && xcodebuild -list",
+      "pass": "generation succeeds and the scheme is listed; 78 if project.yml or xcodegen is absent"
+    },
+    {
+      "id": "FW-18",
+      "name": "Aesthetic Verdict",
+      "phases": [
+        "6",
+        "6.8"
+      ],
+      "type": "agent",
+      "blocking": true,
+      "agent": "ui-reviewer",
+      "check": ".claude/gates/prompts/aesthetic-verdict.md",
+      "pass": "PASS per screen: thesis expressed, zero anti-patterns, density matches, signature moment intact",
+      "note": "read-only subagent by construction — no Write, no Edit. The main loop writes state (single-writer rule).",
+      "depends_on": [
+        "FW-15",
+        "FW-16"
+      ],
+      "static_check": "bash scripts/ci-checks.sh --section tells",
+      "v26_5_note": "F-31. FW-18 stays type:agent — a verdict on composition needs rendered pixels. But it had no cheap half, so every generic screen cost a subagent dispatch to discover. `static_check` is a grep pass over the tells that are textually obvious: system-blue accent, stock bordered-prominent button, shadow(radius:), cliche hero symbol, purple/indigo gradient, plus warnings where the density and spacing decisions look unmade. Same split as FW-6: grep is the fast pre-filter, the real judgment is the authoritative half. Ported from the idea in pbakaus/impeccable (Apache 2.0); none of its 59 CSS detectors transfer, so these are rebuilt for SwiftUI."
+    },
+    {
+      "id": "FW-19",
+      "name": "Visual Language Locked",
+      "phases": [
+        "3.5"
+      ],
+      "type": "agent",
+      "blocking": true,
+      "agent": "ui-reviewer",
+      "check": ".claude/gates/prompts/vocabulary-lock.md",
+      "artifact_check": "bash scripts/design-vocabulary-check.sh",
+      "new_in": "v26.0",
+      "pass": "design-vocabulary.md exists, derived from rendered alternatives, with the losing directions recorded",
+      "why": "the generative gate. Everything before it was conformance — able to reject wrong, unable to produce distinctive. See docs/workflow/PHASE_3.5.md.",
+      "v26_2_note": "P2-10: `grep -rn design-vocabulary scripts/` returned zero. The binding output of the only generative gate was asserted by this entry and read by three gate prompts, and verified by nothing — while its sibling artifact design-direction.md had design-direction-check.sh since v25.0. `artifact_check` now validates the TASK_3.5.4 structure: 8 required sections, no pasted template placeholders, no non-falsifiable adjectives, >=2 measured pt values in Density, >=1 AppMotion token in Motion, >=1 REJECTED entry, >=6 rules. 78 when Phase 3.5 has not run (no simulator = no renders = no verdicts), never 0."
+    },
+    {
+      "id": "UX-3",
+      "name": "Apple HIG Compliance",
+      "phases": [
+        "4"
+      ],
+      "type": "inline",
+      "blocking": false,
+      "source": ".claude/rules/ux-hig-enforcement.md",
+      "note": "v26.1 F-10: blocking inline now returns 78, not 0. No automatable subset — HIG conformance is a judgment call against .claude/rules/ux-hig-enforcement.md.",
+      "v26_2_note": "P2-11: was blocking:true + type:inline, which gate-run.sh (correctly, since v26.1 F-10) answers with 78 INCONCLUSIVE because there is nothing to execute. Under --phase precedence WORST=78 unless a real FAIL exists, so every phase containing a UX-n gate could never report all-green — Phases 3 and 4, permanently. Non-blocking keeps the id countable and the phase task text still enforces it; what it stops is a permanent INCONCLUSIVE masquerading as an unmet blocking gate."
+    },
+    {
+      "id": "UX-4",
+      "name": "Motion Language",
+      "phases": [
+        "3",
+        "4"
+      ],
+      "type": "inline",
+      "blocking": false,
+      "source": ".claude/rules/ux-hig-enforcement.md",
+      "note": "Phase 3+ deliberately, NOT Phase 6 — motion is authored with the screen, not retrofitted onto it | v26.1 F-10: blocking inline now returns 78, not 0. Since v26.1 the token-drift half IS mechanically checkable: `bash scripts/ci-checks.sh --section motion-tokens` diffs UI/Theme/AppMotion.swift against the PRD's Motion Language System (0 in sync / 1 drifted / 78 not built). Run that first; the rest is judgment.",
+      "v26_2_note": "P2-11: was blocking:true + type:inline, which gate-run.sh (correctly, since v26.1 F-10) answers with 78 INCONCLUSIVE because there is nothing to execute. Under --phase precedence WORST=78 unless a real FAIL exists, so every phase containing a UX-n gate could never report all-green — Phases 3 and 4, permanently. Non-blocking keeps the id countable and the phase task text still enforces it; what it stops is a permanent INCONCLUSIVE masquerading as an unmet blocking gate."
+    },
+    {
+      "id": "UX-5",
+      "name": "Zero-Ambiguity Copy",
+      "phases": [
+        "3",
+        "4"
+      ],
+      "type": "inline",
+      "blocking": false,
+      "source": ".claude/rules/ux-hig-enforcement.md",
+      "note": "v26.1 F-10: blocking inline now returns 78, not 0. FW-10 'UX Copy Compliance' greps the seven banned literals (bash scripts/ci-checks.sh --section copy); the remaining ambiguity is judgment.",
+      "v26_2_note": "P2-11: was blocking:true + type:inline, which gate-run.sh (correctly, since v26.1 F-10) answers with 78 INCONCLUSIVE because there is nothing to execute. Under --phase precedence WORST=78 unless a real FAIL exists, so every phase containing a UX-n gate could never report all-green — Phases 3 and 4, permanently. Non-blocking keeps the id countable and the phase task text still enforces it; what it stops is a permanent INCONCLUSIVE masquerading as an unmet blocking gate."
+    },
+    {
+      "id": "UX-6",
+      "name": "Edge-Case UX",
+      "phases": [
+        "4"
+      ],
+      "type": "inline",
+      "blocking": false,
+      "source": ".claude/rules/ux-hig-enforcement.md",
+      "note": "v26.1 F-10: blocking inline now returns 78, not 0. Edge-case coverage (EMPTY_FIRST_RUN / OFFLINE_READ / UNSAVED_CHANGES) is verified by reading the feature, not by a grep.",
+      "v26_2_note": "P2-11: was blocking:true + type:inline, which gate-run.sh (correctly, since v26.1 F-10) answers with 78 INCONCLUSIVE because there is nothing to execute. Under --phase precedence WORST=78 unless a real FAIL exists, so every phase containing a UX-n gate could never report all-green — Phases 3 and 4, permanently. Non-blocking keeps the id countable and the phase task text still enforces it; what it stops is a permanent INCONCLUSIVE masquerading as an unmet blocking gate."
+    }
+  ],
+  "_v26_2_gate_count_note": "26 -> 23. UX-1 and UX-2 were deleted as duplicates of FW-13 and FW-14 (their own notes said so: 'FW-13 UX Psychology is this same gate as type:prompt, with a dispatchable rubric'). UX-7 was deleted as a duplicate of FW-16 (its own 'duplicate_of' field said so). All three were blocking and permanently 78. The rubrics they pointed at are unchanged and still enforced — by FW-13, FW-14 and FW-16, which can actually return a verdict."
+}

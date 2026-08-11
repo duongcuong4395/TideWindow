@@ -1,0 +1,52 @@
+## Section 21 — ANALYTICS & INSTRUMENTATION
+
+> Gate G-13: every P0 event fires in the dashboard before passing. **All analytics are opt-in** (`UserSettings.analyticsOptIn`, default false); with the toggle off, no event leaves the device and the local ring buffer is used only for in-app diagnostics.
+
+### 21.1 Event Taxonomy
+
+> ⚠️ Every event uses an `AnalyticsEvent` enum case. Raw string tracking = FORBIDDEN. Names are snake_case and immutable after V1 launch. **No event carries a coordinate, a spot name, or a spot UUID** — spots are referenced by a per-install ordinal index.
+
+| Event Name | Trigger | Properties (key: type — definition) |
+|---|---|---|
+| `app_opened` | App foreground | `source: String` (direct \| widget \| live_activity \| notification \| deep_link \| spotlight \| quick_action), `session_id: UUID`, `spot_count: Int`, `entitlement: String` |
+| `onboarding_step_completed` | Each onboarding step | `step: Int` (1–3), `step_name: String`, `duration_ms: Int` |
+| `onboarding_completed` | Step 3 saved | `total_duration_ms: Int`, `used_location: Bool`, `preset_key: String` |
+| `spot_created` | A spot reaches `active` | `spot_index: Int`, `station_type: String` (harmonic \| subordinate), `station_distance_m: Int`, `binding_attempts: Int` |
+| `spot_binding_failed` | R-1.1.1 finds no station | `nearest_distance_m: Int` |
+| `windows_scored` | A scoring pass completes | `window_count: Int`, `spot_count: Int`, `go_count: Int`, `marginal_count: Int`, `skip_count: Int`, `tide_only_count: Int`, `duration_ms: Int`, `deadline_hit: Bool` |
+| `window_row_tapped` | A window row is opened | `verdict: String`, `score: Int`, `rank: Int`, `confidence: String` |
+| `window_armed` | R-3.1.1 succeeds | `score: Int`, `verdict: String`, `lead_minutes: Int`, `minutes_until_start: Int`, `live_activity_started: Bool` |
+| `window_disarmed` | User disarms | `reason: String` (manual \| replaced \| invalidated \| downgrade), `minutes_before_start: Int` |
+| `window_attendance_confirmed` | Outcome prompt answered — **the North Star numerator** | `attended: Bool`, `assessment: String?`, `score_at_arm: Int` |
+| `rule_edited` | Rule Editor saved | `is_custom: Bool`, `fields_changed: [String]`, `preview_pass_count: Int` |
+| `curve_scrubbed` | Scrub gesture ends | `duration_ms: Int`, `hours_traversed: Int` |
+| `refresh_triggered` | Pull-to-refresh or auto | `trigger: String` (manual \| foreground \| background), `spots_refreshed: Int`, `duration_ms: Int`, `deadline_hit: Bool`, `cache_bypassed: Bool` |
+| `paywall_viewed` | Paywall presented | `context: String` (spot_cap \| custom_rule \| horizon \| live_activity \| settings) |
+| `purchase_initiated` | Buy tapped | `product_id: String`, `price_usd: Double`, `currency: String`, `context: String` |
+| `purchase_completed` | StoreKit confirms | `product_id: String`, `transaction_id: String`, `price_usd: Double`, `is_trial: Bool` |
+| `error_occurred` | Any `AppError` thrown | `error_code: String` (ERR-XXX-000), `screen: String`, `is_retryable: Bool`, `retry_count: Int` |
+| `feature_flag_exposure` | A flag is evaluated | `flag_name: String`, `variant: String`, `install_id: UUID` |
+| `data_source_degraded` | A service falls back | `service: String` (coops \| metno \| overpass), `mode: String` (cached \| tide_only \| unavailable), `http_status: Int?` |
+
+### 21.2 Conversion Funnels
+
+| Funnel | Steps | Drop-off Alerts |
+|---|---|---|
+| **Activation (primary)** | `app_opened` → `onboarding_step_completed(1)` → `onboarding_step_completed(2)` → `onboarding_completed` → `windows_scored` (FVM) | Expected highest drop-off: **step 1 → step 2**, the station-binding bridge, which Section 5.6 flags as a Breaking mental-model delta. Alert if step-2 completion < 85%. Intervention: strengthen the step-2 explanatory copy, tracked as A/B hook `FeatureFlags.stationBridgeCopy` |
+| **Decision** | `app_opened` → `window_row_tapped` → `window_armed` | Alert if arm rate on GO verdicts < 25% |
+| **North Star closure** | `window_armed` → `window_attendance_confirmed` | Alert if the prompt response rate < 50% — an unanswered prompt means the North Star is unmeasurable, not that the window failed |
+| **Monetization** | `paywall_viewed` → `purchase_initiated` → `purchase_completed` | Alert if trial start < 15% of paywall views, or trial → paid < 8% |
+| **Trust (inverse funnel)** | `window_armed(verdict: go)` → `window_attendance_confirmed(assessment: worse_than_scored)` | This is the false-GO rate. Alert if > 15% over a rolling 50 windows — this is the single metric that predicts churn in this product |
+
+### 21.3 Feature Flags & A/B Tests
+
+| Flag Name | Variants | Hypothesis |
+|---|---|---|
+| `FeatureFlags.stationBridgeCopy` | `control` (short copy) / `variant_explanatory` (a diagram plus one sentence about why the station differs from the pin) | "Users exposed to the explanatory station-binding step will complete onboarding step 2 at a rate 10 points higher than control, because Section 5.6 identifies this as a Breaking mental-model delta and an unbridged Breaking delta is the highest-probability abandonment point in the flow." Primary metric: step-2 completion. Guardrails: total onboarding duration must not rise above 120 s median; step-3 completion must not fall. Minimum sample: 400 per variant |
+| `FeatureFlags.provenanceOnRow` | `control` (station chip only on Spot Detail) / `variant_row` (station name shown on the Windows row) | "Showing the station on the ranked row will raise arm rate among Coastal Surveyor-type users without lowering median time-to-decision, resolving JTBD conflict JC-001." Primary metric: arm rate. **Guardrail: median time-to-decision must not exceed 10 s** — if it does, the variant loses regardless of arm rate. Minimum sample: 300 per variant |
+| `FeatureFlags.defaultHorizonDays` | `control` (7) / `variant_14` (14 for free users) | "A 14-day free horizon raises D7 retention by surfacing more windows, without lowering trial starts, because the paid horizon value is the 10-year planning case, not the second week." Primary metric: D7 retention. Guardrail: `paywall_viewed(context: horizon)` must not fall by more than 20%. Minimum sample: 500 per variant |
+
+> Assignment is persisted in `KeychainKey.experimentAssignments` so it survives reinstall. Assignment occurs at first launch, before onboarding, and is emitted once as `feature_flag_exposure`.
+>
+> **Error telemetry:** every `error_occurred` event is aggregated by `error_code`. Alert thresholds: `ERR-FCT-001` (MET Norway 403) — **any occurrence at all pages immediately**, because a 403 means our own requests are non-compliant and the service can escalate to a block. `ERR-TID-001` > 20 occurrences in 15 minutes → CO-OPS availability incident. `ERR-OSM-001` > 50 in 60 minutes → switch the default Overpass instance. Any error code > 100 occurrences in 60 minutes → page.
+

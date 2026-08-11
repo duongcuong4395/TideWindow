@@ -1,0 +1,65 @@
+## Section 12 — SCREENS & NAVIGATION
+
+> Gate G-09: Every screen MUST have an AppRoute enum case. NO string-based NavigationLink anywhere in the codebase.
+
+### 12.1 AppRoute Enum
+
+```swift
+enum AppRoute: Hashable {
+  case windows                                            // Tab 1 root
+  case spotDetail(spotId: UUID, focusWindow: UUID?)       // from list, widget, Live Activity
+  case factorBreakdown(windowId: UUID)                    // sheet
+  case provenance(stationId: String)                      // sheet — station, datum, fetch times
+  case spots                                              // Tab 2 root
+  case addSpot(prefill: SpotPrefill?)                     // sheet, 3 steps
+  case stationPicker(spotId: UUID)                        // push within addSpot or from detail
+  case accessPoints(spotId: UUID)                         // push from spotDetail
+  case ruleEditor(spotId: UUID)                           // sheet
+  case outcomePrompt(windowId: UUID)                      // sheet, medium detent
+  case settings                                           // Tab 3 root
+  case dataSources                                        // push from settings — attribution, R-4.2.1
+  case paywall(context: PaywallContext)                   // sheet, large detent
+  case onboarding(step: OnboardingStep)                    // fullScreenCover, first launch only
+}
+
+struct SpotPrefill: Hashable { let latitude: Double; let longitude: Double; let name: String? }
+enum PaywallContext: Hashable { case spotCap, customRule, horizon, liveActivity, settings }
+enum OnboardingStep: Int, Hashable { case placeSpot = 1, confirmStation = 2, choosePreset = 3 }
+```
+
+### 12.2 Screen Inventory
+
+| Screen | AppRoute | ViewModel | Entry Points | P0 ACs |
+|---|---|---|---|---|
+| Windows | `.windows` | `WindowsViewModel` | App launch, Tab 1, Tab 1 re-tap | E02-F02 AC1–AC12 |
+| Spot Detail | `.spotDetail(spotId:focusWindow:)` | `SpotDetailViewModel` | Window row tap, widget deep link, Live Activity tap, notification tap | E02-F01 AC11, E03-F01 AC11 |
+| Factor Breakdown | `.factorBreakdown(windowId:)` | `FactorBreakdownViewModel` | Tap any score | E02-F02 AC3 |
+| Provenance | `.provenance(stationId:)` | `ProvenanceViewModel` | Tap the station chip on any screen | E02-F03 AC5 |
+| Spots | `.spots` | `SpotsViewModel` | Tab 2, Tab 2 re-tap | E01-F01 AC1 |
+| Add Spot | `.addSpot(prefill:)` | `AddSpotViewModel` | "+" on Spots, onboarding step 1, deep link | E01-F01 AC1–AC12 |
+| Station Picker | `.stationPicker(spotId:)` | `StationPickerViewModel` | Add Spot step 2, "Change station" on Spot Detail | E01-F01 AC3, AC6 |
+| Access Points | `.accessPoints(spotId:)` | `AccessPointsViewModel` | Spot Detail section header tap | E01-F02 AC1–AC5 |
+| Rule Editor | `.ruleEditor(spotId:)` | `RuleEditorViewModel` | Spot Detail, "Loosen a rule" empty-state CTA | E04-F01 AC1–AC6 |
+| Outcome Prompt | `.outcomePrompt(windowId:)` | `OutcomeViewModel` | Automatic, on first foreground after a `completed` window | E02-F02 AC9 |
+| Settings | `.settings` | `SettingsViewModel` | Tab 3 | — |
+| Data Sources | `.dataSources` | `DataSourcesViewModel` | Settings row | R-4.2.1 |
+| Paywall | `.paywall(context:)` | `PaywallViewModel` | Any Pro-gated action, Settings | E04-F02 AC1–AC6 |
+| Onboarding | `.onboarding(step:)` | `OnboardingViewModel` | First launch only | E01-F01 AC11 |
+
+### 12.3 Navigation Flow
+
+| # | Flow | Presentation | Back Label | Notes |
+|---|---|---|---|---|
+| 1 | Launch → Onboarding (first launch only) | `.fullScreenCover` | N/A | Cannot swipe to dismiss; the only exit is completing step 3 or "Skip for now" on step 1, which lands on an empty Windows tab |
+| 2 | Windows → Spot Detail | push | "Windows" | Standard `NavigationStack` push |
+| 3 | Spot Detail → Access Points | push | "[Spot name]" | Truncated to 12 chars in the back button |
+| 4 | Spot Detail → Station Picker | push | "[Spot name]" | Re-binding a station voids that spot's windows (R-2.1.1 re-run) |
+| 5 | Any → Factor Breakdown | `.sheet([.medium])` | N/A | Dismiss: swipe-down or "Done". Not dirty-guarded — read-only |
+| 6 | Any → Provenance | `.sheet([.medium])` | N/A | Read-only; contains the outbound link to the NOAA station page |
+| 7 | Spots → Add Spot | `.sheet([.large])` | N/A | Dirty guard active (E01-F01 AC9) |
+| 8 | Spot Detail → Rule Editor | `.sheet([.large])` | N/A | Dirty guard active (E04-F01 AC3) |
+| 9 | Any Pro-gated action → Paywall | `.sheet([.large])` | N/A | `interactiveDismissDisabled(false)` — the paywall must always be escapable |
+| 10 | Foreground after a completed window → Outcome Prompt | `.sheet([.medium])` | N/A | No dirty guard by design (E02-F02 AC9); shown at most once per window |
+| 11 | Live Activity / widget / notification tap → Spot Detail | Root reset to `.windows`, then push `.spotDetail` | "Windows" | Deep link must land on content, not a tab root (HIG-03) |
+| 12 | Settings → Data Sources | push | "Settings" | Contains all three attributions and their licence links |
+

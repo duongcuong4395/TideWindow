@@ -1,0 +1,60 @@
+## Section 19 — ACCESSIBILITY SPECIFICATION
+
+> Gate G-12: VoiceOver order table correct per screen. 0 traps. Contrast ≥ 4.5:1. "Disabled" ≠ reduced motion. Audit on a physical device.
+
+### 19.1 VoiceOver Reading Order
+
+| Screen | VoiceOver Order (per element) | Label (exact text) | Trait |
+|---|---|---|---|
+| Windows | 1. Nav title / 2. Offline or stale banner (if present) / 3. Day header / 4. Window row (combined) / 5. …repeat rows / 6. Refresh hint | 1. "Windows" / 2. "Offline. Showing your last saved windows." / 3. "Thursday 6 August" / 4. "Cove B, go, score 82 of 100, 4:10 PM to 6:40 PM, falling tide, gust 9 knots from northwest" / 6. "Pull down to refresh" | 1. `.header` / 2. `.staticText` + announcement on appear / 3. `.header` / 4. `.button` |
+| Spot Detail | 1. Nav title / 2. Station chip / 3. Verdict summary / 4. Tide chart / 5. Scrub readout / 6. Factor breakdown link / 7. Access points section / 8. Arm button / 9. Attribution | 1. "[Spot name]" / 2. "Station Point Bonita, 9414815, 4.1 kilometres" / 3. "Go, score 82 of 100" / 4. "Tide curve, 4:10 PM to 6:40 PM window" / 5. "1.2 metres above M L L W, predicted, at 4:10 PM" / 6. "Score breakdown" / 7. "Access points, 3 items" / 8. "Arm Window" / 9. "Data sources" | 1. `.header` / 2. `.button` / 3. `.staticText` / 4. chart descriptor (Audio Graph rotor) / 5. `.staticText` `.updatesFrequently` / 6. `.button` / 7. `.header` / 8. `.button` / 9. `.button` |
+| Add Spot step 1 | 1. Nav title / 2. Cancel / 3. Step indicator / 4. Name field / 5. Search field / 6. Map / 7. Use my location (if permitted) / 8. Next | 1. "New Spot" / 2. "Cancel" / 3. "Step 1 of 3" / 4. "Spot name" / 5. "Search for a place" / 6. "Map. Pin at [latitude], [longitude]" / 7. "Use my location" / 8. "Next" | 1. `.header` / 2. `.button` / 3. `.staticText` / 4–5. text field / 6. `.allowsDirectInteraction` with a "Move pin" custom action / 7–8. `.button` |
+| Station Picker | 1. Nav title / 2. Station rows in ascending distance / 3. "Why this matters" footnote | 1. "Choose Station" / 2. "Point Bonita, 9414815, 4.1 kilometres, harmonic station, selected" / 3. "Tide predictions come from this station, not from your pin." | 1. `.header` / 2. `.button` + `.isSelected` / 3. `.staticText` |
+| Rule Editor | 1. Cancel / 2. Rule name / 3. Preview summary / 4. Stage control / 5. Gust comfort stepper / 6. Gust cutoff stepper / 7. "More conditions" disclosure / 8. Save | 2. "Rule name" / 3. "12 of the next 20 windows pass" / 4. "Tide stage, falling" / 5. "Comfortable gust limit" / 6. "Gust cutoff" / 7. "More conditions" / 8. "Save" | 4. `.button` / 5–6. `.adjustable` with mandatory `accessibilityValue` "[N] knots" / 7. `.button` + `.isExpanded` / 8. `.button` |
+| Paywall | 1. Close / 2. Context headline / 3. Plan picker / 4. Price and terms / 5. Start trial / 6. Restore / 7. Privacy and Terms links | 1. "Close" / 2. "Custom rules are part of TideWindow Pro" / 3. "Billing period, annual" / 4. "39 dollars 99 per year after a 7-day free trial" / 5. "Start 7-day free trial" / 6. "Restore Purchases" | 1,5,6. `.button` / 3. `.adjustable` / 4. `.staticText` |
+| Live Activity (Lock Screen) | 1. Combined element | "TideWindow. Cove B opens in 42 minutes. Score 82 of 100. Gust 9 knots from northwest." | `.staticText` `.updatesFrequently` — no button traits, matching HIG-03 |
+| Settings | 1. Nav title / 2. Units / 3. Arm lead time / 4. Horizon / 5. Subscription / 6. Data Sources / 7. Analytics opt-in | 2. "Units, imperial" / 3. "Alert lead time, 60 minutes" / 4. "Planning horizon, 7 days" / 7. "Share anonymous usage data, off" | 2–4. `.button` / 7. `.switch` with `accessibilityValue` |
+
+> **Focus-trap audit:** no screen in this app disables `.accessibilityHidden` on a container while presenting a modal; every sheet is dismissible by the VoiceOver escape gesture, including the paywall. The onboarding `fullScreenCover` is the only non-swipe-dismissible surface and exposes "Skip for now" on step 1 as its escape.
+
+### 19.2 Dynamic Type
+
+| Rule | Specification |
+|---|---|
+| Text styles | SwiftUI TextStyles only, `.largeTitle` → `.caption2`. No hardcoded sizes. Every screen tested at xSmall and AX5. |
+| Layout reflow | At `.accessibilityMedium` and above: `WindowRow` reflows from a single 64pt row to a two-line stacked layout with the `ScoreBar` moving below the spot name; the Windows day headers stop being sticky; the Rule Editor's side-by-side steppers stack vertically; the tide curve keeps its height and drops axis labels rather than shrinking type. |
+| Min size | `minimumScaleFactor(0.75)` permitted ONLY on the tab bar labels and the nav title, where truncation is worse than scaling. Never on a numeral. |
+| lineLimit | `lineLimit(nil)` for rationale strings and all body content. `lineLimit(1)` only on tab bar labels and nav titles. |
+| Fixed heights | FORBIDDEN on any container holding text. `rowHeight: 64pt` from Section 15.3 is a **minimum**, expressed as `.frame(minHeight: 64)`, never `.frame(height: 64)`. |
+
+### 19.3 Color Contrast Ratios
+
+| Element | Normal Contrast | Disabled Contrast | Verification Tool |
+|---|---|---|---|
+| Body text on background | ≥ 4.5:1 (WCAG AA) — measured 16.9:1 Light / 16.2:1 Dark | 3.0:1 minimum via `.opacity(0.38)` + `.allowsHitTesting(false)` | Xcode Accessibility Inspector |
+| Secondary text (units, datum, timestamps) | ≥ 4.5:1 — measured 5.1:1 Light / 8.4:1 Dark | N/A | Xcode Accessibility Inspector |
+| Headline / large text (≥ 18pt) | ≥ 3.0:1 | N/A | Contrast Analyser |
+| `ScoreBar` accent fill against `colorSurface` | ≥ 3.0:1 (non-text UI component) | 30% opacity for `.skip` rows — permitted because the verdict is ALSO carried by weight, position and symbol (AP-01), so opacity is never the sole channel | Xcode Accessibility Inspector |
+| `colorWarning` partial badge outline on `colorSurface` | ≥ 3.0:1 | N/A | Manual review |
+| Error state text | ≥ 4.5:1 | N/A | Xcode Accessibility Inspector |
+| Tide curve stroke on `colorBackground` | ≥ 3.0:1 | N/A | Manual review — the curve is meaningful, not decorative |
+
+> **No state in this app is conveyed by colour alone.** Verdict = bar length + weight + position + symbol. Staleness = badge text + timestamp, not a tint. Selected tab = `.fill` symbol variant + tint. Armed = `bolt.horizontal.fill` symbol + pinned position + label.
+
+### 19.4 Reduce Motion
+
+| Rule | Enforcement |
+|---|---|
+| Global env | `@Environment(\.accessibilityReduceMotion)` injected into every View using a spring or keyframe. Never checked inline inside a subview. |
+| Fallback | Every preset has a named alternative: `screenEnter`/`screenExit` → opacity crossfade at `AppDuration.fast`. `listItemAppear` → all rows appear simultaneously at t=0. `buttonPress` → opacity 1.0→0.85→1.0. `successBounce` → label crossfade, no scale. `verdictReveal` → bar set to final width instantly. `windowBandFill` → band renders at its correct current fraction, updating in discrete one-minute steps rather than continuously. `skeletonShimmer` → static `colorSkeleton` fill, no loop. `errorShake` → `colorWarning` border appears at `AppDuration.fast` with no translation. |
+| ❌ FORBIDDEN | "Disabled" is NOT a reduceMotion fallback. Every animation above has a *named alternative that still communicates the state change*. Disabled means non-interactive: `.opacity(0.38)` + `.allowsHitTesting(false)`, never a transparency trick to fake it. |
+| Also honoured | `@Environment(\.accessibilityDimFlashingLights)` — the Window Band's fill never pulses or flashes under any setting; it only advances. |
+
+### 19.5 Voice Control Labels
+
+| Rule | Spec |
+|---|---|
+| Unique action labels | Every actionable element on a screen has a unique `.accessibilityLabel`. On Windows, rows are labelled by spot name, so two spots may never share a name — enforced by validation in `AddSpotViewModel.save()` with copy "You already have a spot called [name]." |
+| Visible label match | The visible text and the `accessibilityLabel` match for every button: "Arm Window", "Add a Spot", "Pick another station", "Loosen a rule". Where a button is icon-only (the map pin control, the close ✕), the label is the action verb, not the symbol name. |
+| Image buttons | `StationChip`, `PartialBadge` and the scrub handle all carry full labels. The SF Symbol name is never used as a label. |
+

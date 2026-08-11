@@ -1,0 +1,45 @@
+## Section 13 — REUSABLE COMPONENT CATALOG
+
+> Gate G-08: Every UI pattern used ≥2 times MUST be in this section.
+
+### 13.1 UI Components
+
+| Component | Protocol / Type | States | Accessibility / Notes |
+|---|---|---|---|
+| `PrimaryButtonStyle` | `ButtonStyle` | `isLoading: Bool`, `isDisabled: Bool` | label = action verb + subject ("Arm Window", "Add a Spot"); hint = nil; trait = `.button`. `colorAccent` fill — the only accent element permitted per screen (0.5.3) |
+| `SecondaryButtonStyle` | `ButtonStyle` | `isDisabled: Bool` | Same label pattern; `colorSurface` fill + `colorBorder` hairline, never a shadow (AP-02) |
+| `ScoreBar` | `View` | `score: Int`, `verdict: Verdict`, `confidence: WindowConfidence` | `isAccessibilityElement = false` — the bar is combined into the parent row's element so VoiceOver reads "Score 82 of 100, go" once, not twice. Fill: `colorAccent` for `.go`, `colorTextSecondary` for `.marginal`, 30% opacity for `.skip` (AP-01) |
+| `VerdictLabel` | `View` | `verdict: Verdict` | Weight-and-position encoding, never colour alone (AP-01, G-12). `.headline` Semibold for `.go`; `.subheadline` Regular `colorTextSecondary` otherwise. Symbol: `checkmark.circle` / `minus.circle` / `xmark.circle`, all `.medium` |
+| `WindowRow` | `View` | `isArmed: Bool`, `isPressed: Bool` | `.accessibilityElement(children: .combine)`; label = "[Spot], [verdict], score [N] of 100, [start]–[end], [rationale]"; hint = "Double-tap to open"; trait = `.button` |
+| `TideCurveCanvas` | `View` | `scrubOffset: CGFloat?`, `bandFillFraction: Double` | `.accessibilityRepresentation` exposes an `AccessibilityChartDescriptor` so the curve is navigable with the VoiceOver Audio Graph rotor; the raw curve is not a static image |
+| `TideSkeletonView` | `View` | `phase: CGFloat` (0→1) | `isAccessibilityElement = false` (decorative). Flat baseline stroke that resolves into the curve — never a spinner (H-07) |
+| `PartialBadge` | `View` | `confidence: WindowConfidence` | label = "Tide only, no wind data" / "Data from [time]"; trait = `.staticText`; `colorWarning` outline, `.caption` |
+| `StationChip` | `View` | `isStale: Bool` | label = "Station [name], [id], [distance]"; hint = "Double-tap for datum and source"; trait = `.button` |
+| `MeasurementText` | `View` | `value: Double`, `unit: Unit`, `datum: String?`, `observedAt: Date?` | **Enforces AP-05.** Renders value with `.monospacedDigit()`, unit in `.footnote` `colorTextSecondary`, and combines value + unit + datum + timestamp into one accessibility element. No other component may render a bare numeral |
+| `EmptyStateView` | `View` | `appeared: Bool` | label = headline; hint = CTA description; trait = `.staticText`. Symbol always explicitly named — never "an appropriate icon" |
+| `ErrorStateView` | `View` | `error: AppError` | label = error description; hint = "Double-tap to retry"; trait = `.button` |
+| `OfflineBanner` | `View` | `isVisible: Bool` | `colorWarning`; VoiceOver announces once on appear via `.accessibilityAddTraits(.updatesFrequently)` and an `AccessibilityNotification.Announcement` |
+| `StepDots` | `View` | `current: Int`, `total: Int` | `.accessibilityValue("Step [current] of [total]")`, trait `.updatesFrequently` |
+| `ThresholdStepper` | `View` | `value: Double`, `range: ClosedRange<Double>` | `.accessibilityValue` MANDATORY: "[value] [unit]"; `.accessibilityAdjustableAction` wired to increment/decrement |
+| `BearingArcControl` | `View` | `centre: Double`, `arcWidth: Double` | `.accessibilityValue("Centre [N] degrees, arc [W] degrees"); two `.accessibilityAdjustableAction`s selected by a custom rotor, because a single adjustable cannot express two dimensions |
+| `ConfirmationDialogModifier` | `ViewModifier` | `isPresented: Bool` | Destructive button always last; Cancel always present; alert trait |
+| `ToastView` | `View` | `isVisible: Bool`, `message: String`, `style: .success/.warning/.error` | Auto-dismiss 4 s; VoiceOver announce on appear. `colorSuccess` permitted here — this is system feedback, not a verdict (0.5.3) |
+| `SurfaceTierModifier` | `ViewModifier` | `tier: SurfaceTier` (.base/.raised/.floating) | Enforces AP-02 in code: `.raised` applies fill + hairline and **cannot** apply a shadow; `.floating` applies material + shadow and **cannot** apply a border. The modifier is the only sanctioned way to style a surface |
+
+### 13.2 Service / Repository Protocols
+
+| Protocol | Key Methods | Impl Class | Mock Class / Injected via |
+|---|---|---|---|
+| `SpotRepository` | `fetchAll()` / `fetch(id:)` / `save(_:)` / `delete(id:)` / `archive(id:)` → `Result<T, AppError>` | `SwiftDataSpotRepository` | `MockSpotRepository` / `AppDependencies.spotRepository` |
+| `TidePredictionRepository` | `extremes(stationId:from:to:)` / `continuous(stationId:around:)` / `refresh(stationId:horizon:)` → `Result<[TideExtreme], AppError>` | `CoOpsTidePredictionRepository` | `MockTidePredictionRepository` / `AppDependencies.tideRepository` |
+| `ForecastRepository` | `samples(latitude:longitude:covering:)` / `invalidate(spotId:)` → `Result<[ForecastSample], AppError>` | `MetNoForecastRepository` (owns the compliant `User-Agent` and the 4-dp truncation — R-1.1.2) | `MockForecastRepository` / `AppDependencies.forecastRepository` |
+| `AccessPointRepository` | `points(near:radiusMeters:)` → `Result<[AccessPoint], AppError>` | `OverpassAccessPointRepository` | `MockAccessPointRepository` / `AppDependencies.accessPointRepository` |
+| `StationIndex` | `nearest(to:limit:)` / `station(id:)` / `refreshIndex()` → `Result<[Station], AppError>` | `BundledStationIndex` | `MockStationIndex` / `AppDependencies.stationIndex` |
+| `WindowDerivationUseCase` | `derive(extremes:rule:horizon:clock:)` → `[TideWindow]` — pure, no throws, no I/O | `WindowDerivationUseCaseImpl` | not mocked — tested directly / `AppDependencies.derivation` |
+| `ScoringUseCase` | `score(window:rule:samples:clock:)` → `ScoredResult` — pure, no throws, no I/O | `ScoringUseCaseImpl` | not mocked — tested directly / `AppDependencies.scoring` |
+| `LiveActivityService` | `arm(window:leadMinutes:)` / `disarm()` / `reconcile()` → `Result<Void, AppError>` | `ActivityKitLiveActivityService` | `MockLiveActivityService` / `AppDependencies.liveActivity` |
+| `NotificationScheduler` | `scheduleLeadOnly(for:leadMinutes:)` / `cancelAll()` / `pendingCount()` | `UNNotificationScheduler` | `MockNotificationScheduler` / `AppDependencies.notifications` |
+| `EntitlementService` | `current()` / `purchase(_:)` / `restore()` / `observeTransactions()` → `Result<Entitlement, AppError>` | `StoreKitEntitlementService` | `MockEntitlementService` / `AppDependencies.entitlement` |
+| `AnalyticsService` | `track(_ event: AnalyticsEvent)` | `LocalAnalyticsService` | `MockAnalyticsService` / `AppDependencies.analytics` |
+| `Clock` | `now: Date` | `SystemClock` | `FixedClock(at:)` / `AppDependencies.clock` — mandatory injection so every scoring test is deterministic |
+

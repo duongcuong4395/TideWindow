@@ -1,0 +1,14 @@
+{
+  "name": "ios-quality",
+  "version": "13.0.0",
+  "description": "Quality, accessibility and security skills for enterprise iOS teams (a11y auditors, debugger agent, bug-hunt swarm, perf/security audit)",
+  "author": {
+    "name": "iOS Claude Code Framework Team"
+  },
+  "keywords": [
+    "ios-accessibility", "swift-accessibility", "swiftui-accessibility-auditor",
+    "uikit-accessibility-auditor", "appkit-accessibility-auditor", "ios-debugger-agent",
+    "bug-hunt-swarm", "review-swarm", "perf-security-audit", "ios-simulator",
+    "orchestrate-batch-refactor", "swift-security-expert"
+  ]
+}

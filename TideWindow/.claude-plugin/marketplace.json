@@ -1,0 +1,32 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "ios-claude-code-framework",
+  "owner": {
+    "name": "iOS Claude Code Framework Team"
+  },
+  "metadata": {
+    "description": "Modular plugin bundles for the iOS Claude Code Framework — install only what your team needs.",
+    "version": "13.0.0",
+    "pluginRoot": "./plugins"
+  },
+  "plugins": [
+    {
+      "name": "ios-core",
+      "source": "./ios-core",
+      "description": "Core iOS development skills — essential for every iOS project",
+      "category": "development"
+    },
+    {
+      "name": "ios-quality",
+      "source": "./ios-quality",
+      "description": "Quality, accessibility and security skills for enterprise teams",
+      "category": "quality"
+    },
+    {
+      "name": "ios-release",
+      "source": "./ios-release",
+      "description": "Complete App Store Connect pipeline — 24 ASC skills",
+      "category": "release"
+    }
+  ]
+}

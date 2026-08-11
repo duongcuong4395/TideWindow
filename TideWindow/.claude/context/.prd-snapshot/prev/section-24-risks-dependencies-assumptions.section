@@ -1,0 +1,54 @@
+## Section 24 — RISKS, DEPENDENCIES & ASSUMPTIONS
+
+> Gate G-05: every risk has a concrete mitigation with an owner and a date. Risk Score = Likelihood × Impact (1–5).
+
+### 24.1 Risk Register
+
+| Risk ID | Category | Risk Description | L×I | Score | Concrete Mitigation (Owner, Date) |
+|---|---|---|---|---|---|
+| RK-01 | Technical | SwiftData CloudKit sync conflict rate rises on spots and rules edited across two devices | 3×3 | 9 | Implement the diff-and-choose conflict UI (ERR-SYN-001) rather than last-write-wins. Two-device conflict test suite before Phase 6. Owner: Dev Lead, 2026-09-25 |
+| RK-02 | Technical | iOS 18/19 breaking change in SwiftData or ActivityKit migration | 3×4 | 12 | Track Apple release notes weekly. Migration test suite in CI from Phase 3. Contingency: pin the SwiftData schema version and ship a `VersionedSchema` migration plan from day one. Owner: Dev Lead, 2026-08-31 |
+| RK-03 | Deadline | Phase 4 P0 features exceed estimate by > 30% for a solo developer | 4×5 | **20 🔴** | Sprint velocity tracked from Phase 3. Scope-cut plan in Section 23.3 with a defined cut order and a 5-working-day trigger, not a deadline-day trigger. The scoring engine is built and fully tested in Phase 2 before any UI, so the highest-risk logic is never the thing that slips. Owner: PO, from 2026-08-31 |
+| RK-04 | App Store | Rejection due to an incomplete or inaccurate Privacy Manifest | 2×5 | 10 | Section 20.4 checklist completed and cross-checked against the actual API usage by a build-time script before submit. TestFlight review pass first. Owner: PO + Dev, 2026-10-05 |
+| RK-05 | App Store | Screenshot or description rejection under Guideline 2.3 (accurate metadata) or 3.1.2 (subscription disclosure) | 2×3 | 6 | Review Guidelines 2.3 and 3.1.2 before creating assets; paywall shows price, period and terms without scrolling (E04-F02 AC5). Owner: PO, 2026-10-05 |
+| RK-06 | Security | Precise spot coordinates leak via logs, analytics, or the Spotlight index | 2×5 | 10 | `AppLogger` API makes a non-private coordinate log impossible to write; analytics carry no coordinate at any precision; Spotlight indexes name and station only (17.5). Unit test asserts no analytics event schema contains a latitude or longitude key. Owner: Security Lead, 2026-08-31 |
+| RK-07 | Business | An incumbent (Windy, Tides Near Me, Fishbrain) ships per-spot rules or a tide Live Activity during the V1 window | 3×3 | 9 | Accelerate FVM and ship the Live Activity in the MVP rather than deferring it. Differentiate on the rule engine and provenance depth, which is a slower thing to copy than a Lock Screen widget. Owner: PO, ongoing |
+| RK-08 | Team | Solo developer unavailable mid-project — the single largest structural risk in a one-person build | 3×5 | **15 🔴** | Doc-first: this PRD carries every architectural decision with its rationale, so the project is resumable by another developer without interviewing the author. No undocumented knowledge in the build. Owner: PO, ongoing |
+| RK-09 | Business | JTBD conflict JC-001 — the verdict-first surface underserves the Coastal Surveyor persona and the provenance-first surface slows the Window Chaser | 3×3 | 9 | Resolved by design (verdict on the row, provenance one tap down) and validated by A/B hook `FeatureFlags.provenanceOnRow` with a hard time-to-decision guardrail. Owner: PO, 2026-11-30 |
+| RK-10 | External API | **MET Norway blocks or throttles the app for TOS non-compliance** — a generic User-Agent, 5-decimal coordinates, or ignoring `Expires` all result in 403 and can escalate to a permanent ban | 2×5 | 10 | Three release-blocking unit tests: User-Agent is non-empty and contains a contact token; every outbound coordinate has ≤ 4 decimals; no request is issued before `expiresAt`. `ERR-FCT-001` pages on *any* production occurrence. If DAU passes 5,000, proactively contact MET Norway before the traffic arrives. Owner: Tech Lead, 2026-08-31 |
+| RK-11 | External API | CO-OPS throttles the app under load — the documented behaviour is that CO-OPS limits heavy query volume from a single customer with no published quota | 3×4 | 12 | 250 ms minimum spacing between successive calls (R-2.4.1), 7-day prediction cache, `application=TideWindow_iOS` identifier on every request so CO-OPS can identify and contact us rather than silently throttling. Alert on `ERR-TID-001` clustering. Owner: Tech Lead, 2026-08-31 |
+| RK-12 | External API | Overpass public instance load-sheds or becomes unavailable | 4×2 | 8 | Access points are architecturally off the critical path (ERR-OSM-001 degrades one section only). 90-day cache. A configurable instance list allows switching without a release. Owner: Dev Lead, 2026-09-21 |
+| RK-13 | Product | **False-GO trust collapse** — users act on a GO verdict, find bad conditions, and stop trusting the app. This is the churn mechanism identified in Section 5.3 | 3×5 | **15 🔴** | Verdict banding is conservative by construction: the hard gust cutoff overrides score (R-2.2.2), tide-only windows can never reach GO (R-2.2.3), and forecast older than 12 h caps at MARGINAL (R-2.5.2). The false-GO rate is a tracked inverse funnel (21.2) with a 15% alert threshold, measured over ≥ 50 armed windows before launch (Phase 8 exit). If it exceeds 20% in beta, the GO threshold rises from 70 to 78 before submission. Owner: PO, 2026-10-05 |
+| RK-14 | Product | The scoring weights (0.50 tide / 0.30 wind / 0.20 condition) do not match how users actually weigh these factors | 4×3 | 12 | The weights are stated openly in the Factor Breakdown sheet so users can see and challenge them. Beta cohort is asked to rate 20 windows blind and the results are regressed against the formula at Phase 8. Weights are a single constant in `ScoringUseCase` and changing them is a one-line change with full test coverage. Owner: PO, 2026-10-05 |
+| RK-15 | Legal | Attribution requirements for CC BY 4.0 (MET Norway) and ODbL (OpenStreetMap) are not met on the Live Activity and widget surfaces | 2×4 | 8 | Attribution carried in-app on every screen displaying that data (R-4.2.1), in Settings → Data Sources, and in the App Store description. The Live Activity/widget exemption is a deliberate interpretation logged as Q-006 for legal review before submission. Owner: PO, 2026-10-05 |
+
+> Risk Score: ≥15 = 🔴 Critical │ 10–14 = 🟡 High │ 6–9 = 🟠 Medium │ 1–5 = 🟢 Low
+
+### 24.2 Dependencies
+
+| Dependency | Type | Owner / Team | Risk if Delayed |
+|---|---|---|---|
+| NOAA CO-OPS Data Retrieval API | External API | NOAA CO-OPS | P0 blocked entirely — there is no fallback tide source for V1. Mitigation is the 7-day cache, not a substitute |
+| Bundled CO-OPS station index (build-time artifact) | Internal asset | Dev | Station binding fails offline and on first launch. Generated by a script from the CO-OPS Metadata API; must be regenerated monthly |
+| MET Norway Locationforecast 2.0 | External API | MET Norway | Scoring degrades to tide-only (R-2.2.3); the product still functions but the verdict never reaches GO, which materially weakens the value proposition |
+| Overpass API public instance | External API | OSM community / instance operators | E01-F02 only. No other feature blocked |
+| ActivityKit availability on device | Platform | Apple | E03-F01 degrades to arm-without-Activity (E03-F01 AC6). Not a release blocker |
+| App Store Connect subscription group configured | Internal | PO | E04-F02 blocked; paywall cannot load products. Must be configured by Phase 5 start |
+| App Group container (main app ↔ widget extension) | Internal | Dev | E03-F02 blocked; the widget cannot read cached data |
+| Privacy Policy + Support URLs live | Internal | PO | Submission blocked (Section 23.4) |
+
+### 24.3 Assumptions & Constraints
+
+| Category | Assumption / Constraint |
+|---|---|
+| Business Assumption | Users who already pay for a marine or weather app will pay $4.99/month for a rule engine that replaces a spreadsheet. Must hold for O3; unvalidated until Phase 8 beta (Q-004) |
+| Product Assumption | A weighted four-factor score is a good enough model of a decision that experts currently make holistically. Explicitly tested by RK-14's blind-rating exercise |
+| Technical Assumption | All three third-party services remain free and key-free through V1. If any introduces registration or pricing, the "no proxy server required" architecture assumption fails and a backend becomes necessary |
+| **Technical Constraint (hard)** | **MET Norway TOS:** identifying `User-Agent` with contact info mandatory; coordinates ≤ 4 decimals; `Expires`/`If-Modified-Since` caching mandatory; CC BY 4.0 attribution mandatory. Non-compliance is not a bug, it is a service ban |
+| **Technical Constraint (hard)** | **CO-OPS data-length limits:** high/low predictions 10 years, all other prediction intervals 1 year, 6-minute water level 1 month, 1-minute 4 days. `datum` mandatory on all water-level products. Subordinate stations support only `interval=hilo` |
+| **Technical Constraint (hard)** | **Overpass:** per-IP slot-based load shedding, no fixed published quota; fair-use guideline of roughly 10,000 requests and 1 GB per day; ODbL attribution mandatory |
+| Coverage Constraint | CO-OPS covers US coastal waters and the Great Lakes only. Any spot outside that coverage fails station binding by design (ERR-GEO-001), and the App Store description states the coverage limit in the first screen of text to avoid a misleading-metadata rejection |
+| Team Constraint | One developer, 5–6 weeks of build inside a ~9-week calendar. This is the basis of RK-03 and RK-08 |
+| Budget Constraint | $0 recurring infrastructure cost — no server, no third-party SDK, no proxy. Fixed costs are the Apple Developer Program fee and domain/hosting for the privacy and support pages |
+| Regulatory Constraint | No account and no first-party server means no GDPR controller obligations for user data in V1. Introducing spot sharing (Phase 2) changes this and must trigger a fresh privacy review |
+

@@ -1,0 +1,14 @@
+{
+  "name": "ios-release",
+  "version": "13.0.0",
+  "description": "Complete App Store Connect release pipeline — 24 ASC skills (build, TestFlight, submission, ASO, metadata, screenshots, pricing)",
+  "author": {
+    "name": "iOS Claude Code Framework Team"
+  },
+  "keywords": [
+    "asc-xcode-build", "asc-release-flow", "asc-testflight", "asc-submission-health",
+    "asc-aso-audit", "asc-shots-pipeline", "asc-metadata-sync", "asc-localize-metadata",
+    "asc-ppp-pricing", "asc-crash-triage", "asc-signing-setup", "asc-whats-new-writer",
+    "app-store-aso", "app-store-changelog"
+  ]
+}

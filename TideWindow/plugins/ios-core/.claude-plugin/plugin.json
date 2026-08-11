@@ -1,0 +1,12 @@
+{
+  "name": "ios-core",
+  "version": "13.0.0",
+  "description": "Core iOS development skills — essential for every iOS project (SwiftUI, Architecture, Concurrency, SwiftData, Testing)",
+  "author": {
+    "name": "iOS Claude Code Framework Team"
+  },
+  "keywords": [
+    "ios", "swiftui", "swift-architecture", "swift-concurrency", "swiftdata",
+    "core-data", "swift-testing", "swift-api-guidelines", "viewstate-pattern", "protocol-first"
+  ]
+}

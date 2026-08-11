@@ -1,0 +1,170 @@
+## Section 0 — DOCUMENT INDEX
+
+> Read this section first. Table 0.1 bridges old section numbers hardcoded in the Claude Code framework's rule/command files to where that content actually lives in this PRD (v6.3). Table 0.2 is a general content locator. Do NOT look up sections by number blindly without checking 0.1 first.
+
+### 0.1 Section Number Remapping
+
+| Framework reference says... | Actually located at... | Status |
+|---|---|---|
+| "PRD Section 3-4" — Domain Rules + Data Models | Section 9 (Domain Model) + Section 10 (Data Model) | Renumbered |
+| "PRD Section 5" — Feature description | Section 11 (Functional Requirements) | Renumbered |
+| "PRD Section 7" — Non-Functional Requirements / Performance | Section 20.1 (Performance) | Renumbered |
+| "PRD Section 12" — Reusable Components | Section 13 (Reusable Component Catalog) | Renumbered |
+| "PRD Section 13" — Animation & Emotion Contract | Section 14 (Motion Language & Emotion Contract) | Renumbered |
+| "PRD Section 14" — Security Contract | Section 20.2–20.4 (Security & Privacy, within NFRs) | Renumbered |
+| "PRD Section 15" — UX Psychology, JTBD, Cognitive Load | Section 5 (User Research & UX Psychology) | Renumbered |
+| "PRD Section 16" — Interaction Choreography | Section 16 (Interaction Choreography) | MATCH — no change |
+| "PRD Section 17" — Native iOS Integration | Section 17 (Native iOS Integration) | MATCH — no change |
+
+### 0.2 Content Locator Index
+
+| Content Item | Located in Section | Note |
+|---|---|---|
+| App Name and Bundle ID | Section 4 — App Overview (first rows) | Clear |
+| Tech Stack (Swift version, arch, IAP, offline) | Section 8 — Tech Stack (full table) | Clear |
+| Color Palette (primary, secondary, bg, accent) | Section 0.3 of this document | Clear |
+| Premium Aesthetic Direction (register, benchmarks, anti-patterns) | Section 0.5 of this document | Clear |
+| Data Models (entities, fields, relationships) | Section 9.1 (conceptual) + Section 10 (@Model code blocks) | Double-spec |
+| Domain Rules (window derivation, scoring formula, ranking) | Section 9.3 — Domain Rules (6-component format) | Clear |
+| Features (ID, name, priority, milestone) | Section 11 — Functional Requirements (EPIC/Feature format) | Clear |
+| Acceptance Criteria per feature | Section 11 — AC1–AC12 per P0 feature (12 mandatory edge cases) | Clear |
+| Animation and Emotion Contract | Section 14 — Motion Language and Emotion Contract | Clear |
+| Reusable Components and Service Protocols | Section 13.1 Components + Section 13.2 Service Protocols | Clear |
+| Security Contract (PII, Keychain, network) | Section 20.2 + Section 20.3 | Clear |
+| Third-party API terms of service obligations | Section 20.3 (Network Security) + Section 24.3 (Constraints) | Clear |
+| NFRs (performance targets, crash rate) | Section 20.1 — Performance (device model + measurement tool) | Clear |
+| UX Psychology and JTBD | Section 5.2 JTBD Canvas + Section 5.4 Cognitive Load Budget | Clear |
+| Milestones and Timeline | Section 23.1 Milestones (10 Phases) + Section 23.3 Roadmap | Clear |
+| AppRoute enum | Section 12.1 — AppRoute Enum (ready code block) | Code-ready |
+| AppError taxonomy (exact copy strings) | Section 9.4 — Error Taxonomy | Code-ready |
+| KeychainKey enum | Section 10.2 — KeychainKey Enum (ready code block) | Code-ready |
+| Analytics events | Section 21.1 — Event Taxonomy | Code-ready |
+| Privacy Manifest items | Section 20.4 — Privacy Manifest | Code-ready |
+
+### 0.3 Color Palette (for AppColors.swift)
+
+> 6-character hex codes, NO #. Every hex below traces to the colour-mood rationale in Section 0.5.3 — see the "Traces to" column. Verify contrast ratio ≥ 4.5:1 (WCAG AA) between colorTextPrimary and colorBackground. Tool: Xcode Accessibility Inspector.
+
+| Token Name | Light Mode (hex) | Dark Mode (hex) | Usage | Traces to 0.5.3 |
+|---|---|---|---|---|
+| colorPrimary | 0B5C7A | 4FC3E8 | Tide curve stroke, water-level values, NavigationBar tint, links | Primary hue family: marine cyan-blue = the water itself |
+| colorSecondary | 14708C | 6ABBD6 | Station chips, datum labels, secondary curve fills, segmented control | Same hue family, one step desaturated — hierarchy without a second hue |
+| colorBackground | F7F9FA | 0B1116 | Screen background — Tier 0 (base) | Cool-neutral, blue-shifted grey; dark base is the "recede" tier per HIG base/elevated |
+| colorSurface | FFFFFF | 151D23 | Spot rows, window cards, grouped content — Tier 1 (elevated) | Elevated-dark: hierarchy carried by background lightness, not shadow |
+| colorAccent | C25E00 | FFA94D | THE single accent. GO verdict bar, primary CTA, armed-window marker | Burnt amber = the only warm hue in a cold palette; reserved for "act on this" |
+| colorSuccess | 2E7D32 | 66BB6A | System feedback ONLY (save confirmed, sync complete) — never a verdict | Deliberately excluded from the verdict language (see anti-pattern AP-01) |
+| colorWarning | 9A6700 | E0B341 | Stale-data banner, partial-score badge, offline banner | Reserved for data-trust states only |
+| colorTextPrimary | 101619 | F2F6F8 | Body text, headlines, all numeric readouts (.label) | Near-black/near-white; maximum legibility for numbers read in low light |
+| colorTextSecondary | 5A6B73 | 9AA9B2 | Units, datums, timestamps, captions (.secondaryLabel) | Cool-neutral grey; every number's unit sits here, one tier down |
+| colorBorder | DDE4E8 | 273239 | Tier 1 hairline, dividers, input borders | The hairline IS the Tier 1 separator — Tier 1 never gets a shadow (AP-02) |
+| colorSkeleton | E9EEF1 | 1D262D | SkeletonView shimmer base (tide-baseline skeleton) | One step off colorSurface so the skeleton reads as "not yet data" |
+| colorOverlay | 000000, opacity 0.4 | 000000, opacity 0.6 | Sheet scrim | — |
+
+> Once filled in, this section is the single source of truth for generating AppColors.swift. Each token = 1 Color Set in Assets.xcassets/Colors/.
+>
+> Contrast verification (calculated, to be re-verified with Xcode Accessibility Inspector at Phase 1 exit): colorTextPrimary/colorBackground Light ≈ 16.9:1, Dark ≈ 16.2:1. colorTextSecondary/colorBackground Light ≈ 5.1:1, Dark ≈ 8.4:1. colorAccent Light on colorBackground ≈ 4.6:1 — accent is used as a **fill** with colorTextPrimary(Dark) on top, not as body text; the 4.6:1 figure applies only to the "GO" label rendered in accent on Tier 1 in Light Mode.
+
+### 0.4 Project Configuration
+
+| Config Item | Value |
+|---|---|
+| PRD Template Version | iOS PRD Ultimate v6.3 |
+| Swift Version Target | Swift 6.2 (strict concurrency, complete checking) |
+| Minimum iOS Deployment | iOS 17.0 — ActivityKit Lock Screen + SwiftData + Observation all require 17.0; Live Activity `.staleDate` and `alertConfiguration` paths gated to 17.0 APIs only |
+| Architecture | MVVM + Clean Architecture (Domain / Data / Feature / UI) |
+| Total Quality Gates | 14 gates total (G-01 to G-14, all defined in this document; G-14 audits Section 0.5) |
+| MCP Servers Active | Filesystem / GitHub — no Figma file exists for V1 (design is spec-driven from Section 0.5 + Section 15) |
+
+### 0.5 Premium Aesthetic Direction (Phase 2M — MANDATORY, never omitted)
+
+> **Gate G-14 is audited against THIS section.** Every row is a concrete spec — a named token, a hex, a weight, a pt value.
+
+#### 0.5.1 Emotional register & direction
+
+| Field | Value |
+|---|---|
+| App category | Weather (primary) / Navigation & Marine (secondary) — a decision instrument for weather-dependent field work |
+| Emotional register | clinical-precise |
+| Why this register | The Emotional Job (Section 5.2) is "so I feel confident I'm not wasting a 40-minute drive" — confidence here comes from an instrument that shows its provenance (station ID, datum, observation timestamp, model run), not from reassurance. A warm-approachable or playful register would actively undermine the one thing the user is buying: the sense that these numbers are the real NOAA numbers, unretouched. |
+| Visual identity direction (choose exactly ONE) | **Clinical-precision** — instrument-panel layout, elevated-dark surface tiers, monospaced numerics, single accent, zero decorative imagery |
+| Why this direction fits the persona | The Window Chaser makes this decision 3–5 times a week, at 04:30 or 21:00, one-handed, often in a car with the screen dimmed. Clinical-precision means the ranked verdict is legible in under two seconds at low brightness, and every number carries its unit and datum inline so the user never has to remember whether the app is showing MLLW feet or MSL metres. |
+| The ONE signature moment | **The Window Band.** On the Spot Detail tide curve, the qualifying window is drawn as a lit accent band under the curve that fills left-to-right in real time as the window runs — and the identical band, same geometry, same fill, is the Lock Screen Live Activity. Recognising your own app on the Lock Screen without reading a word is the moment. **What recedes to make room:** no catch log, no photos, no streaks, no badges, no celebratory motion anywhere in the app (see AP-04), and the tide curve itself is drawn in a single 1.5pt stroke with no gradient fill so the band is the only lit element on screen. |
+
+#### 0.5.2 Benchmarks — including what we deliberately will NOT copy
+
+| App | What to learn from it (specific device, not "it's nice") | Currently verified |
+|---|---|---|
+| Windy (Windy.app) | Single-scrub-drives-everything: one horizontal time scrubber updates every data layer simultaneously, so the user builds one mental model of "time" instead of three. We borrow this exactly — the Spot Detail scrubber moves tide height, wind, gust and cloud readouts as one linked group. | 2026-08-05 — from prior product knowledge; App Store listing not re-fetched in this pass |
+| Tides Near Me | Zero-chrome cold launch: the app answers its one question above the fold with no tab bar competing for attention on first paint. We borrow the discipline (Windows tab renders its ranked list before any secondary chrome materialises on scroll). | 2026-08-05 — from prior product knowledge; App Store listing not re-fetched in this pass |
+| Fishbrain — **DO NOT COPY** | The social catch-log layer: feed, photos, follower counts, species leaderboards. We deliberately avoid every social and vanity surface. The moment a decision instrument gains a feed it optimises for time-in-app, and our North Star is windows acted on, not sessions. Concretely: no user-generated content of any kind ships in V1, and the post-window feedback in E02-F02 is private, one-tap, and never displayed to another user. | 2026-08-05 — from prior product knowledge; App Store listing not re-fetched in this pass |
+| Rejected approach for this category | **The hero coastal photograph behind translucent glass cards.** Near-universal in tide/surf/fishing apps. Wrong here for two measurable reasons: (1) at 20% screen brightness before dawn — the actual usage condition — a photographic backdrop drops the effective contrast of overlaid numerics below 4.5:1 in the light regions and cannot be fixed without an opaque scrim, which defeats the photograph; (2) it implies editorial curation of conditions we do not curate, which is exactly the trust claim we must not make. | — |
+
+#### 0.5.3 Colour mood — the rationale Section 0.3's hexes must trace back to
+
+| Field | Value |
+|---|---|
+| Primary hue family + reasoning | Marine cyan-blue (Light 0B5C7A / Dark 4FC3E8). Blue is the water, and it is the hue every reader of a nautical chart already reads as "depth/water level" — using it for the tide curve and every water-level numeral means the curve needs no legend. Cyan-shifted rather than navy so it survives the dark base at 20% brightness. |
+| Accent strategy | Burnt amber (Light C25E00 / Dark FFA94D). Marks exactly one thing: **actionability**. GO-verdict score bars, the primary CTA on any screen, and the armed-window marker on the curve. It is the only warm hue in the palette, so anything amber is by definition "the thing to act on". Contrast to Primary is hue-opposed (≈180° apart), not lightness-opposed, so it separates cleanly for protanopic and deuteranopic users where a red/green pairing would not. |
+| Neutral temperature | **Cool-neutral** (blue-shifted greys: 0B1116 / 151D23 / 9AA9B2). Warm greys next to a cyan curve read as a colour cast and make the curve look tinted; cool greys let the single amber accent register as genuinely warm. |
+| Dark Mode strategy | **Elevated-dark surface tiers** — NOT true-black OLED. Reason, with a HIG anchor (0.5.8, HIG-02): in Dark Mode drop shadows are ineffective and the system conveys elevation with lighter background values instead. Our core screen is a ranked list of cards where "this card is above the background" is load-bearing information, so elevation must be carried by background lightness. Tier 0 = 0B1116, Tier 1 = 151D23, Tier 2 (sheets) = system elevated material. True-black would collapse Tier 0 and Tier 1 into each other and force us to add borders everywhere, which conflicts with AP-02. |
+| Single-accent constraint? | **Yes — exactly one accent hue app-wide (amber).** colorSuccess and colorWarning exist but are restricted to system-feedback and data-trust states respectively (save confirmed / stale data / offline) and are FORBIDDEN in any verdict or ranking context. A screen showing two accent hues is a G-14 failure. |
+
+#### 0.5.4 Typography & iconography (feeds Section 15.3)
+
+| Field | Value |
+|---|---|
+| Heading font + weight + tracking | SF Pro Display · **Semibold** · tracking **tight** (−0.4pt at .largeTitle via `.tracking(-0.4)`). Semibold not Bold: an instrument label should be unambiguous, not loud, and Bold at .largeTitle on the dark base blooms at low brightness. Tight tracking keeps station names and spot names on one line at .headline before truncation. |
+| Body font + weight | SF Pro Text · **Regular**. Body carries rationale strings ("Falling tide, gust 9 kt from NW") that are read once and scanned thereafter; Medium body next to Semibold headings flattens hierarchy to a single perceived weight. |
+| Numeric / data-heavy screens | **SF Pro Text with `.monospacedDigit()`** applied to every value that updates live or sits in a vertical column: tide heights, times, wind/gust speeds, cloud %, scores, countdowns. NOT SF Pro Rounded — rounded reads as friendly/consumer and contradicts clinical-precision, and it is not available with tabular figures in the same call. Monospaced digits are non-negotiable because the Live Activity countdown and the scrubber readout both tick once per second; proportional digits make the whole row shift horizontally on every tick (see AP-07). |
+| Type scale | Named Dynamic Type TextStyles ONLY: `.largeTitle` (Windows tab header), `.title2` (spot name on detail), `.headline` (spot name in row, verdict label), `.body` (rationale strings), `.callout` (numeric readouts in cards), `.subheadline` (window time range), `.footnote` (units, datum, station ID), `.caption` (observation timestamp), `.caption2` (attribution line). Fixed pt font values are FORBIDDEN anywhere in the codebase. |
+| SF Symbols weight (ONE value app-wide) | **`.medium`** — matches SF Pro Text Regular body optically without needing per-icon tuning. Exceptions permitted ONLY for active-vs-inactive state (tab bar selected uses the `.fill` variant at the same `.medium` weight, never a heavier weight). |
+| Filled vs outline rule | Filled = active / selected / armed (selected tab, armed window marker, saved spot). Outline = inactive / available / unsaved. |
+| Custom icon set needed? | **No.** SF Symbols covers the full V1 vocabulary: `water.waves`, `arrow.up.right`/`arrow.down.right` (flood/ebb), `wind`, `cloud.fill`, `mappin.and.ellipse`, `parkingsign`, `ferry`, `figure.walk`, `bolt.horizontal` (armed), `chart.xyaxis.line`. A custom set would add binary size and a second line-weight system for zero information gain. |
+
+#### 0.5.5 Motion personality → the Section 14 tokens it DERIVES
+
+| Field | Value |
+|---|---|
+| Motion personality | **Snappy & confident (lower damping, shorter response).** An instrument acknowledges input immediately and settles without overshoot. Overshoot on a numeric readout reads as the number being uncertain. |
+| Consequence for AppSpring damping | dampingFraction range **0.72–0.84**, with `AppSpring.button` at the low end (0.72, fastest acknowledgement) and `AppSpring.modal` at the high end (0.84, largest moving mass). **`AppSpring.success` is 0.85 — deliberately ABOVE the range and far above the 0.5 reference baseline**, because a visible celebratory bounce on a saved rule or an armed window would contradict clinical-precise: nothing has been achieved, a preference has been recorded. Response values compress to 0.24–0.42 (baseline 0.3–0.5). |
+| Consequence for AppDuration | `AppDuration.fast` shifts 0.20s → **0.18s** and `AppDuration.standard` 0.30s → **0.26s**: the ranked list re-sorts on every refresh and at 0.30s the re-sort reads as a slow shuffle rather than an instrument updating. `instant` (0.10s), `deliberate` (0.40s, down from 0.45s) and `skeleton` (1.6s) are unchanged from baseline — `deliberate` is used only in onboarding, where the compressed value would undercut comprehension. |
+| Which preset carries the signature moment | **`AppMotion.windowBandFill`** — the accent band's left-to-right fill on the Spot Detail curve and in the Live Activity. It is the only linear, non-spring, non-interruptible motion in the app, because it represents real elapsed time, not a UI state change: a spring here would misrepresent the clock. |
+
+#### 0.5.6 Premium signal checklist
+
+| # | Signal | Concrete spec |
+|---|---|---|
+| 1 | Depth & elevation | Exactly three tiers, named in code as `SurfaceTier`. **Tier 0** (`colorBackground`) — flat, no shadow, no border. **Tier 1** (`colorSurface`, spot rows and window cards) — flat fill + 1pt `colorBorder` hairline, radius 12pt, **no shadow ever**. **Tier 2** (sheets, context-menu previews, Live Activity container) — `.ultraThinMaterial` + shadow(radius: 16, y: 4, opacity 0.25). Tier 2 is the ONLY tier carrying blur or shadow. |
+| 2 | Purposeful micro-interaction | Exactly five, each named with its screen and trigger: **(a)** Spot Detail curve scrub — the readout row tracks the finger and fires `impact(.light)` at each crossing of a whole hour boundary, so the user can count hours without looking up. **(b)** Window band fill crossing "now" on Spot Detail — `AppMotion.windowBandFill`, no haptic. **(c)** Rule Editor live preview — changing any threshold re-animates the affected spot's score bar length with `AppMotion.verdictReveal` inside the editor, so the user sees the consequence before saving. **(d)** Pull-to-refresh completion on Windows — the timestamp row crossfades at `AppDuration.fast` and the checkmark draws; no spinner at any point. **(e)** Long-press a spot row — context menu preview shows the next three windows inline as three score bars, `AppSpring.card`. |
+| 3 | Empty / loading state designed for THIS app | Loading: `TideSkeletonView` — a flat 1.5pt horizontal baseline stroke in `colorSkeleton` spanning the card, which resolves into the real tide curve when data lands. It is literally the curve at zero amplitude, so the shape of the screen never changes between skeleton and content. Empty (no spots): a `mappin.and.ellipse` outline at 44pt in `colorTextSecondary`, headline "No spots yet", body "Add the water you actually fish. TideWindow scores it against your rules.", CTA "Add a Spot". Empty (spots saved, no qualifying window in horizon): headline "Nothing in range", body "No window in the next 7 days clears your rules for these spots.", CTA "Loosen a rule". |
+| 4 | Whitespace rhythm | 4pt base grid, scale **4 / 8 / 12 / 16 / 24 / 32pt** (`enum Spacing`). Density = **compact**: `rowHeight` **64pt** (spot row: name + verdict bar + time range fits at .headline/.subheadline without truncation at AX1), `sectionGap` **24pt**. Card internal padding 16pt; gap between a numeral and its unit label 4pt; gap between stacked numeral rows 12pt. |
+| 5 | Content-first chrome | Navigation bar `.inline` on every screen with `.toolbarBackground(.hidden, for: .navigationBar)` at scroll offset 0, materialising to `.thinMaterial` once offset > 8pt — so the ranked list owns the first paint. Tab bar: 3 tabs, `.medium` symbols, no badges anywhere in V1 (a badge on a decision tool manufactures urgency the data does not support). No section headers in the Windows list; the day boundary is a 24pt gap and a `.footnote` date in `colorTextSecondary`, not a filled header bar. |
+
+#### 0.5.7 Anti-patterns — what this app must NOT do
+
+| # | Prohibition | Why it's wrong for THIS app |
+|---|---|---|
+| AP-01 | **No traffic-light verdict chips.** GO / MARGINAL / SKIP is NEVER conveyed by red/amber/green fills or chips. Verdict is carried by four non-colour channels: accent bar length (= score), typographic weight (GO at `.headline` Semibold, SKIP at `.subheadline` Regular in `colorTextSecondary`), position in the ranked list, and one SF Symbol. | A three-colour verdict is unreadable for the ~8% of the male user base with red-green colour vision deficiency — a population heavily represented in shore fishing — and it burns the single-accent constraint on the app's most-viewed element. Encoding score as bar length also communicates *how far* from GO a window is, which a chip cannot. |
+| AP-02 | **No surface carries both a border and a shadow.** Tier 1 gets the hairline; Tier 2 gets the shadow/blur; never both, on any element, in either appearance. | Doubling the separation cue makes every card look like a modal and destroys the three-tier hierarchy the elevated-dark strategy depends on. |
+| AP-03 | **No photographic, gradient, or illustrated background behind any data surface.** The tide curve is drawn on flat `colorBackground`. Gradient fills under the curve are forbidden; the only filled region on the chart is the accent window band. | See the rejected approach in 0.5.2. Additionally, a filled gradient under a tide curve visually implies water volume, which is not what the curve measures — it measures height above a datum. |
+| AP-04 | **No celebratory motion, ever.** No confetti, no bouncing checkmarks, no streaks, no milestone counters, no "you've scored 100 windows!" moment. `AppMotion.confettiBurst` is deleted from Section 14.3 and must not be reintroduced. | Everything this app produces is a *forecast*. Celebrating a prediction we have not verified is a trust violation dressed as delight, and it is the exact mechanism by which this category's incumbents drifted from tools into engagement products. |
+| AP-05 | **No numeral ships without its unit, its datum where applicable, and its observation or model timestamp reachable in the same accessibility element.** A bare "1.2" on any surface is a P0 bug, not a polish item. | The entire premium claim is "these are the real NOAA numbers". A height without MLLW attached is not a real NOAA number; it is a number. This is also what makes the app defensible against a user who checks it against the official tide table. |
+| AP-06 | **No engagement notification of any kind.** Push fires only for a window the user explicitly armed, and only at the lead time they chose. No "you haven't opened TideWindow in 5 days", no "new conditions at your spots", no re-engagement campaign, no notification containing marketing or upsell copy. | The user is being asked to trust an alert enough to drive 40 minutes on it. One notification they did not ask for permanently reclassifies the app's alerts as noise, and the D7 gain is not worth the alert channel. |
+| AP-07 | **No proportional digits on any value that updates live or sits in a column.** `.monospacedDigit()` is mandatory on countdowns, scrubber readouts, score numerals, and every column of heights or speeds. | Without it the Live Activity countdown and the scrub readout jitter horizontally once per second, which is the single most common tell of an amateur instrument UI and is visible at a glance on the Lock Screen. |
+
+#### 0.5.8 HIG anchors
+
+| HIG page | The RULE taken from it | Fetched |
+|---|---|---|
+| HIG-01 — developer.apple.com/design/human-interface-guidelines/live-activities | Live Activities are for tasks and events with a defined beginning and end; a Live Activity must not be offered for a task exceeding eight hours, and must be ended immediately once the event ends. → Directly produces domain rule R-3.1.2 (8-hour cap and forced end at window end) and AC E03-F01-AC03 (BOUNDARY). | 2026-08-05 (via search result summary of the HIG Live Activities page; page body not fetched directly) |
+| HIG-02 — developer.apple.com/design/human-interface-guidelines/dark-mode | Dark Mode uses two background sets, base and elevated; base recedes and elevated advances, and drop shadows are less effective in Dark Mode, so the system conveys elevation with lighter background values instead. Prefer the system background colors. → Directly produces the elevated-dark decision in 0.5.3, the three-tier model in 0.5.6 row 1, and anti-pattern AP-02. | 2026-08-05 (via search result summary of the HIG Dark Mode page; page body not fetched directly) |
+| HIG-03 — developer.apple.com/design/human-interface-guidelines/live-activities (interaction guidance, corroborated by developer.apple.com/news/?id=qpqf1gru) | Lock Screen and Dynamic Island presentations do not support interactive controls; avoid displaying anything that resembles a button, and tapping the Live Activity must open the app directly at the relevant content rather than requiring navigation. → Directly produces AC E03-F01-AC11 (DEEP_LINK) and the Section 17.3 deep-link contract `tidewindow://window/{id}`. | 2026-08-05 (via search result summaries; page bodies not fetched directly) |
+
+> Verification honesty: the three rules above were read from search-result extracts of the named Apple pages during PRD generation on 2026-08-05, not from a full fetch of each page body. They must be re-verified against the live HIG pages at Phase 1 exit before G-14 is signed off. No rule above is paraphrased from memory alone.
+
+#### 0.5.9 Handoff to the build framework
+
+> The iOS Claude Code Framework (v25.2+) reads this section at `/init-prd`, slices it to `.claude/context/design-direction-prd.md`, and `/design-direction` then **ratifies** it — re-verifying the HIG anchors (0.5.8 explicitly flags what still needs a full-page re-fetch) and the benchmark claims, adding the framework-specific pieces (the GATE 8 single-use-component exception list, the AppFonts/AppTheme consequence block) and logging any disagreement — instead of authoring a second, independent thesis. Framework FW-GATE-18 (Aesthetic Verdict) then scores every rendered screen against it.
+>
+> The two rows the framework should lean on hardest: **0.5.7 AP-01 through AP-07** (a screen can be failed against any of them mechanically) and **0.5.1 The Window Band** (if a rendered screen does not make the band the brightest element present, the screen is wrong).
+

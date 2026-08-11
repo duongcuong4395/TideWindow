@@ -1,0 +1,70 @@
+{
+  "_comment": "What each plugin package CONTAINS. plugins/*/skills/ and plugins/*/agents/ are GENERATED from the canonical trees by `bash scripts/sync-plugins.sh --build` and are .gitignored (v26.2, P3-15). Before that they were 237 committed files / 2.0 MB of duplicate: the 36 SKILL.md were byte-identical, and the 6 agent copies had drifted badly — ui-reviewer.md was 54 lines against the canonical 105, missing model/effort/tools/skills/memory frontmatter entirely, because sync-plugins.sh only ever compared SKILL.md. Two copies, one maintained, exactly as before.",
+  "_canonical": [
+    ".claude/skills",
+    ".claude/skills-optional",
+    ".claude/agents"
+  ],
+  "packages": {
+    "ios-core": {
+      "skills": [
+        "core-data-expert",
+        "protocol-first",
+        "swift-api-guidelines",
+        "swift-architecture",
+        "swift-concurrency-expert",
+        "swift-testing-expert",
+        "swiftdata-expert",
+        "swiftui-pro",
+        "swiftui-ui-patterns",
+        "viewstate-pattern"
+      ],
+      "agents": [
+        "perf-auditor.md",
+        "ui-reviewer.md"
+      ]
+    },
+    "ios-quality": {
+      "skills": [
+        "appkit-accessibility-auditor",
+        "bug-hunt-swarm",
+        "ios-accessibility",
+        "ios-debugger-agent",
+        "ios-simulator",
+        "orchestrate-batch-refactor",
+        "perf-security-audit",
+        "review-and-simplify",
+        "review-swarm",
+        "swift-accessibility",
+        "swiftui-accessibility-auditor",
+        "uikit-accessibility-auditor"
+      ],
+      "agents": [
+        "accessibility-auditor.md",
+        "perf-auditor.md",
+        "security-reviewer.md"
+      ]
+    },
+    "ios-release": {
+      "skills": [
+        "app-store-aso",
+        "app-store-changelog",
+        "asc-aso-audit",
+        "asc-crash-triage",
+        "asc-localize-metadata",
+        "asc-metadata-sync",
+        "asc-ppp-pricing",
+        "asc-release-flow",
+        "asc-shots-pipeline",
+        "asc-signing-setup",
+        "asc-submission-health",
+        "asc-testflight",
+        "asc-whats-new-writer",
+        "asc-xcode-build"
+      ],
+      "agents": [
+        "docs-generator.md"
+      ]
+    }
+  }
+}

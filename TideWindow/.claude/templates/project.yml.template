@@ -1,0 +1,132 @@
+# project.yml — XcodeGen manifest · iOS Claude Code Framework v25.1
+#
+# WHY THIS FILE EXISTS
+# Up to v24.14 nothing in this framework created or maintained an Xcode
+# project. For an autonomous loop that writes dozens of Swift files, adding
+# them to the build target is the most fragile step there is, and Claude Code
+# cannot reliably hand-edit a .pbxproj.
+#
+# The property that matters below is `sources:` declaring DIRECTORIES, not
+# files. A newly written Swift file joins the target on the next `xcodegen
+# generate` with no project-file edit at all — which removes the entire
+# "file exists on disk but isn't in the target" failure class.
+#
+# The .xcodeproj is GENERATED. Never hand-edit it; edit this file and re-run
+# `xcodegen generate`. .gitignore should contain `*.xcodeproj/`.
+#
+# Substitute every {{PLACEHOLDER}} from PROJECT_CONTEXT.md (captured in
+# BUILD_WORKFLOW TASK_1.3).
+
+name: {{APP_NAME}}
+
+options:
+  bundleIdPrefix: {{BUNDLE_ID_PREFIX}}        # e.g. com.yourcompany
+  deploymentTarget:
+    iOS: "{{IOS_DEPLOYMENT_TARGET}}"          # >= 26.0 unlocks swiftui-liquid-glass
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: {{SWIFT_VERSION}}          # 6.0 default
+
+    # ─── Data-race safety, enforced by the compiler on every build ─────────
+    # v25.1: FW-GATE-9 used to check this via `swift build`, which needs a
+    # Package.swift this framework never creates — so it never ran, and it was
+    # additionally behind a `--swift6` flag that exists nowhere. Making it a
+    # build setting means FW-GATE-1's xcodebuild enforces it on every task.
+    SWIFT_STRICT_CONCURRENCY: complete
+    SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY: YES
+    SWIFT_UPCOMING_FEATURE_INTERNAL_IMPORTS_BY_DEFAULT: YES
+
+    # ─── Warnings that catch real bugs ─────────────────────────────────────
+    GCC_TREAT_WARNINGS_AS_ERRORS: NO          # flip to YES once the tree is clean
+    CLANG_WARN_DOCUMENTATION_COMMENTS: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+
+    DEVELOPMENT_TEAM: {{TEAM_ID}}             # "" for simulator-only work
+    CODE_SIGN_STYLE: Automatic
+
+  configs:
+    Debug:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+      ONLY_ACTIVE_ARCH: YES
+    Release:
+      SWIFT_COMPILATION_MODE: wholemodule
+      SWIFT_OPTIMIZATION_LEVEL: "-O"
+      # Release hardening that scripts/security-scan.sh verifies:
+      DEPLOYMENT_POSTPROCESSING: YES
+      STRIP_INSTALLED_PRODUCT: YES
+      STRIP_STYLE: all
+      COPY_PHASE_STRIP: YES
+      VALIDATE_PRODUCT: YES
+
+targets:
+  {{APP_NAME}}:
+    type: application
+    platform: iOS
+    # Directory-based. This is the whole point — no per-file registration.
+    sources:
+      - path: {{APP_NAME}}
+        excludes:
+          - "**/*.md"
+          - "**/.DS_Store"
+    resources:
+      - path: {{APP_NAME}}/Resources
+        optional: true
+    settings:
+      base:
+        INFOPLIST_FILE: {{APP_NAME}}/App/Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: {{BUNDLE_ID_PREFIX}}.{{APP_NAME}}
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_PREVIEWS: YES
+    # dependencies:
+    #   - package: SomePackage
+
+  {{APP_NAME}}Tests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: {{APP_NAME}}Tests
+    dependencies:
+      - target: {{APP_NAME}}
+    settings:
+      base:
+        # v25.1: GATE 3 (>=80% coverage) previously exited 0 when no coverage
+        # report existed — a project with zero tests passed it. The test target
+        # is now scaffolded at Phase 2 so "no tests" is visible from day one.
+        GENERATE_INFOPLIST_FILE: YES
+
+  {{APP_NAME}}UITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: {{APP_NAME}}UITests
+    dependencies:
+      - target: {{APP_NAME}}
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  {{APP_NAME}}:
+    build:
+      targets:
+        {{APP_NAME}}: all
+        {{APP_NAME}}Tests: [test]
+        {{APP_NAME}}UITests: [test]
+    test:
+      config: Debug
+      gatherCoverageData: true
+      coverageTargets:
+        - {{APP_NAME}}
+      targets:
+        - name: {{APP_NAME}}Tests
+          parallelizable: true
+        - name: {{APP_NAME}}UITests
+          parallelizable: false
+    run:
+      config: Debug
+    archive:
+      config: Release

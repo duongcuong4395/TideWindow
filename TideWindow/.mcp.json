@@ -1,0 +1,20 @@
+{
+  "_comment": "MCP server connections. SHIPS WITH `filesystem` ONLY (v26.2, P1-6) — the six opt-in servers (figma, github, notion, linear, supabase, slack) live in .claude/templates/mcp-servers.optional.json with instructions. Claude Code starts every entry in `mcpServers`, so an entry here is a decision to spend a spawn and a tool schema on every session. Override secrets in your local config — see .claude/templates/local-config.example.md.",
+  "_version": "v26.2",
+  "_doc": "https://docs.anthropic.com/claude-code/mcp",
+  "mcpServers": {
+    "filesystem": {
+      "_description": "Filesystem MCP — Read files outside project root (design assets, shared configs)",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem@2025.8.21",
+        "${PROJECT_ROOT}"
+      ],
+      "_pin_note": "Version pinned v25.1. Verify on npm before bumping; `npx -y` executes whatever it fetches.",
+      "_enable": "Set MCP_FILESYSTEM=true in your local config to activate.",
+      "_v25_1_scope_change": "Was `_always_on: true` with ${HOME}/Design and ${HOME}/.config/ios-framework in scope — the only server granting out-of-project filesystem access, on by default, and undocumented in README.md. Now opt-in and scoped to PROJECT_ROOT only. Re-add the extra paths yourself if you actually need them."
+    }
+  },
+  "_v25_1_security_note": "v24.14 ran every server as `npx -y <pkg>` — unpinned fetch-and-execute of the latest published version at every session start, with no integrity check. All servers are now pinned to an explicit version via `pkg@x.y.z`; bump them deliberately. ALSO: three entries previously referenced @anthropic-ai/mcp-server-* (github, slack, filesystem). Anthropic's reference MCP servers publish under @modelcontextprotocol/server-*. Those names are corrected below — VERIFY each resolves to what you expect before enabling, because an unpinned npx against a package name that does not exist is exactly the shape of a typosquat target."
+}

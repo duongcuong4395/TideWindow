@@ -1,0 +1,22 @@
+## Section 4 — APP OVERVIEW
+
+> Single source of truth for app identity. Every team member MUST read this section before starting any task.
+
+| Field | Value |
+|---|---|
+| App Name | TideWindow — 10 characters |
+| Bundle ID | com.tidewindow.ios |
+| Platform | iOS 17+ (primary) │ iOS 18+ (preferred) |
+| Min iOS Target | iOS 17.0 — Reason: ActivityKit Lock Screen presentation, SwiftData `@Model`, and the Observation framework are all iOS 17 APIs and all three are load-bearing. iOS 17+ coverage to be confirmed against App Store Connect Analytics before Requirements Lock (Q-003) |
+| Target Users (Behavior Archetype) | **The Window Chaser** (primary) │ The Weekend Provisioner │ The Coastal Surveyor |
+| Core Value Proposition | Scores every upcoming tide window at the user's own saved spots against the user's own rules, so the decision to drive out takes ten seconds instead of ten minutes of cross-reading three sources. |
+| North Star Metric | Armed windows acted on per active user per week (armed + attendance confirmed) — NOT DAU/MAU, NOT sessions |
+| D1/D7/D30 Retention Targets | D1 > 55% │ D7 > 35% │ D30 > 20% |
+| Crash Rate Ceiling | < 0.1% of sessions (Apple Organizer 7-day rolling) |
+| App Store Category (Primary) | Weather │ Secondary: Navigation |
+| **Visual Identity Direction** (Phase 2M) | **Clinical-precision** — instrument-panel layout, elevated-dark surface tiers, monospaced numerics, one accent hue, zero decorative imagery. Full spec: Section 0.5.1 |
+| **Emotional Register** (Phase 2M) | **clinical-precise** — confidence through visible provenance (station ID, datum, timestamp), not through reassurance |
+| **The ONE Signature Moment** (Phase 2M) | **The Window Band** — the accent band under the tide curve that fills left-to-right in real time as the window runs, geometrically identical on the Spot Detail screen and in the Lock Screen Live Activity |
+| Monetization Model | Freemium → Subscription: TideWindow Pro $4.99/month or $39.99/year, 7-day free trial. Free tier: 3 saved spots, preset rules, 7-day horizon, no Live Activity |
+| Out of Scope (V1) | Currents predictions (CO-OPS `currents_predictions`) — Phase 2 │ Swell/wave height (requires a fourth source) — Phase 2 │ Non-US coastal coverage — blocked on a non-CO-OPS tide source, Phase 4 │ Catch logging, social feed, photo sharing — **not planned, ever** (see anti-pattern AP-04 rationale and Section 0.5.2 do-not-copy) │ Apple Watch app — Phase 3 │ Sharing a spot with another user — Phase 2 |
+

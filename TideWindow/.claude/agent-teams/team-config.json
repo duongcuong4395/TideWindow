@@ -1,0 +1,92 @@
+{
+  "_version": "25.1.0",
+  "_description": "Agent Teams configuration for parallel iOS development",
+  "orchestrator": {
+    "agent": "ios-orchestrator",
+    "role": "orchestrator",
+    "reads": [
+      "PROGRESS.md",
+      ".claude/agent-memory/",
+      "CHECKPOINT.md",
+      ".claude/context/design-direction.md"
+    ],
+    "writes": [
+      "PROGRESS.md",
+      "CHECKPOINT.md"
+    ],
+    "coordinates": [
+      "security-reviewer",
+      "perf-auditor",
+      "accessibility-auditor",
+      "ui-reviewer",
+      "docs-generator"
+    ],
+    "_note": "The orchestrator owns PROGRESS.md and CHECKPOINT.md exclusively. Sub-agents NEVER write them — that is the single-writer rule that keeps parallel runs from corrupting the instruction pointer."
+  },
+  "presets": {
+    "review-fanout": {
+      "description": "Read-only audit fan-out. The safe default for parallelism: 4 agents, zero write conflicts, one merged report.",
+      "parallel_safe": true,
+      "worktrees_required": false,
+      "agents": [
+        {
+          "agent": "security-reviewer",
+          "focus": "Phase 7 security audit",
+          "tools": "Read, Grep, Glob, Bash"
+        },
+        {
+          "agent": "perf-auditor",
+          "focus": "Phase 7 performance + memory",
+          "tools": "Read, Grep, Glob, Bash"
+        },
+        {
+          "agent": "accessibility-auditor",
+          "focus": "VoiceOver, Dynamic Type, contrast",
+          "tools": "Read, Grep, Glob, Bash"
+        },
+        {
+          "agent": "ui-reviewer",
+          "focus": "design-direction conformance + visual verification",
+          "tools": "Read, Grep, Glob, Bash, WebFetch"
+        }
+      ]
+    },
+    "feature-fanout": {
+      "description": "Parallel Phase 4 feature builds. WRITES CODE — requires one git worktree per agent and features with disjoint file sets.",
+      "parallel_safe": false,
+      "worktrees_required": true,
+      "max_agents": 3,
+      "preconditions": [
+        "Phase 3 architecture COMPLETE and committed — parallel agents must share a settled foundation",
+        "Phase 2.5 design-direction.md exists — otherwise each agent invents its own visual language",
+        "Selected features touch DISJOINT directories (verify against .claude/context/features/*.md)",
+        "One worktree per agent: bash scripts/new-worktree.sh <feature> feature/<feature>"
+      ],
+      "agents": [
+        {
+          "agent": "ios-orchestrator",
+          "focus": "one Phase 4 feature per worktree",
+          "tools": "inherit"
+        }
+      ]
+    },
+    "docs-and-release": {
+      "description": "Phase 8-11 work that runs alongside the main build without touching app source.",
+      "parallel_safe": true,
+      "worktrees_required": false,
+      "agents": [
+        {
+          "agent": "docs-generator",
+          "focus": "Phase 11 ProjectDocs/",
+          "tools": "Read, Grep, Glob, Write"
+        },
+        {
+          "agent": "memory-manager",
+          "focus": "agent-memory consolidation",
+          "tools": "Read, Grep, Write"
+        }
+      ]
+    }
+  },
+  "_v25_1_note": "v24.14 and earlier: 0 of 7 role names in this file corresponded to a file in .claude/agents/. The presets named feature-builder, security-agent, docs-writer, release-prep, a11y-agent, perf-agent and orchestrator; the agents on disk were accessibility-auditor, docs-generator, ios-orchestrator, memory-manager, perf-auditor, security-reviewer and ui-reviewer. Nothing but a table row in CLAUDE.md referenced this file, so the entire parallel-agent layer was inert. Roles below now use the real agent slugs, and scripts/gate-selfaudit.sh section 6 fails CI if they drift apart again."
+}

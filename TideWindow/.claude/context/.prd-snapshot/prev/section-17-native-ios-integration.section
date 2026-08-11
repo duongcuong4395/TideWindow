@@ -1,0 +1,74 @@
+## Section 17 — NATIVE iOS INTEGRATION
+
+> Gate G-11: Deep links, notifications and Live Activities must be verified on a physical device.
+
+### 17.1 Navigation Bar & Title
+
+| Screen | Navigation Title | Display Mode / Right Items |
+|---|---|---|
+| Windows | "Windows" | `.inline` — the ranked list owns the first paint (0.5.6 row 5). Right: none. Background hidden at scroll offset 0, materialises to `.thinMaterial` above 8pt |
+| Spot Detail | "[Spot name]" | `.inline` │ Right: "Edit" → `.ruleEditor(spotId:)` |
+| Factor Breakdown | "Score breakdown" | `.inline` (sheet) │ Right: "Done" |
+| Provenance | "[Station name]" | `.inline` (sheet) │ Right: "Done" |
+| Spots | "Spots" | `.inline` │ Right: "+" → `.addSpot(prefill: nil)` |
+| Add Spot | "New Spot" | `.inline` (sheet) │ Left: "Cancel" │ Right: "Next" / "Save" on step 3 |
+| Station Picker | "Choose Station" | `.inline` │ Right: none |
+| Access Points | "Access" | `.inline` │ Right: none |
+| Rule Editor | "[Rule name]" | `.inline` (sheet) │ Left: "Cancel" │ Right: "Save" |
+| Outcome Prompt | none | sheet with no navigation bar │ "Skip" as a `.footnote` text button |
+| Settings | "Settings" | `.inline` │ Right: none |
+| Data Sources | "Data Sources" | `.inline` │ Right: none |
+| Paywall | none | sheet with no navigation bar │ Close "✕" top-trailing, 44×44pt |
+| Onboarding | none | fullScreenCover, no bar │ "Skip for now" `.footnote` on step 1 only |
+
+> Every title above is `.inline`. There is no `.large` title in this app: `.large` consumes 52pt of vertical space that on Windows would push the second-ranked window below the fold on an iPhone SE, and the screen's job is comparison.
+
+### 17.2 Tab Bar
+
+| Tab # | Icon (SF Symbol) | Label | Badge / Re-tap Behavior |
+|---|---|---|---|
+| Tab 1 | `water.waves` / `water.waves` (selected uses `colorAccent` tint at the same `.medium` weight) | "Windows" | Badge: **none, ever** (0.5.6 row 5) / Re-tap at root: scroll to top; at depth: pop to root |
+| Tab 2 | `mappin.and.ellipse` / `mappin.circle.fill` | "Spots" | Badge: none / Re-tap at root: scroll to top; at depth: pop to root |
+| Tab 3 | `gearshape` / `gearshape.fill` | "Settings" | Badge: none / Re-tap at root: scroll to top; at depth: pop to root |
+
+### 17.3 Deep Links
+
+| URL Pattern | AppRoute Destination | Behavior / Notes |
+|---|---|---|
+| `tidewindow://windows` | `.windows` | Reset the navigation stack to root |
+| `tidewindow://window/{uuid}` | `.spotDetail(spotId:focusWindow:)` | From widget and Live Activity. Resolves the window's owning spot, resets to root, pushes detail, scrolls the band into view. If the window has expired: open the spot scrolled to the next window with a `.footnote` "That window has passed". Invalid UUID → `.windows` |
+| `tidewindow://spot/{uuid}` | `.spotDetail(spotId:focusWindow: nil)` | Works on cold launch; derives that spot first so the screen paints with real data (E02-F01 AC11). Unknown UUID → `.spots` |
+| `tidewindow://spot/add?lat={d}&lon={d}` | `.addSpot(prefill:)` | Coordinates truncated to 4 dp on ingestion (R-1.1.2). If onboarding is incomplete, the link is queued and executed immediately after onboarding rather than dropped (E01-F01 AC11) |
+| `tidewindow://settings/sources` | `.dataSources` | Target of the attribution links |
+
+> No deep link requires authentication — the app has no accounts. Pro-gated destinations open and then present the paywall in context rather than refusing the link.
+
+### 17.4 Push Notifications
+
+| Notification ID | Trigger | Title / Body (final copy) | Tap Action |
+|---|---|---|---|
+| `WINDOW_LEAD` | Scheduled locally at arm time, fires at `startAt − armLeadMinutes` | Title: "[Spot name] opens in [N] min" / Body: "Score [S] · [stage], gust [G] kt [direction]" | → `.spotDetail(spotId:focusWindow:)` |
+
+> This is the **only** notification the app can construct (R-3.2.1, AP-06). Permission is requested at first arm, behind the pre-prompt specified in E03-F01 AC5, never at launch. Denial fallback: the window still arms and the Live Activity still runs; the app never re-prompts and never nags.
+
+### 17.5 Spotlight Search
+
+| Entity | Indexed Fields / Keywords |
+|---|---|
+| Spot | `title`: spot.name │ `contentDescription`: "[station name] · [rule name]" │ `keywords`: [spot.name, station.name, station.id, rule.name] │ `thumbnailData`: nil │ Indexed on transition to `active`; de-indexed on archive or delete. **Coordinates are never indexed** — Spotlight items are not covered by the app's own encryption (Section 20.2) |
+
+### 17.6 Quick Actions
+
+| Action | SF Symbol | Deep Link / AppRoute |
+|---|---|---|
+| "Add a Spot" | `mappin.and.ellipse` | `AppRoute.addSpot(prefill: nil)` |
+| "Next Window" | `water.waves` | `AppRoute.spotDetail` for the current top-ranked window, resolved at launch; falls back to `.windows` if none |
+
+### 17.7 Widgets (WidgetKit)
+
+| Field | Spec |
+|---|---|
+| Widget Sizes | `systemSmall` (top window), `systemMedium` (top three), `accessoryRectangular` (Lock Screen: top window, one line), `accessoryInline` (Lock Screen: "[Spot] [start time]") |
+| Timeline Strategy | `.after(date)` — entries every 30 minutes out to 48 hours, regenerated on app foreground and on any arm/disarm. **Zero network at render time**: all entries are computed from cached `TideExtreme` and `ForecastSample` rows in the App Group container |
+| Intent Configuration | `AppIntentConfiguration` with one parameter: "Spot" — `nil` means "best across all spots" (default), or the user pins one specific spot |
+

@@ -1,0 +1,115 @@
+{
+  "_comment": "OPT-IN MCP servers — NOT started by default (v26.2, P1-6). Up to v26.1 .mcp.json listed all seven servers under `mcpServers`, and Claude Code starts every entry it finds there. The `_enable: \"Set MCP_FIGMA=true\"` keys were read by nothing: `grep -rn MCP_FIGMA` returned one comment in .claude/templates/local-config.example.md and no code. So a pipeline whose /go path uses none of these paid seven `npx -y` spawns and seven tool schemas every session. The flags are now real, because absence is the mechanism.",
+  "_how_to_enable": [
+    "1. Copy the server block you want out of `servers` below.",
+    "2. Paste it into `mcpServers` in .mcp.json (or into ~/.claude.json for user-wide use).",
+    "3. Put its secrets in your local config — see .claude/templates/local-config.example.md.",
+    "4. Restart the session. Verify with: claude mcp list",
+    "Enabling one costs one npx spawn plus that server's tool schemas, every session."
+  ],
+  "_pin_note": "Every version below is pinned deliberately. `npx -y <pkg>` executes whatever it fetches, so verify each package name resolves to what you expect before enabling — an unpinned npx against a name that does not exist is the shape of a typosquat target.",
+  "servers": {
+    "figma": {
+      "_description": "Figma MCP — Figma → SwiftUI code, design tokens, asset export",
+      "_skill": ".claude/skills/advanced/figma-to-swiftui",
+      "_enable": "Presence in .mcp.json's `mcpServers` map IS the enable. Copy this whole block there and restart. (The old \"Set MCP_FIGMA=true\" instruction was decorative — nothing read it. v26.2, P1-6.)",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@figma/mcp-server@0.6.0"
+      ],
+      "env": {
+        "FIGMA_ACCESS_TOKEN": "${FIGMA_ACCESS_TOKEN}"
+      },
+      "_pin_note": "Version pinned v25.1. Verify on npm before bumping; `npx -y` executes whatever it fetches."
+    },
+    "github": {
+      "_description": "GitHub MCP — PR creation, issue tracking, code review automation",
+      "_skill": ".claude/skills/quality/github",
+      "_enable": "Presence in .mcp.json's `mcpServers` map IS the enable. Copy this whole block there and restart. (The old \"Set MCP_GITHUB=true\" instruction was decorative — nothing read it. v26.2, P1-6.)",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-github@2025.4.8"
+      ],
+      "env": {
+        "GITHUB_TOKEN": "${GITHUB_TOKEN}"
+      },
+      "_pin_note": "Version pinned v25.1. Verify on npm before bumping; `npx -y` executes whatever it fetches."
+    },
+    "notion": {
+      "_description": "Notion MCP — Read PRDs from Notion, sync project docs",
+      "_enable": "Presence in .mcp.json's `mcpServers` map IS the enable. Copy this whole block there and restart. (The old \"Set MCP_NOTION=true\" instruction was decorative — nothing read it. v26.2, P1-6.)",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@notionhq/notion-mcp-server@1.9.0"
+      ],
+      "env": {
+        "NOTION_API_KEY": "${NOTION_API_KEY}"
+      },
+      "_pin_note": "Version pinned v25.1. Verify on npm before bumping; `npx -y` executes whatever it fetches."
+    },
+    "linear": {
+      "_description": "Linear MCP — Sync tasks with Linear issues, update ticket status",
+      "_enable": "Presence in .mcp.json's `mcpServers` map IS the enable. Copy this whole block there and restart. (The old \"Set MCP_LINEAR=true\" instruction was decorative — nothing read it. v26.2, P1-6.)",
+      "command": "npx",
+      "args": [
+        "-y",
+        "linear-mcp-server@1.0.6"
+      ],
+      "env": {
+        "LINEAR_API_KEY": "${LINEAR_API_KEY}"
+      },
+      "_pin_note": "Version pinned v25.1. Verify on npm before bumping; `npx -y` executes whatever it fetches."
+    },
+    "supabase": {
+      "_description": "Supabase MCP — Database queries, edge functions, auth management",
+      "_enable": "Presence in .mcp.json's `mcpServers` map IS the enable. Copy this whole block there and restart. (The old \"Set MCP_SUPABASE=true\" instruction was decorative — nothing read it. v26.2, P1-6.)",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@supabase/mcp-server-supabase@0.4.5"
+      ],
+      "env": {
+        "SUPABASE_URL": "${SUPABASE_URL}",
+        "SUPABASE_SERVICE_KEY": "${SUPABASE_SERVICE_KEY}"
+      },
+      "_pin_note": "Version pinned v25.1. Verify on npm before bumping; `npx -y` executes whatever it fetches."
+    },
+    "slack": {
+      "_description": "Slack MCP — Post build notifications, crash alerts, release announcements",
+      "_enable": "Presence in .mcp.json's `mcpServers` map IS the enable. Copy this whole block there and restart. (The old \"Set MCP_SLACK=true\" instruction was decorative — nothing read it. v26.2, P1-6.)",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-slack@2025.4.8"
+      ],
+      "env": {
+        "SLACK_BOT_TOKEN": "${SLACK_BOT_TOKEN}",
+        "SLACK_TEAM_ID": "${SLACK_TEAM_ID}"
+      },
+      "_pin_note": "Version pinned v25.1. Verify on npm before bumping; `npx -y` executes whatever it fetches."
+    }
+  },
+  "_channels_note": "`channels` moved here with slack: every channel targets the slack server, so the block was inert once slack stopped starting.",
+  "channels": {
+    "_description": "MCP Channels push messages into live Claude sessions",
+    "build-notifications": {
+      "target": "slack",
+      "events": [
+        "build-success",
+        "build-failure",
+        "tests-passed",
+        "release-submitted"
+      ]
+    },
+    "crash-alerts": {
+      "target": "slack",
+      "events": [
+        "crash-rate-spike",
+        "p0-crash-detected"
+      ]
+    }
+  }
+}

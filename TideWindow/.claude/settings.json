@@ -1,0 +1,429 @@
+{
+  "version": "v26.7",
+  "framework": "iOS Claude Code Framework v26.0",
+  "base": "v25.2",
+  "permissions": {
+    "allow": [
+      "Read",
+      "Write",
+      "Edit",
+      "MultiEdit",
+      "Bash(bash scripts/ensure-session.sh)",
+      "Bash(bash scripts/bootstrap.sh)",
+      "Bash(bash scripts/start.sh)",
+      "Bash(bash scripts/ci-checks.sh)",
+      "Bash(bash scripts/ci-checks.sh --strict)",
+      "Bash(bash scripts/security-scan.sh)",
+      "Bash(bash scripts/session-watchdog.sh)",
+      "Bash(bash scripts/test-coverage.sh)",
+      "Bash(bash scripts/doc-discovery.sh)",
+      "Bash(bash scripts/new-worktree.sh *)",
+      "Bash(bash scripts/check-prerequisites.sh)",
+      "Bash(xcodebuild *)",
+      "Bash(xcpretty)",
+      "Bash(xcrun *)",
+      "Bash(swift *)",
+      "Bash(swift package *)",
+      "Bash(swiftlint *)",
+      "Bash(swiftformat *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git status)",
+      "Bash(git log *)",
+      "Bash(git log --oneline *)",
+      "Bash(git diff *)",
+      "Bash(git tag *)",
+      "Bash(git stash *)",
+      "Bash(git branch *)",
+      "Bash(git worktree *)",
+      "Bash(find . *)",
+      "Bash(grep *)",
+      "Bash(cat *)",
+      "Bash(head *)",
+      "Bash(tail *)",
+      "Bash(ls *)",
+      "Bash(mkdir *)",
+      "Bash(cp *)",
+      "Bash(mv *)",
+      "Bash(touch *)",
+      "Bash(chmod *)",
+      "Bash(wc *)",
+      "Bash(echo *)",
+      "Bash(sed *)",
+      "Bash(awk *)",
+      "Bash(sort *)",
+      "Bash(uniq *)",
+      "Bash(date)",
+      "Bash(open *)",
+      "Bash(pbcopy)",
+      "Bash(tee *)",
+      "Bash(zip *)",
+      "Bash(unzip *)",
+      "Bash(python3 *)",
+      "WebSearch",
+      "WebFetch(domain:developer.apple.com)",
+      "WebFetch(domain:developer.apple.com/design/human-interface-guidelines)",
+      "WebFetch(domain:developer.apple.com/documentation)",
+      "WebFetch(domain:swift.org)",
+      "WebFetch(domain:apps.apple.com)"
+    ],
+    "deny": [
+      "Bash(rm -rf /)",
+      "Bash(sudo *)",
+      "Bash(curl * | bash)",
+      "Bash(wget * | sh)",
+      "Read(**/.ssh/**)",
+      "Read(**/.aws/**)",
+      "Read(**/*.p12)",
+      "Read(**/*.mobileprovision)"
+    ],
+    "defaultMode": "acceptEdits"
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/session-start.sh 2>/dev/null || true"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/session-end.sh 2>/dev/null || true"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/bash-guard.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/pre-tool-use.sh 2>/dev/null || true"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "_v26_1_note": "F-21 (found while fixing F-04, not in the audit). This matcher was `Bash(git commit*)` — permission-rule syntax, which the hooks `matcher` field does not accept. A matcher containing anything outside letters/digits/_/-/space/,/| is compiled as an unanchored JS regex, so `Bash(git commit*)` was matched as a regex against the TOOL NAME 'Bash' and never matched anything. pre-commit.sh — the whole PRE-COMMIT CHECKLIST in rules/quality-gates.md — had therefore never run. Verified on 2.1.220: a probe handler with this matcher did not fire on an actual `git commit`, while `matcher:Bash` + `if:Bash(git commit*)` fired exactly once. Path-and-argument filtering belongs in `if`; `matcher` only ever sees the tool name.",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Bash(git commit*)",
+            "command": "bash .claude/hooks/pre-commit.sh 2>/dev/null || true"
+          }
+        ]
+      },
+      {
+        "matcher": "Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/context-slice-guard.sh 2>/dev/null || true"
+          }
+        ]
+      },
+      {
+        "matcher": "Skill",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/skill-usage-tracker.sh 2>/dev/null || true"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|str_replace|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/post-edit.sh 2>/dev/null || true"
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|str_replace|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/file-changed.sh 2>/dev/null || true"
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "_v26_note": "Authoring-time aesthetic judgment. Fires when a View is written, NOT at Phase 6 — the whole v25.2 aesthetic layer gave feedback twenty screens after the cheapest moment to act on it. async:true so it never blocks the loop; it files a finding. Narrow by design: a chatty rubric trains the loop to ignore it.",
+        "_v26_1_note": "F-04. The path filter used to live only as prose INSIDE the prompt ('skip silently unless the path matches **/*View.swift'). A prompt hook cannot skip before it is dispatched: the model turn and the 2.4KB rubric were paid on EVERY Write/Edit, then thrown away. /go writes CHECKPOINT.md twice and PROGRESS.md once per task (CLAUDE.md GO_PROTOCOL 4a/4f/4g), so the dominant caller of this aesthetic rubric was bookkeeping. Verified: with matcher alone, 9/9 sample writes fired, CHECKPOINT.md included. The filter now lives in `if`, which is a COMMON hook field evaluated on tool events — PostToolUse is one — and is honoured for type:prompt (verified on 2.1.220: a matching write ran the hook, a non-matching write did not run it at all). `if` holds exactly ONE permission rule, no lists, so there is one handler per tool. Scope is **/*View.swift only: that is what the rubric's own header declares and all it can judge. The old prompt also claimed **/Features/**/*.swift, which dragged in ViewModels and repositories the rubric always returns ok:true for — and, being an overlapping glob, would have double-dispatched on every feature View.",
+        "hooks": [
+          {
+            "type": "prompt",
+            "async": true,
+            "timeout": 30,
+            "if": "Write(**/*View.swift)",
+            "prompt": "Read .claude/gates/prompts/view-authoring-check.md and apply it to the View just written. Return JSON only."
+          },
+          {
+            "type": "prompt",
+            "async": true,
+            "timeout": 30,
+            "if": "Edit(**/*View.swift)",
+            "prompt": "Read .claude/gates/prompts/view-authoring-check.md and apply it to the View just written. Return JSON only."
+          },
+          {
+            "type": "prompt",
+            "async": true,
+            "timeout": 30,
+            "if": "MultiEdit(**/*View.swift)",
+            "prompt": "Read .claude/gates/prompts/view-authoring-check.md and apply it to the View just written. Return JSON only."
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/subagent-start.sh 2>/dev/null || true"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/subagent-stop.sh 2>/dev/null || true"
+          }
+        ],
+        "matcher": "*"
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/stop.sh 2>/dev/null || true"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/user-prompt-submit.sh 2>/dev/null || true"
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/permission-request.sh 2>/dev/null || true"
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/pre-compact.sh 2>/dev/null || true"
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/notification.sh 2>/dev/null || true"
+          }
+        ]
+      }
+    ]
+  },
+  "agents": {
+    "security-reviewer": ".claude/agents/security-reviewer.md",
+    "accessibility-auditor": ".claude/agents/accessibility-auditor.md",
+    "perf-auditor": ".claude/agents/perf-auditor.md",
+    "ui-reviewer": ".claude/agents/ui-reviewer.md",
+    "docs-generator": ".claude/agents/docs-generator.md",
+    "ios-orchestrator": ".claude/agents/ios-orchestrator.md",
+    "memory-manager": ".claude/agents/memory-manager.md"
+  },
+  "skills": {
+    "registered": [
+      "5-steps",
+      "analytics-setup",
+      "app-store-aso",
+      "app-store-changelog",
+      "asc-metadata-sync",
+      "asc-release-flow",
+      "asc-shots-pipeline",
+      "asc-testflight",
+      "asc-whats-new-writer",
+      "asc-xcode-build",
+      "auth-flow",
+      "build-diagnostics",
+      "cleanse",
+      "core-data-expert",
+      "critical-reasoning",
+      "deep-linking",
+      "design-direction",
+      "emotion-design",
+      "figma-to-swiftui",
+      "generate-docs",
+      "generate-prd",
+      "generate-project-docs",
+      "github",
+      "ios-accessibility",
+      "ios-debugger-agent",
+      "ios-monetization-ux",
+      "ios-notifications",
+      "ios-onboarding",
+      "ios-simulator",
+      "memory-concurrency-audit",
+      "networking-layer",
+      "paywall-generator",
+      "perf-security-audit",
+      "prompt-master",
+      "protocol-first",
+      "review-and-simplify",
+      "signature-effects",
+      "swift-accessibility",
+      "swift-api-guidelines",
+      "swift-architecture",
+      "swift-concurrency",
+      "swift-concurrency-expert",
+      "swift-concurrency-pro",
+      "swift-security-expert",
+      "swift-testing",
+      "swift-testing-expert",
+      "swift-testing-pro",
+      "swiftdata-expert",
+      "swiftdata-pro",
+      "swiftui-accessibility-auditor",
+      "swiftui-design-principles",
+      "swiftui-liquid-glass",
+      "swiftui-performance-audit",
+      "swiftui-pro",
+      "swiftui-ui-patterns",
+      "swiftui-view-refactor",
+      "viewstate-pattern",
+      "widgetkit-development",
+      "widgetkit-live-activities",
+      "writing-for-interfaces"
+    ]
+  },
+  "rules": {
+    "auto_load": [
+      ".claude/rules/swift-forbidden.md",
+      ".claude/rules/swift-patterns.md",
+      ".claude/rules/feature-algorithm.md",
+      ".claude/rules/checkpoint-format.md",
+      ".claude/rules/architecture.md",
+      ".claude/rules/security.md",
+      ".claude/rules/performance.md",
+      ".claude/rules/ui-patterns.md",
+      ".claude/rules/quality-gates.md",
+      ".claude/rules/ux-hig-enforcement.md",
+      ".claude/rules/minimalism-ladder.md"
+    ]
+  },
+  "swift_policy": {
+    "default_version": "6.2",
+    "concurrency_mode": "strict",
+    "override_file": "PROJECT_CONTEXT.md"
+  },
+  "quality_gates": {
+    "registry": ".claude/gates/registry.json",
+    "runner": "bash scripts/gate-run.sh --phase <N>",
+    "_v26_1_note": "F-09: was \"rules_file\": \".claude/rules/quality-gates.md\". That file stopped being a definition in v26.0 and was cut to a 47-line pointer in v26.1, after it had drifted to 18 gate bodies with zero mention of FW-19. Gates are defined in the registry and executed by gate-run.sh; conformance.sh validates registry <-> workflow <-> script in both directions.",
+    "enforce_on": [
+      "Phase 3",
+      "Phase 4",
+      "Phase 6",
+      "Phase 6.8",
+      "Phase 7",
+      "Phase 9",
+      "Phase 11"
+    ],
+    "_v25_2": "Phase 6.8 added — FW-GATE-18 Aesthetic Verdict. Phase 4 already enforced GATE 1-12; v25.2 adds FW-GATE-16 per-feature there too."
+  },
+  "commands": {
+    "init-prd": ".claude/commands/init-prd.md",
+    "onboard-existing": ".claude/commands/onboard-existing.md",
+    "migrate-uikit-swiftui": ".claude/commands/migrate-uikit-swiftui.md",
+    "go": ".claude/commands/go.md",
+    "docs": ".claude/commands/docs.md",
+    "review": ".claude/commands/review.md",
+    "test": ".claude/commands/test.md",
+    "debug": ".claude/commands/debug.md",
+    "release": ".claude/commands/release.md",
+    "ci": ".claude/commands/ci.md",
+    "memory": ".claude/commands/memory.md",
+    "prompt-audit": ".claude/commands/prompt-audit.md",
+    "design-direction": {
+      "description": "/design-direction",
+      "file": ".claude/commands/design-direction.md"
+    },
+    "rollback": {
+      "description": "/rollback",
+      "file": ".claude/commands/rollback.md"
+    }
+  },
+  "metadata": {
+    "version": "v26.7",
+    "released": "2026-08-10",
+    "skills": 60,
+    "hooks": 17,
+    "rules": 11,
+    "agents": 7,
+    "commands": 14,
+    "permissions_allow": 62,
+    "permissions_deny": 8,
+    "scripts": 35,
+    "workflow_slices": 13,
+    "gates": 23
+  },
+  "_config_hygiene_note_v25_2": "Prose belongs in CHANGELOG.md, not here. v25.1 carried ~14KB of changelog paragraphs in this file (v25_0_summary, enhancements_from, metadata.fixes_v24_*, _v25_1_summary) — removed, nothing read them. KEPT deliberately: skills.registered, commands, and metadata.*, because scripts/version-check.sh validates counts against them; deleting those keys would break CI. Note that skills/rules/agents/commands are auto-discovered from their directories, so those maps are bookkeeping for the drift checker, not wiring.",
+  "env": {
+    "_comment": "v25.2. CLAUDE_CODE_SUBAGENT_MODEL is the clean lever for the hybrid-model split: it routes ALL subagents to one model while the main loop keeps its own warm prompt cache. Leave it unset to honour each agent's own `model:` field (recommended — the agents are now deliberately tiered: opus for ui-reviewer's aesthetic judgment, sonnet for the auditors, haiku for memory-manager). Set it only when deliberately forcing every subagent onto one model. IMPORTANT: each model AND each effort level keeps its own prompt cache, so alternating models per TASK pays a cold prefix nearly every task. Batch by phase, not by task.",
+    "CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS": "6",
+    "_v26_thinking": "MAX_THINKING_TOKENS sets the main loop's extended-thinking budget. v25.2 set effort: on the 7 subagents and left the MAIN /go loop — which does most of the work — with no thinking guidance at all (grep for think|effort|ultrathink in go.md returned 0). This now matters twice: recent Claude Code releases have subagents AND context compaction inherit the session's extended-thinking configuration, so the main loop's setting propagates outward and getting it wrong is systemic, not local.",
+    "MAX_THINKING_TOKENS": "8000"
+  },
+  "_permissions_defaultmode_note_v25_2": "acceptEdits auto-accepts file edits under the working directory. This loop is autonomous by design and already grants Write/Edit in the allow list, so prompting per edit bought nothing but latency. It does NOT widen what can be run: the real Bash boundary is the PreToolUse hook .claude/hooks/bash-guard.sh, and the Read-denies for .ssh/.aws/*.p12/*.mobileprovision still apply. Set to \"default\" to restore per-edit prompts.",
+  "gates": {
+    "registry": ".claude/gates/registry.json",
+    "runner": "scripts/gate-run.sh",
+    "_v26": "Single source of truth. quality-gates.md and ux-hig-enforcement.md are now prose ABOUT these entries, not parallel definitions. conformance.sh validates registry <-> workflow <-> scripts in both directions."
+  }
+}

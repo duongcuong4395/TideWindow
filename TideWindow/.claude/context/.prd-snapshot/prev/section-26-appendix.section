@@ -1,0 +1,78 @@
+## Section 26 — APPENDIX
+
+### 26.1 Glossary
+
+| Term | Definition |
+|---|---|
+| MVVM | Model-View-ViewModel: separates UI (View) from business logic (ViewModel) and data (Model). ViewModel does not import SwiftUI |
+| Clean Architecture | Four layers: Domain / Data / Feature / UI. Each depends only inward. No UIKit or SwiftUI import in Domain; in this app, no SwiftData import either |
+| Repository Pattern | Abstraction between Domain and a data source. ViewModel calls a protocol; the implementation is swappable (SwiftData, network, mock) |
+| Protocol-Oriented Programming | Swift paradigm favouring protocol + extension over class inheritance. Enables mock injection and compile-time safety |
+| Actor Isolation | Swift Concurrency primitive. `@MainActor` ensures ViewModel updates run on the main thread; `actor` gives data-race-free shared state |
+| `ViewState<T>` | Generic enum `.idle \| .loading \| .loaded(T) \| .empty \| .error(AppError)`. Exhaustive switch mandatory — no implicit nil |
+| AppRoute | Type-safe navigation enum. Every `NavigationStack` destination is a case with associated values. String routing forbidden |
+| AppDependencies | `@Observable` class holding all injected services, provided via `@Environment`. Not a singleton |
+| AppMotion | Namespace for animation constants, generated from Section 14. Animations are never defined inline in Views |
+| AppError | Typed error enum conforming to `LocalizedError`. Every throw is an `AppError` case — no naked `Error` |
+| SwiftData | Apple's native persistence framework (iOS 17+). `@Model` creates a persistent class; `#Predicate` gives type-safe queries |
+| ActivityKit | Framework powering Live Activities on the Lock Screen and in the Dynamic Island. Requires a bounded event with a start and an end |
+| **Window** | (TideWindow domain term) A contiguous time span derived from a station's tide predictions that matches a rule's stage criteria, at least 30 minutes long. Not a tide extreme — a span between them |
+| **Stage / stage fraction** | Position within a rising or falling tide segment, expressed as a fraction from 0.0 (the starting extreme) to 1.0 (the ending extreme). "The last two hours of the ebb" is a stage-fraction range |
+| **Slack water** | The period around a high or low extreme when water movement is minimal. Modelled here as ±60 minutes around the extreme |
+| **Datum** | The vertical reference surface a water height is measured from. MLLW (Mean Lower Low Water) is the nautical chart datum for US coastal waters; LWD is used for the Great Lakes. **A height without its datum is meaningless** (AP-05) |
+| **Harmonic vs subordinate station** | A harmonic station has enough observation history to generate predictions at any interval. A subordinate station's predictions are offsets from a reference station and are available only as high/low extremes (R-1.2.1) |
+| **CO-OPS** | NOAA's Center for Operational Oceanographic Products and Services — the authoritative US source for tide predictions and observed water levels |
+| **Verdict** | GO / MARGINAL / SKIP, derived from a score by R-2.2.2 with a hard gust override. Never conveyed by colour alone (AP-01) |
+| **Confidence** | `.full` (tide + forecast), `.tideOnly` (no forecast — capped at MARGINAL), `.stale` (forecast > 3 h old) |
+| **Armed window** | The single window a user has committed to, which drives a Live Activity and the one permitted notification |
+| **False GO** | A window scored GO where the user reported worse-than-scored conditions. The primary churn predictor (RK-13) |
+| **The Window Band** | The signature moment (0.5.1): the accent band under the tide curve that fills in real time, identical on Spot Detail and the Lock Screen |
+| JTBD | Jobs-to-be-Done: "When [context], I want to [goal] so I can [outcome]" — motivation, not demographics |
+| North Star Metric | A single metric reflecting core value creation. Here: armed windows acted on per active user per week |
+| OKR | Objectives & Key Results. Objective = qualitative and inspiring; Key Results = quantitative and time-bound |
+| FVM | First Value Moment — the first moment a user receives core value. Here: the first real scored window, target < 90 s from install |
+| TAM/SAM/SOM | Total / Serviceable / Serviceable Obtainable Market |
+| Gate | A mandatory checkpoint that must pass before the next phase. 14 gates in this PRD. "Ship and fix later" is a Gate violation |
+| Deep Link | A URL scheme (`tidewindow://path`) mapping to an `AppRoute` case. Must work on cold launch |
+| Privacy Manifest | `PrivacyInfo.xcprivacy` — required file declaring accessed API categories and collected data types. Missing or inaccurate = rejection |
+| OWASP MASVS | Mobile Application Security Verification Standard. Level 1 is the baseline target here |
+| WCAG AA | Contrast ratio ≥ 4.5:1 for body text. Minimum compliance target for every release |
+| HIG | Apple's Human Interface Guidelines. Three specific rules are anchored in Section 0.5.8 |
+| Skeleton View | A loading placeholder. Here, `TideSkeletonView` is the tide curve at zero amplitude — never a spinner (H-07) |
+| ASO | App Store Optimization — title, subtitle, keywords and screenshots tuned for search ranking and conversion |
+| A/B Test | Controlled experiment with a stated hypothesis, a primary metric and guardrails. Three are defined in Section 21.3 |
+| CC BY 4.0 | Creative Commons Attribution 4.0 — the licence on MET Norway data. Attribution is mandatory |
+| ODbL | Open Database License — the licence on OpenStreetMap data. Attribution is mandatory |
+
+### 26.2 References
+
+| # | Resource | URL / Location |
+|---|---|---|
+| 1 | Apple Human Interface Guidelines | https://developer.apple.com/design/human-interface-guidelines |
+| 2 | HIG — Live Activities (anchors HIG-01, HIG-03) | https://developer.apple.com/design/human-interface-guidelines/live-activities |
+| 3 | HIG — Dark Mode (anchor HIG-02) | https://developer.apple.com/design/human-interface-guidelines/dark-mode |
+| 4 | NOAA CO-OPS Data Retrieval API — parameters, products, datums, data-length limits, throttling | https://api.tidesandcurrents.noaa.gov/api/prod/ |
+| 5 | NOAA CO-OPS Metadata API — station listings, station types, datums | https://api.tidesandcurrents.noaa.gov/mdapi/prod/ |
+| 6 | MET Norway Locationforecast 2.0 documentation | https://api.met.no/weatherapi/locationforecast/2.0/documentation |
+| 7 | MET Norway Terms of Service — User-Agent identification, rate limiting, CC BY 4.0 attribution | https://api.met.no/doc/TermsOfService |
+| 8 | MET Norway Getting Started — caching, `Expires`, `If-Modified-Since` | https://api.met.no/doc/GettingStarted |
+| 9 | Overpass API — OpenStreetMap Wiki | https://wiki.openstreetmap.org/wiki/Overpass_API |
+| 10 | Overpass API commons / fair-use guidance | https://dev.overpass-api.de/overpass-doc/en/preface/commons.html |
+| 11 | ActivityKit documentation | https://developer.apple.com/documentation/activitykit |
+| 12 | SwiftData documentation | https://developer.apple.com/documentation/swiftdata |
+| 13 | Swift Concurrency (Actors) | https://docs.swift.org/swift-book/LanguageGuide/Concurrency.html |
+| 14 | App Store Review Guidelines | https://developer.apple.com/app-store/review/guidelines |
+| 15 | Privacy Manifest files | https://developer.apple.com/documentation/bundleresources/privacy_manifest_files |
+| 16 | OWASP Mobile Application Security Testing Guide | https://mas.owasp.org/MASTG |
+| 17 | WCAG 2.1 AA Guidelines | https://www.w3.org/TR/WCAG21 |
+| 18 | Apple Accessibility (iOS VoiceOver) | https://developer.apple.com/accessibility/ios |
+| 19 | Swift Testing Framework | https://developer.apple.com/xcode/swift-testing |
+| 20 | Xcode Organizer & Instruments | https://developer.apple.com/documentation/xcode/improving-your-app-s-performance |
+| 21 | iOS Claude Code Framework v25.2 (consumes this PRD) | https://code.claude.com/docs |
+| 22 | App Store Connect — Analytics | https://appstoreconnect.apple.com |
+
+---
+
+*iOS PRD Ultimate v6.3 · English Edition*
+*Senior PO Edition · 28 Sections + Section 0 (incl. 0.5 Premium Aesthetic Direction) · 14 PRD Quality Gates (G-01 → G-14)*
+*Generated 2026-08-05 · Mode A (Full Brief) · Phases 0 → 2.5 internal, Phase 2M written to Section 0.5 per v6.3*

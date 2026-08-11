@@ -1,0 +1,30 @@
+## Section 8 — TECH STACK
+
+| Layer | Technology | Version / Details | Reason |
+|---|---|---|---|
+| Language | Swift 6 (strict concurrency) | Swift 6.2 — complete concurrency checking on, no new Obj-C | Scoring fans out N parallel network calls per refresh; compile-time data-race detection is the difference between a correct and a plausible TaskGroup |
+| UI Framework | SwiftUI (iOS 17+) | `@Observable`, `NavigationStack`, `Canvas`, `TimelineView` | The tide curve and the window band are `Canvas` + `TimelineView`; no UIKit fallback needed |
+| Architecture | MVVM + Clean Architecture | Protocol-first; Domain / Data / Feature / UI layers. Domain imports no SwiftUI and no SwiftData | The scoring engine (R-2.2.1) must be a pure function testable without a container or a network |
+| Persistence | SwiftData | `@Model`, `#Predicate`, private CloudKit sync (`.automatic`) | Native iOS 17+, and private CloudKit means spots and rules survive device loss with no server and no GDPR controller obligations |
+| Navigation | AppRoute enum | All destinations type-safe — Section 12.1 | Deep links from Live Activity and widget must resolve to a route on cold launch; string routes cannot be exhaustively tested |
+| State Management | `ViewState<T: Equatable>` | idle / loading / loaded / empty / error | Partial-data states (tide-only, stale) are first-class in this app; an implicit nil would surface as a blank verdict |
+| Error Handling | `AppError` enum | `LocalizedError`, `isRetryable` — Section 9.4 | Three third-party services with three distinct failure modes; each needs typed recovery |
+| Dependency Injection | `@Environment(AppDependencies.self)` | Not a singleton — Section 13.2 | The scoring tests inject a fixed clock and canned station/forecast responses; a singleton would make deterministic tests impossible |
+| Concurrency | Swift Concurrency | `async`/`await`, `actor`, `TaskGroup` with deadline | Scoring N spots = N station fetches + N forecast fetches merged under a 6s deadline (R-2.4.1); this is the portfolio showcase |
+| Networking | `URLSession` (native) | Custom `URLSessionConfiguration` with a compliant `User-Agent`; `URLCache` honouring `Expires`/`If-Modified-Since` | MET Norway TOS requires exactly this caching behaviour and a compliant identifying User-Agent; a third-party wrapper would obscure the header contract that keeps us un-blocked |
+| Tide data | NOAA CO-OPS Data Retrieval API | `https://api.tidesandcurrents.noaa.gov/api/prod/datagetter` — no key, no registration. `product=predictions&interval=hilo` (10-year cap), `product=water_level` (6-min, 1-month cap), `product=water_temperature`. `datum=MLLW` mandatory. `application=TideWindow_iOS` on every request | Authoritative US tide source, key-free, and the only source with harmonic and subordinate station coverage for US + Great Lakes |
+| Forecast data | MET Norway Locationforecast 2.0 | `https://api.met.no/weatherapi/locationforecast/2.0/compact`. Free incl. commercial use, CC BY 4.0. **Mandatory:** identifying `User-Agent` with contact info (403 without), coordinates truncated to **max 4 decimals** (403 with 5+), honour `Expires` and send `If-Modified-Since` | Free global wind/gust/cloud with no key and no cost ceiling; the TOS obligations are cheap and fully enforceable in one `URLSession` configuration |
+| Geo context | Overpass API (OpenStreetMap) | Public instance, Overpass QL, ODbL. Queries `amenity=parking`, `leisure=slipway`, `man_made=pier`, `highway=footway` within a 1.5 km radius of a spot | The only free source that knows where the user actually parks; CO-OPS has no concept of a place |
+| Security | `KeychainManager` + `AppLogger` | OSLog `.private` for coordinates — Section 20.2 | No API keys exist in this app (all three services are key-free), so the Keychain protects the StoreKit entitlement cache and precise spot coordinates instead |
+| Motion / Animation | `AppMotion.swift` (generated) | Spring + Duration tokens — Section 14, values derived from Section 0.5.5 | Single source of truth; Claude Code generates from Section 14 |
+| Analytics | `AnalyticsService` protocol | `AnalyticsEvent` enum — Section 21 | Protocol-based; V1 ships a first-party on-device implementation plus an opt-in aggregate uploader, so no third-party SDK enters the Privacy Manifest |
+| Crash Reporting | Xcode Organizer (MetricKit) only in V1 | No third-party crash SDK | Avoids a third-party data collector in `PrivacyInfo.xcprivacy` and a required-reason API declaration for a solo-developer V1 |
+| IAP | StoreKit 2 | `Product.SubscriptionInfo`, `Transaction.currentEntitlements`, on-device verification | Native, async, no receipt server needed for a single non-consumable subscription group |
+| Live Activity | ActivityKit + WidgetKit | `Activity<TideWindowAttributes>`, `.staleDate`, local updates from the app + `BGProcessingTask` refresh | The signature moment; local updates avoid needing an APNs push server in V1 |
+| Widgets | WidgetKit | `TimelineProvider` populated from cached predictions, entries every 30 min out to 48h | Tide predictions are computed far ahead, so the timeline needs zero network at render time |
+| Testing | Swift Testing (`@Test`, `#expect`) | ≥ 80% coverage on Domain + ViewModel; scoring engine at 100% branch | Every AC in Section 11 maps to a `@Test` function |
+| Localization | String Catalog (`.xcstrings`) | `String(localized:)` everywhere; RTL tested with an Arabic locale | Units, datums and bearings all format differently per locale; type-safe strings are mandatory |
+| CI/CD | Xcode Cloud | Build + test on PR; TestFlight on merge to `main` | Solo developer; zero-maintenance CI is worth more than configurability |
+| Feature Flags | `FeatureFlags.swift` (enum) | Persisted in Keychain — Section 21.3 | A/B assignment must survive reinstall or the experiment is invalid |
+| Accessibility | Full VoiceOver + Dynamic Type | reduceMotion respected — Section 19 | Apple HIG + WCAG AA + App Store 5.1.1; also the only way the numeric-heavy UI works at AX5 |
+

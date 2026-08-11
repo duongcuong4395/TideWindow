@@ -1,0 +1,100 @@
+## Section 14 — MOTION LANGUAGE & EMOTION CONTRACT
+
+> Gate G-03: Every AppMotion token referenced in Features (Section 11) MUST have a definition here FIRST.
+
+### 14.1 Spring Tokens — AppSpring
+
+> Values below are FILLED from Section 0.5.5 (motion personality: **snappy & confident**), not copied from the reference baseline.
+
+| Token | Value (.spring(...)) | Reference baseline (gentle & fluid) | Use Case |
+|---|---|---|---|
+| `AppSpring.navigation` | response: 0.32 / dampingFraction: 0.82 / blendDuration: 0 | 0.4 / 0.86 / 0 | NavigationStack push/pop, screen-level transitions |
+| `AppSpring.card` | response: 0.28 / dampingFraction: 0.78 / blendDuration: 0 | 0.35 / 0.80 / 0 | Card expand/collapse, context-menu preview, compass arc |
+| `AppSpring.button` | response: 0.24 / dampingFraction: 0.72 / blendDuration: 0 | 0.3 / 0.6 / 0 | Button press scale effect |
+| `AppSpring.list` | response: 0.34 / dampingFraction: 0.80 / blendDuration: 0 | 0.45 / 0.85 / 0 | List item appear stagger, ranked re-sort |
+| `AppSpring.modal` | response: 0.42 / dampingFraction: 0.84 / blendDuration: 0 | 0.5 / 0.88 / 0 | Sheet present/dismiss |
+| `AppSpring.success` | response: 0.30 / dampingFraction: 0.85 / blendDuration: 0 | 0.4 / 0.5 / 0 | Save / arm confirmation — settles with **no visible overshoot** |
+| **Derivation note** | Snappy & confident (0.5.5) compresses response by ~20% and pulls damping into 0.72–0.84 so every acknowledgement settles without overshoot. `AppSpring.success` deliberately breaks *upward* to 0.85 — far above the 0.5 baseline — because a visible celebratory bounce contradicts the clinical-precise register and AP-04: arming a window records a preference, it does not achieve anything. | — | — |
+
+### 14.2 Duration Tokens — AppDuration
+
+| Token | Value | Use Case |
+|---|---|---|
+| `AppDuration.instant` | 0.10s | Haptic visual echo, stepper increment, toggle state |
+| `AppDuration.fast` | 0.18s ★ (baseline 0.20s) | Icon swap, colour change, refresh-timestamp crossfade, reduceMotion fallbacks |
+| `AppDuration.standard` | 0.26s ★ (baseline 0.30s) | Most transitions; the ranked-list re-sort — at 0.30s the re-sort reads as a shuffle rather than an instrument update (0.5.5) |
+| `AppDuration.deliberate` | 0.40s ★ (baseline 0.45s) | Onboarding step reveals only |
+| `AppDuration.skeleton` | 1.6s looped | `TideSkeletonView` shimmer cycle — never used for content transitions |
+
+### 14.3 Named Presets — AppMotion
+
+| Preset Name | Spring + Duration | Scope / Use | Haptic Pair |
+|---|---|---|---|
+| `AppMotion.screenEnter` | `AppSpring.navigation` / `AppDuration.standard` | NavigationStack push destination | none |
+| `AppMotion.screenExit` | `AppSpring.navigation` / `AppDuration.standard` | NavigationStack pop source | none |
+| `AppMotion.listItemAppear` | `AppSpring.list` + stagger **0.03s** (baseline 0.04s) | `LazyVStack` window rows, station rows, access-point rows; max 6 staggered (H-05) | none |
+| `AppMotion.buttonPress` | `AppSpring.button` `scaleEffect(0.98)` (baseline 0.96) | All tappable elements. 0.98 not 0.96: an instrument acknowledges, it does not deform (0.5.5) | `impact(.light)` |
+| `AppMotion.successBounce` | `AppSpring.success` `scaleEffect(1.04 → 1.0)` | Spot saved, rule saved, window armed. **1.04, not 1.2** — perceptible confirmation with no overshoot (AP-04) | `notification(.success)` |
+| `AppMotion.verdictReveal` | `AppSpring.list`, width interpolation on `ScoreBar` | A score bar's width changing: rank re-sort, live rule-editor preview | none |
+| `AppMotion.windowBandFill` | **Linear**, driven by `TimelineView(.periodic(from:by: 1))`, non-interruptible | **The signature moment.** The accent band's left-to-right fill on `TideCurveCanvas` and in the Live Activity. Deliberately NOT a spring: it represents real elapsed time, and a spring here would misrepresent the clock (0.5.5) | none |
+| `AppMotion.skeletonShimmer` | `AppDuration.skeleton` linear loop | ALL loading states (never a spinner for content — H-07) | none |
+| `AppMotion.errorShake` | Custom keyframe ±8pt / 0.40s | Validation error on submit; network error banner | `notification(.error)` |
+
+> ★ `AppMotion.confettiBurst` is **deleted** from this catalogue and must not be reintroduced. Rationale: AP-04 — everything this app produces is a forecast, and celebrating an unverified prediction is a trust violation. The clinical-precise register (0.5.1) has no celebratory vocabulary at all.
+
+### 14.4 Motion Hierarchy Rules
+
+| # | Rule | Enforcement |
+|---|---|---|
+| H-01 | Single Source of Truth | `AppMotion.swift` is generated from PRD Section 14. Do NOT edit the file manually. Do NOT define animations inline in Views. |
+| H-02 | No Direct Animation API | FORBIDDEN: `.animation(.easeIn)`, `Animation.linear`, bare `withAnimation { }`. USE ONLY `.animation(AppMotion.xxx, value: state)`. Sole exception: `AppMotion.windowBandFill`, which is defined here as linear and is accessed through the token, not constructed at the call site. |
+| H-03 | Max 3 Elements Animated | Maximum 3 elements animated simultaneously per screen. On Windows, a re-sort animates position + score-bar width + verdict label opacity = exactly 3. |
+| H-04 | Reduce Motion Required | `@Environment(\.accessibilityReduceMotion)` MUST be present in every View using a spring or keyframe. Fallback = opacity transition at `AppDuration.fast`. |
+| H-05 | Stagger Max 6 | List stagger cap 6 items; items 7+ appear instantly. |
+| H-06 | Haptic-Motion Sync | Haptic must match the visual moment, not precede or follow it. Pairs are defined in 14.3 and nowhere else. |
+| H-07 | No Spinner for Content | `ProgressView` spinner FORBIDDEN for content loading; `TideSkeletonView` is mandatory. Spinner permitted only inside the form-submit button state in Section 16.4. |
+
+### 14.5 Screen Animation Contracts
+
+| Screen → Destination | Enter Preset | Exit Preset + Empty State |
+|---|---|---|
+| Windows → Spot Detail | `AppMotion.screenEnter` | `AppMotion.screenExit` / Empty: `EmptyStateView` fades in at `AppDuration.standard`, no stagger |
+| Windows → Outcome Prompt (sheet) | System sheet, `AppSpring.modal` | Swipe-down or "Skip"; no dirty guard (E02-F02 AC9) |
+| Windows refresh (in place) | `AppMotion.verdictReveal` on changed rows only; unchanged rows do not animate | Empty: `TideSkeletonView` → `EmptyStateView` crossfade at `AppDuration.fast` |
+| Spot Detail → Access Points | `AppMotion.screenEnter` | `AppMotion.screenExit` / Empty: inline `EmptyStateView`, no stagger |
+| Spot Detail → Rule Editor (sheet) | System sheet, `AppSpring.modal` | Dirty guard → `.confirmationDialog` |
+| Spot Detail → Factor Breakdown (sheet) | System sheet, `AppSpring.modal` | Swipe-down or "Done" |
+| Spot Detail → Provenance (sheet) | System sheet, `AppSpring.modal` | Swipe-down or "Done" |
+| Spots → Add Spot (sheet) | System sheet, `AppSpring.modal` | Dirty guard → `.confirmationDialog` |
+| Add Spot step 1 → step 2 → step 3 | `AppMotion.screenEnter` (horizontal push within the sheet) | `AppMotion.screenExit`; back preserves all prior step state |
+| Add Spot → Station Picker | `AppMotion.screenEnter` | `AppMotion.screenExit` / Empty: `ErrorStateView` for `noStationInRange` |
+| Any → Paywall (sheet) | System sheet, `AppSpring.modal` | Always dismissible |
+| Launch → Onboarding | `.fullScreenCover`, `AppDuration.deliberate` reveal per step | Completing step 3 → Windows with `AppMotion.listItemAppear` on the first scored window |
+| Spot Detail → Live Activity (leaves the app) | `AppMotion.successBounce` on the Arm button, then the Activity appears under system control | Disarm → `AppMotion.screenExit` on the armed row, Activity ends `.immediate` |
+
+### 14.6 Empty State Contracts
+
+| Screen | Illustration | Headline (final copy) | CTA |
+|---|---|---|---|
+| Windows — no spots saved | `mappin.and.ellipse`, 44pt, `colorTextSecondary` | "No spots yet" | "Add a Spot" → `.addSpot(prefill: nil)` |
+| Windows — spots saved, nothing clears the rules | `water.waves`, 44pt | "Nothing in range" | "Loosen a rule" → `.ruleEditor(spotId:)` for the highest near-miss spot |
+| Windows — offline with no cache at all | `wifi.slash`, 44pt | "No saved predictions yet" | "Try again" → refresh |
+| Spots — none saved | `mappin.and.ellipse`, 44pt | "No spots yet" | "Add a Spot" → `.addSpot(prefill: nil)` |
+| Spot Detail — station returned no predictions | `chart.xyaxis.line`, 44pt | "No predictions for this station" | "Pick another station" → `.stationPicker(spotId:)` |
+| Access Points — nothing tagged nearby | `parkingsign`, 44pt | "No mapped access points" | "View on OpenStreetMap" → external link |
+| Station Picker — nothing within 40 km | `mappin.slash`, 44pt | "No NOAA station within 40 km" | "Move the pin" → back to step 1 |
+| Rule Editor preview — no passing windows | `line.diagonal`, 32pt inline | "None of the next 20 windows pass" | inline hint only, no CTA — the user is already in the editor |
+| Settings → Data Sources | none | — | not an empty-able screen |
+
+### 14.7 Emotion Moments
+
+> Emotion Moments require special motion because of emotional impact. Note that in this app the target emotion is never celebration (AP-04) — it is confirmation and reassurance.
+
+| Moment / Trigger | Target Emotion | Motion Sequence | Fallback (reduceMotion) |
+|---|---|---|---|
+| First scored window appears (FVM, end of onboarding) | accomplished, oriented | `TideSkeletonView` resolves into the real curve at `AppDuration.standard`, then the top row's `ScoreBar` fills via `AppMotion.verdictReveal` | Skeleton replaced instantly by content; score bar at final width, no fill |
+| Window armed | committed, in-control | `AppMotion.successBounce` (1.04→1.0) on the Arm button + `notification(.success)`, then the armed row pins to position 1 via `AppMotion.verdictReveal` | Button label crossfades to "Armed" at `AppDuration.fast`; row moves instantly |
+| Window band crosses `now` | present, in-flow | `AppMotion.windowBandFill` — continuous linear fill, in-app and on the Lock Screen simultaneously | Band renders at its correct current fraction, updating in discrete one-minute steps |
+| Rule change flips a window from SKIP to GO in the live preview | recognised — "the app understood what I meant" | `AppMotion.verdictReveal` on that bar plus a `VerdictLabel` weight change; no haptic, because the user is mid-drag and a haptic here would read as a detent | Bar and label snap to final state |
+| Post-window outcome recorded | heard, not audited | Sheet dismisses at `AppSpring.modal`; a `ToastView` in `colorSuccess` reads "Noted — [Spot] rules updated" only if a rule adjustment was suggested and accepted | Sheet dismisses; toast appears without motion |
+

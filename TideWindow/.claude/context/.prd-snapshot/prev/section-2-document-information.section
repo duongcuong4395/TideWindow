@@ -1,0 +1,23 @@
+## Section 2 — DOCUMENT INFORMATION
+
+### 2.1 Change Log
+
+| Version | Date | Author | Description of Changes |
+|---|---|---|---|
+| v0.1 | 05/08/2026 | Senior PO | Document initialized from template v6.3. Phase 0–2.5 complete; Section 0.5 Premium Aesthetic Direction written. |
+| v0.2 | 2026-08-17 | Senior PO | Post-review at Requirements Lock: resolve Q-001 through Q-008, re-verify the three HIG anchors in 0.5.8 against live pages, re-check competitor listings. |
+| v1.0 | 2026-08-24 | Senior PO | Official approval at Architecture Design exit — all 14 Gates green |
+
+### 2.2 Approval Matrix
+
+| Role | Name | Dept | Date | Signature |
+|---|---|---|---|---|
+| Product Owner | | Product | | |
+| Tech Lead / Architect | | Engineering | | |
+| UX Lead / Designer | | Design | | |
+| QA Lead | | Quality | | |
+| Business Stakeholder | | Business | | |
+| Security / Privacy Lead | | Security | | |
+
+> Solo-developer project: the same individual may hold multiple roles, but each row must be signed separately so that the Gate review for that discipline is explicitly performed rather than implied.
+

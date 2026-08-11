@@ -1,0 +1,97 @@
+# project.yml — XcodeGen manifest for the gate harness fixture
+#
+# WHY THIS FILE EXISTS
+# Until now this framework shipped no buildable app. Four .swift files, no
+# .xcodeproj, no target. That is the real reason FW-16 / FW-18 / FW-19 have
+# been INCONCLUSIVE for three releases: docs/VALIDATION.md names "run
+# ui-visual-capture.sh once on a macOS host" as the single highest-value
+# action available, and there has never been anything to run it against.
+#
+# Every gate acceptance test in the v27 proposals assumes a fixture app —
+# "boots a simulator, installs and launches a fixture app", "a fixture screen
+# with a deliberately missing accessibility label FAILS". This is that app.
+#
+# It is NOT a sample or a starter template. Its only job is to be a provable
+# failure surface: each screen carries exactly one planted defect aimed at
+# exactly one gate, plus a clean screen that must pass everything. That is the
+# framework's own invariant — IF IT CANNOT FAIL, IT IS NOT A MECHANISM —
+# applied to the gates that have never demonstrated either outcome.
+#
+# Generated, never hand-edited:
+#   cd .claude/gates/fixtures/HarnessApp && xcodegen generate
+#
+# DEPLOYMENT TARGET is deliberately iOS 17.0, not the framework's usual 26.0.
+# performAccessibilityAudit is available from iOS 17.0, and a fixture whose
+# whole purpose is exercising gates should run on every simulator runtime a
+# host happens to have installed, not only the newest one.
+
+name: HarnessApp
+
+options:
+  bundleIdPrefix: com.ioscctframework.fixtures
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: 6.0
+    SWIFT_STRICT_CONCURRENCY: complete
+    SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY: YES
+    GCC_TREAT_WARNINGS_AS_ERRORS: NO
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+    CODE_SIGNING_ALLOWED: NO
+  configs:
+    Debug:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+      ONLY_ACTIVE_ARCH: YES
+    Release:
+      SWIFT_COMPILATION_MODE: wholemodule
+      SWIFT_OPTIMIZATION_LEVEL: "-O"
+
+targets:
+  HarnessApp:
+    type: application
+    platform: iOS
+    sources:
+      - path: HarnessApp
+        excludes:
+          - "**/*.md"
+          - "**/.DS_Store"
+    settings:
+      base:
+        INFOPLIST_FILE: HarnessApp/App/Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: com.ioscctframework.fixtures.HarnessApp
+        ENABLE_PREVIEWS: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+
+  HarnessAppUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: HarnessAppUITests
+    dependencies:
+      - target: HarnessApp
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  HarnessApp:
+    build:
+      targets:
+        HarnessApp: all
+        HarnessAppUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - name: HarnessAppUITests
+          parallelizable: false
+    run:
+      config: Debug
+    archive:
+      config: Release

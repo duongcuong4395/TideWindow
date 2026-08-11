@@ -1,0 +1,204 @@
+# iOS CI — GitHub Actions · iOS Claude Code Framework v26.0
+#
+# ═══════════════════════════════════════════════════════════════════════════
+# v25.1 FIXES — the v24.14 workflow could not report a failing test
+#
+# 1. EXIT-CODE MASKING. Every xcodebuild call ended in `| xcpretty`. GitHub
+#    Actions runs `run:` under `bash -e`, NOT `bash -eo pipefail`, so the
+#    pipeline status was xcpretty's — and xcpretty exits 0 on a failed build.
+#    Failing tests produced a green check. Fixed with `set -o pipefail`.
+# 2. TESTS RAN TWICE. "Run Unit Tests" ran the suite, then test-coverage.sh
+#    ran `xcodebuild test` again from scratch — double the most expensive step
+#    on macos-15 (10x Linux billing). Now parsed via SKIP_TEST_RUN=1.
+# 3. SECURITY SCAN HAD NO BINARY. It searched */Release-iphonesimulator/*;
+#    the job only produced a Debug build-for-testing product. Release build added.
+# 4. No concurrency group — rapid pushes ran duplicate macos jobs.
+# 5. No timeouts — a hung xcodebuild burned the 6-hour default.
+# 6. `brew install swiftlint` every run (~90s). Now cached.
+# 7. Cheap Linux checks now gate the expensive macOS job (fail fast).
+# ═══════════════════════════════════════════════════════════════════════════
+
+name: iOS CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  XCODE_VERSION: ${{ vars.XCODE_VERSION || '16.3' }}
+  SCHEME: ${{ vars.XCODE_SCHEME || 'MyApp' }}
+  DESTINATION: ${{ vars.SIMULATOR_DESTINATION || 'platform=iOS Simulator,name=iPhone 16 Pro,OS=latest' }}
+  MIN_COVERAGE: ${{ vars.MIN_COVERAGE_UNIT || '80' }}
+  DERIVED_DATA: ${{ github.workspace }}/DerivedData
+
+jobs:
+  static-checks:
+    name: Version + Framework Integrity
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@v4
+    - name: Version consistency
+      run: bash scripts/version-check.sh
+    - name: Build the plugin mirror (v26.2 — it is generated, not committed)
+      run: bash scripts/sync-plugins.sh --build
+    - name: Plugin mirror drift (v25.1 · v26.2)
+      run: bash scripts/sync-plugins.sh --check
+      # v26.2 (P3-15): plugins/*/skills and plugins/*/agents are .gitignored
+      # build output, so --build must run first on a fresh checkout. What
+      # --check now guards is that every item plugins/MANIFEST.json declares
+      # still RESOLVES to a canonical source — a skill renamed or moved to
+      # .claude/skills-optional/ fails here. The old byte-compare guarded the
+      # 36 SKILL.md and nothing else, which is how the six plugin agent copies
+      # drifted 51 lines behind canonical without anything noticing.
+    - name: Phase slice index is generated, not typed (v26.2, P2-12)
+      run: bash scripts/gen-slice-index.sh --check
+    - name: Gate self-audit (v25.1)
+      run: bash scripts/gate-selfaudit.sh
+    - name: Conformance harness (v26 — EXECUTES every mechanism)
+      run: bash scripts/conformance.sh
+      # The check that would have caught all eleven historical dead mechanisms.
+      # Every previous checker COUNTED (files, JSON entries, roles). Counting
+      # cannot detect a mechanism that is present, valid, registered and inert.
+      # This feeds every hook a real payload and requires a response, proves
+      # each guard can BLOCK, and validates the gate registry against the
+      # workflow in both directions.
+    - name: Gate registry resolves
+      run: bash scripts/gate-run.sh --list
+
+  build-and-test:
+    name: Build & Test
+    runs-on: macos-15
+    timeout-minutes: 45
+    needs: static-checks
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Select Xcode ${{ env.XCODE_VERSION }}
+      run: sudo xcode-select -s /Applications/Xcode_${{ env.XCODE_VERSION }}.app
+
+    - name: Cache SwiftPM
+      uses: actions/cache@v4
+      with:
+        path: .build
+        key: ${{ runner.os }}-spm-${{ hashFiles('**/Package.resolved') }}
+        restore-keys: ${{ runner.os }}-spm-
+
+    - name: Cache SwiftLint
+      id: cache-swiftlint
+      uses: actions/cache@v4
+      with:
+        path: /usr/local/bin/swiftlint
+        key: swiftlint-${{ runner.os }}-${{ vars.SWIFTLINT_VERSION || 'latest' }}
+
+    - name: Install SwiftLint
+      if: steps.cache-swiftlint.outputs.cache-hit != 'true'
+      run: brew install swiftlint
+
+    - name: Generate Xcode project (XcodeGen)
+      run: |
+        set -euo pipefail
+        if [ -f project.yml ]; then
+          brew install xcodegen
+          xcodegen generate
+        else
+          echo "::warning::no project.yml — using a committed .xcodeproj (docs/XCODE_PROJECT.md)"
+        fi
+
+    - name: SwiftLint
+      run: swiftlint lint --strict --reporter github-actions-logging
+
+    - name: Build for Testing
+      run: |
+        set -euo pipefail
+        xcodebuild build-for-testing \
+          -scheme "$SCHEME" \
+          -destination "$DESTINATION" \
+          -derivedDataPath "$DERIVED_DATA" \
+          SWIFT_STRICT_CONCURRENCY=complete \
+          CODE_SIGNING_ALLOWED=NO \
+          | xcpretty --color
+
+    - name: Run Unit Tests
+      run: |
+        set -euo pipefail
+        xcodebuild test-without-building \
+          -scheme "$SCHEME" \
+          -destination "$DESTINATION" \
+          -enableCodeCoverage YES \
+          -derivedDataPath "$DERIVED_DATA" \
+          CODE_SIGNING_ALLOWED=NO \
+          | xcpretty --color
+
+    - name: Enforce Coverage Threshold
+      env:
+        SKIP_TEST_RUN: "1"
+        COVERAGE_THRESHOLD: ${{ env.MIN_COVERAGE }}
+      run: bash scripts/test-coverage.sh
+
+    - name: Build Release product for security scan
+      run: |
+        set -euo pipefail
+        xcodebuild build \
+          -scheme "$SCHEME" \
+          -configuration Release \
+          -destination "generic/platform=iOS" \
+          -derivedDataPath "$DERIVED_DATA" \
+          CODE_SIGNING_ALLOWED=NO \
+          | xcpretty --color
+
+    - name: Security Scan
+      run: bash scripts/security-scan.sh
+
+    - name: Upload test results on failure
+      if: failure()
+      uses: actions/upload-artifact@v4
+      with:
+        name: test-results
+        path: ${{ env.DERIVED_DATA }}/Logs/Test
+        retention-days: 5
+
+  release-build:
+    name: Release Archive (main only)
+    runs-on: macos-15
+    timeout-minutes: 30
+    needs: build-and-test
+    if: github.ref == 'refs/heads/main'
+    steps:
+    - uses: actions/checkout@v4
+    - name: Select Xcode ${{ env.XCODE_VERSION }}
+      run: sudo xcode-select -s /Applications/Xcode_${{ env.XCODE_VERSION }}.app
+    - name: Cache SwiftPM
+      uses: actions/cache@v4
+      with:
+        path: .build
+        key: ${{ runner.os }}-spm-${{ hashFiles('**/Package.resolved') }}
+    - name: Generate Xcode project (XcodeGen)
+      run: |
+        set -euo pipefail
+        if [ -f project.yml ]; then brew install xcodegen && xcodegen generate; fi
+    - name: Archive (Release Build)
+      run: |
+        set -euo pipefail
+        xcodebuild archive \
+          -scheme "$SCHEME" \
+          -archivePath "./build/${SCHEME}.xcarchive" \
+          -destination "generic/platform=iOS" \
+          SWIFT_STRICT_CONCURRENCY=complete \
+          CODE_SIGNING_ALLOWED=NO \
+          | xcpretty --color
+    - name: Upload Archive Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ env.SCHEME }}-archive
+        path: ./build/${{ env.SCHEME }}.xcarchive
+        retention-days: 7

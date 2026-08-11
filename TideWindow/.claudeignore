@@ -1,0 +1,90 @@
+# ════════════════════════════════════════════════════════════════════════
+# .claudeignore — Context Boundaries for Claude Code
+# iOS Claude Code Framework v14.1-FINAL
+# ════════════════════════════════════════════════════════════════════════
+# Files Claude should NEVER read — keeps context window efficient.
+# Critical for large monorepos and projects with sensitive files.
+# Syntax: same as .gitignore
+
+# ── Build Artifacts (large, never need reading) ──────────────────────────
+build/
+DerivedData/
+*.xcarchive/
+*.ipa
+*.dSYM/
+*.dSYM.zip
+
+# ── Swift Package Manager Cache ───────────────────────────────────────────
+.build/
+.swiftpm/checkouts/
+.swiftpm/artifacts/
+
+# ── Xcode Auto-Generated (never hand-edit) ───────────────────────────────
+*.xcuserstate
+xcuserdata/
+*.xcworkspace/xcuserdata/
+project.xcworkspace/xcshareddata/swiftpm/
+
+# ── Large Binary Assets (can't parse, wastes tokens) ─────────────────────
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.pdf
+*.mp4
+*.mov
+*.aiff
+*.wav
+*.mp3
+Assets.xcassets/**/*.png
+Assets.xcassets/**/*.jpg
+
+# ── Secrets & Certificates (security — NEVER read) ───────────────────────
+*.pem
+*.p12
+*.mobileprovision
+*.cer
+*.p8
+.env
+.env.local
+.env.*.local
+CLAUDE.local.md
+
+# ── Generated Documentation (output, not input) ───────────────────────────
+ProjectDocs/
+docs/generated/
+
+# ── Test Snapshots (large, binary-like diffs) ────────────────────────────
+__Snapshots__/
+*.png.reference
+
+# ── CocoaPods (if committed — huge) ──────────────────────────────────────
+Pods/
+
+# ── Node/npm (tooling only) ───────────────────────────────────────────────
+node_modules/
+.npm/
+
+# ── IDE & OS ─────────────────────────────────────────────────────────────
+.DS_Store
+.idea/
+*.swp
+
+# ── Large Log Files ───────────────────────────────────────────────────────
+*.log
+logs/
+
+# ── Worktrees (other agents' workspaces — isolation boundary) ────────────
+worktrees/
+
+# ── Third-party vendored code (read-only deps) ───────────────────────────
+# Uncomment if vendoring dependencies:
+# vendor/
+# Carthage/Checkouts/
+
+# ════════════════════════════════════════════════════════════════════════
+# MONOREPO SPECIFIC (uncomment if in a monorepo)
+# ════════════════════════════════════════════════════════════════════════
+# ../other-app/
+# ../../backend/node_modules/
+# ../../web/dist/

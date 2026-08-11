@@ -1,0 +1,37 @@
+## Section 18 — ADAPTIVE LAYOUT & PLATFORM CONTRACT
+
+### 18.1 iPad Adaptation
+
+| iPad Scenario | Layout Behavior |
+|---|---|
+| Regular width (iPad) | `NavigationSplitView` with `.columnVisibility(.doubleColumn)`: sidebar = the ranked Windows list; detail = Spot Detail with the tide curve at full width. The tab bar collapses into sidebar sections. |
+| Compact width (iPhone, iPad Slide Over) | `NavigationStack` single column, tab bar visible. Every screen works standalone. |
+| Multi-tasking (50/50, 1/3) | Compact fallback. Minimum content width 320pt: below that the tide curve drops its y-axis labels (retaining the accessible chart descriptor) rather than compressing the plot area. |
+
+### 18.2 Safe Area & Home Indicator
+
+| Rule | Enforcement |
+|---|---|
+| Content insets | `.safeAreaInset(edge: .bottom)` for the pinned "Arm Window" button on Spot Detail. Bottom padding is never hardcoded. |
+| Home indicator | ≥ 34pt clearance. `.ignoresSafeArea()` used only by the map on Add Spot step 1, never by a data surface. |
+| Keyboard safe area | `.scrollDismissesKeyboard(.interactively)` on every form; the submit button is never covered. |
+
+### 18.3 Dynamic Island
+
+| State | Content |
+|---|---|
+| Compact leading | `water.waves` symbol, `.medium`, `colorAccent` when the window is currently open, `colorTextSecondary` before it opens |
+| Compact trailing | Countdown via `Text(timerInterval:countsDown:)`, `.monospacedDigit()` |
+| Minimal | `water.waves` symbol only |
+| Expanded | Leading: spot name `.headline`. Trailing: tide height with unit and datum via `MeasurementText`. Bottom: the Window Band at 6pt with `AppMotion.windowBandFill`, plus gust `.footnote`. **No control that resembles a button** (HIG-03) |
+
+### 18.4 Orientation
+
+| Screen | Portrait | Landscape |
+|---|---|---|
+| Windows | Supported | Supported — the list keeps a max content width of 560pt and centres, rather than stretching rows across an iPad's full width |
+| Spot Detail | Supported | Supported — the tide curve gains height priority and the factor breakdown moves alongside it |
+| Add Spot (map) | Supported | Supported |
+| Onboarding | Supported | Supported |
+| Live Activity / widget | System-controlled | System-controlled |
+
