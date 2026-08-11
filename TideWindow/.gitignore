@@ -7,10 +7,12 @@
 # ============================================================
 
 # Xcode
-*.xcodeproj/*
-!*.xcodeproj/project.pbxproj
-!*.xcodeproj/xcshareddata/
-*.xcworkspace/*
+# TideWindow uses XcodeGen (Phase 2 TASK_2.1): TideWindow.xcodeproj is GENERATED
+# from project.yml and is never hand-edited, so it is build output, not source.
+# Committing it would put a merge-hostile file in the autonomous loop's write path.
+# Regenerate with: xcodegen generate
+*.xcodeproj/
+*.xcworkspace/
 !*.xcworkspace/contents.xcworkspacedata
 xcuserdata/
 DerivedData/
