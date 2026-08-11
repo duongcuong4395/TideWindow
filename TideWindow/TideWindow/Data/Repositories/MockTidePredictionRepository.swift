@@ -17,6 +17,16 @@ actor MockTidePredictionRepository: TidePredictionRepository {
         self.extremesToReturn = extremes
     }
 
+    /// Actors cannot have their state mutated from outside, so failure
+    /// injection needs an isolated setter rather than a bare `var`.
+    func setError(_ error: AppError?) {
+        errorToThrow = error
+    }
+
+    func setExtremes(_ extremes: [TideExtreme]) {
+        extremesToReturn = extremes
+    }
+
     func extremes(stationId: String, from: Date, to: Date) async throws -> [TideExtreme] {
         extremesCallCount += 1
         if let errorToThrow { throw errorToThrow }
