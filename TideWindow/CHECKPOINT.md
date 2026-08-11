@@ -40,6 +40,13 @@ F-001 remaining:
        destroys the scene session, so it cannot test AC10 — that needs a real background/
        foreground cycle, not a relaunch.
     ✅ AC6 also now surfaced in the UI — ERR-GEO-001 was invisible; "Next" looked dead.
+    ⚠️ NEW GAP FOUND: §16.3 specifies a SEARCH field on step 1 alongside the name field. It
+       was never built. With location denied (AC5's own path) the map opens at continental
+       zoom where a pin cannot practically be placed within the 40 km binding radius — so
+       AC5's "search and manual pin placement remain fully functional" is half-satisfied.
+       Needs MKLocalSearch. Logged in known-issues.md.
+    ⏳ AC10 device check still outstanding: coordinate-tap driving is unreliable at that zoom.
+       The right tool is an XCUITest with accessibility identifiers.
     ✅ AC12 RTL — verified on step 1: chrome mirrors, text right-aligns, map correctly does
        NOT mirror (§20.6 exception). Steps 2-3 under RTL still uncovered.
     ✅ Dark mode rendered and read for the first time — elevated-dark tiers confirmed (HIG-02).

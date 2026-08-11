@@ -238,3 +238,32 @@ that windowBandFill is linear.
 Second generator defect found in this project; the first was windowBandFill being
 underivable. Both were invisible until something read the generated output
 against the PRD rather than trusting that generation implies fidelity.
+
+## F-001 step 1 is missing the §16.3 search field, and it is not cosmetic
+Found 2026-08-11 by driving the app, not by reading the spec.
+
+PRD §16.3 Focus specifies TWO fields on Add Spot step 1:
+
+    "Add Spot step 1 — spot name field: .focused on appear, .submitLabel(.next)
+     → SEARCH FIELD, .textInputAutocapitalization(.words) …
+     Search field: .submitLabel(.search), .keyboardType(.default),
+     .autocorrectionDisabled(true) (place names)"
+
+Only the name field was built. The consequence is visible on device: when
+location permission is denied — AC5's own path, and the default in a fresh
+simulator — the map opens at CONTINENTAL zoom, where one pixel is tens of
+kilometres. Placing a pin within R-1.1.1's 40 km binding radius by tapping is
+impractical. Every attempt landed hundreds of km offshore or inland, and the app
+correctly refused each one.
+
+So AC5 ("search and manual pin placement remain fully functional") is only half
+satisfied: manual placement works, search does not exist. The two were specified
+together because the map alone is not a usable input at that zoom.
+
+Fix: add the search field with MKLocalSearch, per §16.3. Until then a
+location-denied user has to pinch-zoom from continent scale to find their spot,
+which is a poor first-run experience on the exact path AC5 describes.
+
+Related: this also blocked device verification of AC10. Driving the flow by
+coordinate taps is unreliable at continental zoom. The right tool is an XCUITest
+with accessibility identifiers, not blind taps.
