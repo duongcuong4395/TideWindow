@@ -25,9 +25,22 @@ struct AddSpotView: View {
     @State private var cameraPosition: MapCameraPosition
     @State private var showsDiscardDialog = false
 
-    /// AC10 INTERRUPTED_FLOW: the step survives a 20-minute background, and no
-    /// refresh is silently triggered on return.
-    @SceneStorage("addSpot.step") private var restoredStep: Int = 1
+    // MARK: - AC10 INTERRUPTED_FLOW
+    //
+    // "Backgrounded for 20 minutes, the flow resumes at step 2 with the same
+    // station selected and the same pin, restored from @SceneStorage, and no
+    // network refresh is silently triggered on return."
+    //
+    // The step alone is not enough to satisfy that: resuming at step 2 needs the
+    // pin, the name and the selected station too, or the user comes back to an
+    // empty station list. All four are stored, and `restoreIfNeeded` re-derives
+    // the candidate list from the BUNDLED index — local, so returning triggers
+    // no network call, which is the other half of the AC.
+    @SceneStorage("addSpot.step") private var storedStep: Int = 0
+    @SceneStorage("addSpot.name") private var storedName: String = ""
+    @SceneStorage("addSpot.lat") private var storedLatitude: Double = .nan
+    @SceneStorage("addSpot.lon") private var storedLongitude: Double = .nan
+    @SceneStorage("addSpot.station") private var storedStationId: String = ""
 
     let onSaved: (Spot) -> Void
     let onPaywall: (String) -> Void
@@ -73,8 +86,50 @@ struct AddSpotView: View {
             }
             Button(String(localized: "add_spot.discard.cancel"), role: .cancel) {}
         }
-        .onAppear { restoredStep = viewModel.step.rawValue }
-        .onChange(of: viewModel.step) { _, new in restoredStep = new.rawValue }
+        .task { await restoreIfNeeded() }
+        .modifier(ScenePersistence(
+            viewModel: viewModel,
+            step: $storedStep, name: $storedName,
+            latitude: $storedLatitude, longitude: $storedLongitude,
+            stationId: $storedStationId
+        ))
+    }
+
+    // MARK: - AC10 restore
+
+    /// Rebuilds the flow from `@SceneStorage` after the app was backgrounded.
+    ///
+    /// Deliberately re-derives the station candidates rather than trying to
+    /// serialise them: the index is bundled, so the re-derivation is local and
+    /// costs no network call — which is the second half of AC10 ("no network
+    /// refresh is silently triggered on return"). Serialising five stations into
+    /// scene storage would be more code AND would go stale against a refreshed
+    /// index snapshot.
+    private func restoreIfNeeded() async {
+        // Nothing stored, or we are already past step 1 on this launch.
+        guard storedStep > AddSpotViewModel.Step.placeSpot.rawValue,
+              viewModel.step == .placeSpot,
+              storedLatitude.isNaN == false,
+              storedLongitude.isNaN == false
+        else { return }
+
+        viewModel.name = storedName
+        viewModel.coordinate = Coordinate(
+            latitude: storedLatitude, longitude: storedLongitude
+        )
+
+        // Local re-bind: repopulates the candidate list and advances to step 2.
+        await viewModel.bindStation()
+
+        // Restore the user's CHOICE, which may not be the default nearest.
+        if storedStationId.isEmpty == false,
+           viewModel.candidates.contains(where: { $0.station.id == storedStationId }) {
+            viewModel.selectedStationId = storedStationId
+        }
+
+        if storedStep == AddSpotViewModel.Step.choosePreset.rawValue {
+            viewModel.advanceToPresets()
+        }
     }
 
     // MARK: - Content
@@ -139,6 +194,31 @@ struct AddSpotView: View {
             }
             .clipShape(.rect(cornerRadius: AppTheme.Radius.card))
             .frame(maxHeight: .infinity)
+
+            // ERR-GEO-001 / AC3 / AC6 must be surfaced HERE.
+            //
+            // When binding fails the flow deliberately stays on step 1 so the pin
+            // stays editable — but until this existed, staying put was ALL that
+            // happened: the error lived only in step 2's ErrorStateView, which is
+            // never reached on failure, so tapping Next appeared to do nothing.
+            // Found by dropping a pin in Hudson Bay, which has no CO-OPS station
+            // within 40 km. The ViewModel test asserted lastError was set and
+            // passed; the View threw it away.
+            if let error = viewModel.lastError {
+                HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
+                    Image(systemName: "exclamationmark.triangle")
+                        .font(.footnote.weight(AppFonts.symbolWeight))
+                        .foregroundStyle(AppColors.warning)
+                    Text(error.errorDescription ?? "")
+                        .font(AppFonts.footnote)
+                        .foregroundStyle(AppColors.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
+                // §16.5: no .alert anywhere in this app — every error has an
+                // inline recovery surface, and the recovery here is literally
+                // "move the pin", which the map above already affords.
+            }
 
             if viewModel.isLocationAuthorised == false {
                 // AC5: appears ONCE as an inline footnote, never as an alert,
@@ -379,4 +459,32 @@ struct RulePreset: Identifiable, Equatable {
               title: String(localized: "preset.dawn_glass_off.title"),
               thresholds: String(localized: "preset.dawn_glass_off.thresholds")),
     ]
+}
+
+/// Mirrors the flow's state into `@SceneStorage` so AC10 can restore it.
+///
+/// Extracted into a `ViewModifier` for a concrete reason, not for tidiness: with
+/// the four `.onChange` modifiers inline, `AddSpotView.body` exceeded the Swift
+/// type checker's budget outright ("unable to type-check this expression in
+/// reasonable time"). Splitting it is the fix the compiler asks for.
+private struct ScenePersistence: ViewModifier {
+    let viewModel: AddSpotViewModel
+    @Binding var step: Int
+    @Binding var name: String
+    @Binding var latitude: Double
+    @Binding var longitude: Double
+    @Binding var stationId: String
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: viewModel.step) { _, new in step = new.rawValue }
+            .onChange(of: viewModel.name) { _, new in name = new }
+            .onChange(of: viewModel.coordinate) { _, new in
+                latitude = new?.latitude ?? .nan
+                longitude = new?.longitude ?? .nan
+            }
+            .onChange(of: viewModel.selectedStationId) { _, new in
+                stationId = new ?? ""
+            }
+    }
 }

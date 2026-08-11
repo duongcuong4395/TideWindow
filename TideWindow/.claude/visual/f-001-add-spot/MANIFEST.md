@@ -43,3 +43,19 @@ needs an `ar` locale run.
 Still uncovered: AX5 Dynamic Type, and steps 2–3 under RTL. FW-16's full
 four-render matrix (Light/Dark × Default/AX5) is therefore PARTIAL for this
 feature — 2 of 4 axes, on step 1 only. Recorded as partial, not as passed.
+
+## 10 — ERR-GEO-001 surfaced inline (the bug this render found)
+
+Before this, dropping a pin inland made "Next" APPEAR DEAD. `bindStation()`
+correctly threw `noStationInRange` and the flow correctly stayed on step 1 — but
+the error was only rendered inside step 2's `ErrorStateView`, which failure never
+reaches. Nothing appeared. The user's reasonable conclusion was that the button
+was broken.
+
+The ViewModel test asserted `lastError` was set and PASSED. The View discarded it.
+Only driving the app with a pin in Hudson Bay exposed it.
+
+Now: warning triangle in `colorWarning` plus the §9.4 copy verbatim — "No NOAA
+tide station within 40 km of this spot. TideWindow covers the US coast and the
+Great Lakes." The pin stays editable and the map above is the recovery, so no
+`.alert` is needed (§16.5 ships none).
