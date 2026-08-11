@@ -32,3 +32,4 @@ enum ViewState<T> {
 ## Test Coverage Summary
 <!-- Updated after /test runs -->
 Unit: —%   Integration: —%   UI: —%
+- AddSpotViewModel
