@@ -1,0 +1,116 @@
+# project.yml — XcodeGen manifest · TideWindow
+#
+# The .xcodeproj is GENERATED from this file. Never hand-edit it; edit here and
+# re-run `xcodegen generate`. `.gitignore` carries `*.xcodeproj/`.
+#
+# `sources:` declares DIRECTORIES, not files. A newly written Swift file joins
+# the target on the next generate with no project-file edit — which is what makes
+# the autonomous build loop viable across Phases 3–8.
+
+name: TideWindow
+
+options:
+  bundleIdPrefix: com.CuongDD
+  deploymentTarget:
+    iOS: "17.0"                               # PRD §4: ActivityKit Lock Screen,
+                                              # SwiftData @Model and Observation are
+                                              # all iOS 17 APIs and all load-bearing.
+                                              # Built against the iOS 26 SDK (see below),
+                                              # which does NOT raise this floor.
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+  groupSortPosition: top
+
+settings:
+  base:
+    # Language MODE 6 (there is no "6.2" language mode — the 6.2.4 toolchain
+    # compiles mode 6). PRD §0.4 "Swift 6.2 strict concurrency" = this pair.
+    SWIFT_VERSION: 6.0
+
+    # ─── Data-race safety, enforced by the compiler on every build ─────────
+    SWIFT_STRICT_CONCURRENCY: complete
+    SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY: YES
+    SWIFT_UPCOMING_FEATURE_INTERNAL_IMPORTS_BY_DEFAULT: YES
+
+    # ─── Warnings that catch real bugs ─────────────────────────────────────
+    GCC_TREAT_WARNINGS_AS_ERRORS: NO          # flip to YES once the tree is clean
+    CLANG_WARN_DOCUMENTATION_COMMENTS: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+
+    DEVELOPMENT_TEAM: ""                      # simulator-only until Phase 9 signing
+    CODE_SIGN_STYLE: Automatic
+
+  configs:
+    Debug:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+      ONLY_ACTIVE_ARCH: YES
+    Release:
+      SWIFT_COMPILATION_MODE: wholemodule
+      SWIFT_OPTIMIZATION_LEVEL: "-O"
+      # Release hardening that scripts/security-scan.sh verifies:
+      DEPLOYMENT_POSTPROCESSING: YES
+      STRIP_INSTALLED_PRODUCT: YES
+      STRIP_STYLE: all
+      COPY_PHASE_STRIP: YES
+      VALIDATE_PRODUCT: YES
+
+targets:
+  TideWindow:
+    type: application
+    platform: iOS
+    sources:
+      - path: TideWindow
+        excludes:
+          - "**/*.md"
+          - "**/.DS_Store"
+    settings:
+      base:
+        INFOPLIST_FILE: TideWindow/App/Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: com.CuongDD.TideWindow
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ENABLE_PREVIEWS: YES
+
+  TideWindowTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: TideWindowTests
+    dependencies:
+      - target: TideWindow
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+
+  TideWindowUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: TideWindowUITests
+    dependencies:
+      - target: TideWindow
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  TideWindow:
+    build:
+      targets:
+        TideWindow: all
+        TideWindowTests: [test]
+        TideWindowUITests: [test]
+    test:
+      config: Debug
+      gatherCoverageData: true
+      coverageTargets:
+        - TideWindow
+      targets:
+        - name: TideWindowTests
+          parallelizable: true
+        - name: TideWindowUITests
+          parallelizable: false
+    run:
+      config: Debug
+    archive:
+      config: Release
