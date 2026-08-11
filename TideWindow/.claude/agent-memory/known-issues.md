@@ -81,3 +81,29 @@ Fix: `scripts/lib/prd-slice-diff.sh` should resolve the changed heading through
 
 Handled here by regenerating `design-system.md` (the slice that actually contains
 §14) and clearing the ledger.
+
+## Phase 4 feature rows were invisible to the /go scheduler (self-inflicted, fixed)
+Found 2026-08-11 on resuming after Phase 3.5. Severity: would have skipped the
+entire feature phase silently.
+
+/go SECTION 2.1 selects the next task with:
+
+    awk '/^## PHASE [0-9]/{phase=$3} phase && /⏳ PENDING/ && /^\| (F-)?[0-9]/ {...}'
+
+At /init-prd STEP 4 the Phase 4 rows were written with the PRD's own feature ids
+(`| E01-F01 |`). Those start with a letter that is not `F-`, so they do not match
+the pattern. The scanner walked from Phase 3.5 straight to Phase 5 and reported
+`NEXT_PHASE: 5` — all ten P0/P1/P2 features unreachable, no error, no warning.
+
+This is the same failure class as the framework's own F-01 note ("a task with no
+row is a task that never runs"), except the rows existed and simply could not be
+matched. gen-progress.sh's placeholder used `F-001`, which was the signal that the
+id format is load-bearing rather than cosmetic — worth heeding next time.
+
+Fixed by renumbering to F-001…F-010 and keeping the PRD id in the Name column so
+traceability to PRD Section 11 survives. Verified: the scanner now returns
+NEXT_PHASE 4 / NEXT_TASK F-001, and all 10 rows match the pattern.
+
+General lesson for this framework: PROGRESS.md is not documentation, it is the
+schedule. Any id written into it must satisfy the scheduler regex, and the cheap
+check is to re-run the SECTION 2.1 awk after editing the file.

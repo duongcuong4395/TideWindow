@@ -90,30 +90,33 @@ PHASE_ORDER: 1 → 2 → 2.5 → 3 → 3.5 → 4 → 5 → 6 → 7 → 8 → 9 �
 
 | Feature ID | Name | Priority | Milestone | Status | Files | Context | Updated |
 |------------|------|----------|-----------|--------|-------|---------|---------|
-| E01-F01 | Spot Capture & Station Binding | P0 | M1 | ⏳ PENDING | - | context/features/e01-f01-spot-capture-station-binding.md | - |
-| E02-F01 | Tide Window Derivation | P0 | M1 | ⏳ PENDING | - | context/features/e02-f01-tide-window-derivation.md | - |
-| E02-F02 | Rule-Based Scoring & Ranked Verdict | P0 | M1 | ⏳ PENDING | - | context/features/e02-f02-rule-based-scoring-ranked-verdict.md | - |
-| E03-F01 | Live Activity for the Armed Window | P0 | M1 | ⏳ PENDING | - | context/features/e03-f01-live-activity-armed-window.md | - |
-| E01-F02 | Access Point Discovery | P1 | M2 | ⏳ PENDING | - | context/features/e01-f02-access-point-discovery.md | - |
-| E02-F03 | Window Detail & Tide Curve | P1 | M2 | ⏳ PENDING | - | context/features/e02-f03-window-detail-tide-curve.md | - |
-| E03-F02 | Home & Lock Screen Widget | P1 | M2 | ⏳ PENDING | - | context/features/e03-f02-home-lock-screen-widget.md | - |
-| E04-F01 | Custom Rule Editor (Pro) | P1 | M2 | ⏳ PENDING | - | context/features/e04-f01-custom-rule-editor.md | - |
-| E04-F02 | Subscription & Entitlement | P1 | M2 | ⏳ PENDING | - | context/features/e04-f02-subscription-entitlement.md | - |
-| E03-F03 | Armed Window Lead Notification | P2 | M3 | ⏳ PENDING | - | context/features/e03-f03-armed-window-lead-notification.md | - |
+| F-001 | Spot Capture & Station Binding (E01-F01) | P0 | M1 | ⏳ PENDING | - | context/features/e01-f01-spot-capture-station-binding.md | - |
+| F-002 | Tide Window Derivation (E02-F01) | P0 | M1 | ⏳ PENDING | - | context/features/e02-f01-tide-window-derivation.md | - |
+| F-003 | Rule-Based Scoring & Ranked Verdict (E02-F02) | P0 | M1 | ⏳ PENDING | - | context/features/e02-f02-rule-based-scoring-ranked-verdict.md | - |
+| F-004 | Live Activity for the Armed Window (E03-F01) | P0 | M1 | ⏳ PENDING | - | context/features/e03-f01-live-activity-armed-window.md | - |
+| F-005 | Access Point Discovery (E01-F02) | P1 | M2 | ⏳ PENDING | - | context/features/e01-f02-access-point-discovery.md | - |
+| F-006 | Window Detail & Tide Curve (E02-F03) | P1 | M2 | ⏳ PENDING | - | context/features/e02-f03-window-detail-tide-curve.md | - |
+| F-007 | Home & Lock Screen Widget (E03-F02) | P1 | M2 | ⏳ PENDING | - | context/features/e03-f02-home-lock-screen-widget.md | - |
+| F-008 | Custom Rule Editor (Pro) (E04-F01) | P1 | M2 | ⏳ PENDING | - | context/features/e04-f01-custom-rule-editor.md | - |
+| F-009 | Subscription & Entitlement (E04-F02) | P1 | M2 | ⏳ PENDING | - | context/features/e04-f02-subscription-entitlement.md | - |
+| F-010 | Armed Window Lead Notification (E03-F03) | P2 | M3 | ⏳ PENDING | - | context/features/e03-f03-armed-window-lead-notification.md | - |
 
-> Build order within M1 is dependency-forced, not priority-forced: E01-F01 → E02-F01 → E02-F02 → E03-F01.
-> E02-F02 depends on E02-F01; E03-F01 depends on E02-F02 **and** E04-F02 (entitlement), so the
+> Feature IDs are F-001…F-010 because /go SECTION 2.1 schedules on `^\| (F-)?[0-9]`; the PRD's own
+> `E01-F01` form does NOT match that pattern and made all ten rows invisible to the scheduler.
+> The PRD id is kept in the Name column so traceability to §11 survives.
+> Build order within M1 is dependency-forced, not priority-forced: F-001 → F-002 → F-003 → F-004.
+> F-003 depends on F-002; F-004 depends on F-003 **and** F-009 (entitlement), so the
 > entitlement service must be stubbed behind `EntitlementService` before E03-F01 can be closed out.
-> PRD §23.3 contingency, if M1 slips > 2 weeks, cuts in this order: (1) E03-F02 Widget, (2) E04-F01
+> PRD §23.3 contingency, if M1 slips > 2 weeks, cuts in this order: (1) F-007 Widget, (2) F-008
 > Rule Editor → presets-only, (3) presets 3 → 1. **Never cut:** the 12-edge AC coverage on P0, the
 > accessibility contract, or the three API TOS obligations.
 
 ### PHASE 4 MILESTONES
 | Milestone | Name | Features | Status | Updated |
 |-----------|------|----------|--------|---------|
-| M1        | MVP — the core value loop (PRD §23.2 Must Have) | E01-F01, E02-F01, E02-F02, E03-F01 | ⏳ PENDING | - |
-| M2        | P1 — depth and monetization (PRD §23.2 Should Have) | E01-F02, E02-F03, E03-F02, E04-F01, E04-F02 | ⏳ PENDING | - |
-| M3        | P2 — the single lead notification | E03-F03 | ⏳ PENDING | - |
+| M1        | MVP — the core value loop (PRD §23.2 Must Have) | F-001, F-002, F-003, F-004 | ⏳ PENDING | - |
+| M2        | P1 — depth and monetization (PRD §23.2 Should Have) | F-005, F-006, F-007, F-008, F-009 | ⏳ PENDING | - |
+| M3        | P2 — the single lead notification | F-010 | ⏳ PENDING | - |
 
 ---
 
