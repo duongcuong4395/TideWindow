@@ -2,7 +2,7 @@
 > LAST_UPDATED: 2026-08-11 12:40:00
 
 ## CURRENT_POSITION
-PHASE: 4 | TASK_ID: F-001 | TASK_NAME: Spot Capture & Station Binding | STATUS: WAITING
+PHASE: 4 | TASK_ID: F-001 | TASK_NAME: Spot Capture & Station Binding | STATUS: IN_PROGRESS (STEP 1+2 done, STEP 3 ViewModel next)
 
 ## ACTIVE_CONTEXT_SLICES
 .claude/context/design-vocabulary.md — **the operative contract for every View from here on**
@@ -15,7 +15,8 @@ none
 
 ## LOOP BOUNDS
 MAX_TASK_ATTEMPTS 3 · MAX_GATE_RETRIES 2 · MAX_CONSECUTIVE_TASKS 8 · MAX_BUILD_FAILURES 3
-Consecutive tasks this run: 5 (3.5.1 → 3.5.4, plus the scheduler fix). Build failures: 0 this run.
+Consecutive tasks this run: 2 (F-001 STEP 1, STEP 2). Build failures: 1, fixed same-task.
+F-001 remaining: STEP 3 ViewModel · STEP 4 View (3-step flow) · STEP 5 the other 10 ACs.
 
 ---
 
