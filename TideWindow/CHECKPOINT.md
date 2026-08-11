@@ -2,7 +2,15 @@
 > LAST_UPDATED: 2026-08-11 12:55:01
 
 ## CURRENT_POSITION
-PHASE: 4 | TASK_ID: F-001 | TASK_NAME: Spot Capture & Station Binding | STATUS: IN_PROGRESS (STEP 1-4 done incl. persistence; STEP 5 remaining ACs next)
+PHASE: 4 | TASK_ID: F-002 | TASK_NAME: Tide Window Derivation | STATUS: IN_PROGRESS (STEP 1 domain done; STEP 2 CO-OPS repository next)
+
+## F-002 STATE
+STEP 1 Domain ✅ — TideWindowDerivation (R-2.1.1) + TideInterpolation (Fritsch–Carlson,
+  monotone, so midHeightMeters can never overshoot the published extremes). 18 tests.
+STEP 2 next — CoOpsTidePredictionRepository: the datagetter endpoint, `interval=hilo`,
+  datum=MLLW mandatory (R-1.2.2, LWD for Great Lakes), `application=TideWindow_iOS` on every
+  request, and the 250 ms minimum spacing CO-OPS asks clients for (§20.3). Mock alongside.
+STEP 3-5 after: WindowsViewModel, the ranked list View, the remaining 12-edge ACs.
 
 ## ACTIVE_CONTEXT_SLICES
 .claude/context/design-vocabulary.md — **the operative contract for every View from here on**
