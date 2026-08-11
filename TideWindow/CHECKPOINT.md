@@ -2,7 +2,7 @@
 > LAST_UPDATED: 2026-08-11 12:55:01
 
 ## CURRENT_POSITION
-PHASE: 4 | TASK_ID: F-001 | TASK_NAME: Spot Capture & Station Binding | STATUS: IN_PROGRESS (STEP 1-4 done, STEP 5 remaining ACs next)
+PHASE: 4 | TASK_ID: F-001 | TASK_NAME: Spot Capture & Station Binding | STATUS: IN_PROGRESS (STEP 1-4 done incl. persistence; STEP 5 remaining ACs next)
 
 ## ACTIVE_CONTEXT_SLICES
 .claude/context/design-vocabulary.md — **the operative contract for every View from here on**
@@ -19,8 +19,9 @@ Consecutive tasks this run: 1 (F-001 STEP 3). Build failures: 0. Test failures: 
 TEST was wrong, not the code — see the commit and the note in AddSpotViewModelTests.
 
 F-001 remaining:
-  STEP 2 (partial) — SwiftDataSpotRepository + the @Model persistence layer. The app still binds
-    to MockSpotRepository, so NOTHING PERSISTS ACROSS LAUNCHES. Outstanding, not implied-done.
+  STEP 2 — DONE. SwiftDataSpotRepository + PersistedSpot/PersistedStation + AppDatabase.
+    Spots now persist. Only the two models F-001 needs exist; the other four arrive with the
+    features that use them.
   STEP 5 — ACs still unproven: AC1 EMPTY_STATE (Spots tab zero-state, a different screen),
     AC7 ANIMATION (reduceMotion crossfade), AC8 MEMORY_PRESSURE, AC10 INTERRUPTED_FLOW
     (@SceneStorage restore across a real background), AC11 DEEP_LINK (tidewindow://spot/add
