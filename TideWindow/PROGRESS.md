@@ -66,7 +66,7 @@ PHASE_ORDER: 1 → 2 → 2.5 → 3 → 3.5 → 4 → 5 → 6 → 7 → 8 → 9 �
 | 3.1 | design-architecture | ✅ DONE | - | CHECKPOINT.md (Architecture Plan v4.3) | 2026-08-11 |
 | 3.2 | create-folder-structure | ✅ DONE | - | TideWindow/{App,Domain,Data,Features,UI,Core,Resources} | 2026-08-11 |
 | 3.3 | create-app-entry | ✅ DONE | - | App/{AppRoute,AppRouter,AppDependencies,RootView,TideWindowApp}.swift, Domain/UseCases/AppClock.swift | 2026-08-11 |
-| 3.4 | create-design-system | ⏳ PENDING | context/design-system.md | - | - |
+| 3.4 | create-design-system | ✅ DONE | context/design-system.md | UI/Theme/*.swift, UI/Components/**, Resources/Assets.xcassets/Colors/ (11 sets) | 2026-08-11 |
 | 3.5 | create-domain-layer | ⏳ PENDING | context/domain-model.md | - | - |
 | 3.6 | create-security-layer | ⏳ PENDING | context/nfr-security.md | - | - |
 | 3.7 | create-string-catalog | ⏳ PENDING | context/ux-behavior.md | - | - |
