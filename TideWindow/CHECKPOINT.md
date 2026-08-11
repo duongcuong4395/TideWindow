@@ -2,15 +2,20 @@
 > LAST_UPDATED: 2026-08-11 12:55:01
 
 ## CURRENT_POSITION
-PHASE: 4 | TASK_ID: F-002 | TASK_NAME: Tide Window Derivation | STATUS: IN_PROGRESS (STEP 1 domain done; STEP 2 CO-OPS repository next)
+PHASE: 4 | TASK_ID: F-002 | TASK_NAME: Tide Window Derivation | STATUS: IN_PROGRESS (STEP 1+2 done; STEP 3 WindowsViewModel next)
 
 ## F-002 STATE
 STEP 1 Domain ✅ — TideWindowDerivation (R-2.1.1) + TideInterpolation (Fritsch–Carlson,
   monotone, so midHeightMeters can never overshoot the published extremes). 18 tests.
-STEP 2 next — CoOpsTidePredictionRepository: the datagetter endpoint, `interval=hilo`,
-  datum=MLLW mandatory (R-1.2.2, LWD for Great Lakes), `application=TideWindow_iOS` on every
-  request, and the 250 ms minimum spacing CO-OPS asks clients for (§20.3). Mock alongside.
-STEP 3-5 after: WindowsViewModel, the ranked list View, the remaining 12-edge ACs.
+STEP 2 ✅ — CoOpsRequest (builder enforces application=, datum from the station, metric/GMT,
+  4 s timeout inside the 6 s fan-out budget) · CoOpsRequestSpacer (actor, 250 ms, reserves
+  before suspending so concurrent callers get distinct slots) · CoOpsTidePredictionRepository
+  (detects the HTTP-200-with-error-body trap → ERR-TID-001) · Mock alongside. 14 tests.
+STEP 3 next — WindowsViewModel: derive on spot activation / rule change / cache refresh, and
+  hold ViewState<[TideWindow]>. NOTE it needs R-2.3.1 ranked ordering, which is F-003's rule —
+  keep the ordering in F-003 and have F-002 stop at derivation, or the two features blur.
+STEP 4-5 after: the ranked list View (its composition is already decided — Windows/A won the
+  Phase 3.5 prototype: unbroken ledger, full-width score rule, Tier 0 only) and the 12 ACs.
 
 ## ACTIVE_CONTEXT_SLICES
 .claude/context/design-vocabulary.md — **the operative contract for every View from here on**
