@@ -30,7 +30,20 @@ settings:
     # ─── Data-race safety, enforced by the compiler on every build ─────────
     SWIFT_STRICT_CONCURRENCY: complete
     SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY: YES
-    SWIFT_UPCOMING_FEATURE_INTERNAL_IMPORTS_BY_DEFAULT: YES
+
+    # INTERNAL_IMPORTS_BY_DEFAULT is deliberately OFF.
+    #
+    # It exists so a LIBRARY does not leak its transitive dependencies through
+    # its public API. TideWindow is a single application module: nothing imports
+    # it, so there is no API boundary for the feature to protect.
+    #
+    # With it on, the build fails 20 times over in UI/Theme/AppMotion.swift —
+    # `public static let navigation = Animation.spring(...)` cannot be public
+    # when `import SwiftUI` is internal. That file is GENERATED from PRD §14 and
+    # motion rule H-01 forbids editing it by hand, so the setting is what gives.
+    # Re-enable only if the app is ever split into real modules, and expect to
+    # teach scripts/gen-motion-tokens.sh to emit `public import SwiftUI` first.
+    # SWIFT_UPCOMING_FEATURE_INTERNAL_IMPORTS_BY_DEFAULT: YES
 
     # ─── Warnings that catch real bugs ─────────────────────────────────────
     GCC_TREAT_WARNINGS_AS_ERRORS: NO          # flip to YES once the tree is clean
