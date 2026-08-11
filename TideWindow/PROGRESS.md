@@ -56,7 +56,7 @@ PHASE_ORDER: 1 → 2 → 2.5 → 3 → 3.5 → 4 → 5 → 6 → 7 → 8 → 9 �
 | Task ID | Name | Status | Context | Files | Updated |
 |---------|------|--------|---------|-------|---------|
 | 2.5.1 | design-direction | ✅ DONE | context/design-direction.md | .claude/context/design-direction.md | 2026-08-11 |
-| 2.5.2 | propagate-direction-to-design-system | ⏳ PENDING | context/design-system.md | - | - |
+| 2.5.2 | propagate-direction-to-design-system | ✅ DONE | context/design-system.md | .claude/context/design-direction.md | 2026-08-11 |
 
 ---
 

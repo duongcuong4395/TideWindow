@@ -1,14 +1,15 @@
 # CHECKPOINT — Session State
-> LAST_UPDATED: 2026-08-11 11:12:25
+> LAST_UPDATED: 2026-08-11 11:25:00
 
 ## CURRENT_POSITION
-PHASE: 2.5 | TASK_ID: 2.5.1 | TASK_NAME: design-direction | STATUS: WAITING
+PHASE: 2 | TASK_ID: 2.1 | TASK_NAME: choose-project-generator | STATUS: WAITING
 
 ## ACTIVE_CONTEXT_SLICES
-.claude/context/design-direction-prd.md — the PRD's own §0.5 Premium Aesthetic Direction, extracted
-verbatim. `/design-direction` must RATIFY this rather than author a second independent thesis, and
-must re-verify the three HIG anchors in §0.5.8 (they were read from search-result extracts during PRD
-generation on 2026-08-05, not from full page fetches — the PRD says so explicitly).
+.claude/context/design-direction.md — RATIFIED and gate-passing. Read before ANY View code.
+Carries three decisions Phase 2/3 must act on: (1) TASK_2.1/2.2 must pin **Xcode 26+ / iOS 26 SDK**
+with deployment target held at iOS 17.0 and Liquid Glass opted out on data surfaces (DL-03);
+(2) TASK_3.4's full token list lives under "Consequence for AppFonts.swift / AppTheme.swift";
+(3) the GATE 8 exception list (TideCurveCanvas, WindowBandShape) must survive TASK_6.1.
 
 ## INTERRUPTED_FILE
 none
@@ -19,9 +20,20 @@ none
 - 11:04 | PROJECT_CONTEXT.md (54 lines) + 6 general slices + 10 feature slices | /init-prd STEP 3
 - 11:04 | .claude/context/.prd-snapshot/prev | PRD diff baseline established
 - 11:05 | PROGRESS.md Phase 4 populated with 10 features across M1/M2/M3 | /init-prd STEP 4
+- 11:20 | .claude/context/design-direction.md | /design-direction RATIFY MODE — FW-GATE-15 PASSED
+- 11:25 | TASK_2.5.1 + TASK_2.5.2 ✅ DONE; context-slice-audit.sh green | Phase 2.5 complete
 
 ## NEXT_ACTION
-/init-prd complete. Phase 2.5 is next and is BLOCKING: run `/design-direction` to author
-.claude/context/design-direction.md. FW-GATE-15 blocks Phase 3 until it exists and
-`bash scripts/design-direction-check.sh` exits 0. Phase 2 scaffold tasks (2.1–2.5, Xcode project
-generation) are still ⏳ PENDING and run under /go.
+Phase 2.5 is DONE and FW-GATE-15 no longer blocks Phase 3. Remaining Phase 2 scaffold tasks
+(2.1–2.5: generator choice, project.yml, strict concurrency, git, empty-app build) are still
+⏳ PENDING — `/go` runs them next, then Phase 3.
+
+⚠️ Three items need a human decision, all logged in design-direction.md's Decision Log:
+- **DL-02**: the PRD's "no incumbent ships a Live Activity" claim is false — Fish & Tides ships a
+  Lock Screen bite score at identical pricing ($4.99/mo, $39.99/yr). Positioning survives on the
+  rule engine; PRD §6.1 Market Trend 1 and §6.2 need updating before Requirements Lock.
+- **DL-03**: iOS 26 SDK is mandatory for App Store upload from 2026-04-28; submission is 2026-10-09.
+  Xcode 26+ must be pinned at TASK_2.2, deployment target stays iOS 17.0.
+- **PRD-G-14 must NOT be signed off on this document alone** — two of four HIG anchors are
+  corroborated by secondary sources, not read from the live page (Apple's HIG renders
+  client-side, so WebFetch returns title-only). See the verification note in design-direction.md.
