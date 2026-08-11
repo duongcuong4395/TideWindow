@@ -39,9 +39,12 @@ actor MockSpotRepository: SpotRepository {
         return match
     }
 
-    func save(_ spot: Spot) async throws {
+    private(set) var savedStations: [String: Station] = [:]
+
+    func save(_ spot: Spot, station: Station?) async throws {
         if let errorToThrow { throw errorToThrow }
         saveCallCount += 1
+        if let station { savedStations[station.id] = station }
         if let index = spots.firstIndex(where: { $0.id == spot.id }) {
             spots[index] = spot
         } else {

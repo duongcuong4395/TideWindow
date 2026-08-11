@@ -193,7 +193,7 @@ final class AddSpotViewModel {
         )
 
         do {
-            try await spotRepository.save(spot)
+            try await spotRepository.save(spot, station: selectedCandidate.station)
             // NEVER LOG the coordinate pair (§20.2). The name alone is
             // PII-adjacent, so even this stays `.private`.
             AppLogger.data.info("Spot saved, bound to station \(spot.stationId ?? "-", privacy: .public)")

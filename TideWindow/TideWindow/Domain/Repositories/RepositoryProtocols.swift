@@ -19,7 +19,10 @@ import Foundation
 protocol SpotRepository: Sendable {
     func fetchAll() async throws -> [Spot]
     func fetch(id: UUID) async throws -> Spot
-    func save(_ spot: Spot) async throws
+    /// Saves the spot AND its station binding together. They are one fact: a
+    /// spot whose station is written separately can be persisted bound and read
+    /// back unbound, which silently destroys every prediction that follows.
+    func save(_ spot: Spot, station: Station?) async throws
     func delete(id: UUID) async throws
     /// Archive rather than delete — a downgrade must never destroy user data
     /// (R-4.1.3), and archiving is reversible by design.

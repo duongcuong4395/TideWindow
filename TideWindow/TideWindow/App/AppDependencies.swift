@@ -27,17 +27,12 @@ final class AppDependencies {
     let stationIndex: any StationIndex
     let entitlement: any EntitlementService
 
-    /// ⚠️ Currently a `MockSpotRepository` in every configuration.
-    /// `SwiftDataSpotRepository` and the `@Model` persistence layer are not
-    /// built yet, so NOTHING PERSISTS ACROSS LAUNCHES. Recorded here rather
-    /// than hidden behind a protocol that looks finished — see CHECKPOINT.md,
-    /// F-001 STEP 2 (partial).
     let spotRepository: any SpotRepository
 
     init(
         clock: any AppClock = SystemClock(),
         stationIndex: any StationIndex = BundledStationIndex(),
-        spotRepository: any SpotRepository = MockSpotRepository(),
+        spotRepository: any SpotRepository,
         entitlement: any EntitlementService = MockEntitlementService(entitlement: .pro)
     ) {
         self.clock = clock
@@ -56,12 +51,31 @@ final class AppDependencies {
         )
     }
 
-    /// Container for SwiftUI previews and visual-capture runs: deterministic
-    /// clock so a rendered screen is identical across runs, which
-    /// `ui-visual-capture.sh --baseline` / `--diff` depends on.
+    /// The app's real container, backed by the on-disk SwiftData store.
+    ///
+    /// If the store cannot be opened the app falls back to an in-memory one
+    /// rather than crashing on launch: a user with a corrupt store can still
+    /// add spots this session, and the failure is logged instead of being a
+    /// launch loop. Persistence failure is not worth a dead app.
+    static func live() -> AppDependencies {
+        do {
+            let container = try AppDatabase.makeContainer()
+            return AppDependencies(
+                spotRepository: SwiftDataSpotRepository(modelContainer: container)
+            )
+        } catch {
+            AppLogger.data.error("Persistent store unavailable; running in memory this session")
+            return AppDependencies(spotRepository: MockSpotRepository())
+        }
+    }
+
+    /// Previews and visual-capture runs: deterministic clock so a rendered
+    /// screen is identical across runs, which `ui-visual-capture.sh --baseline`
+    /// / `--diff` depends on, and an in-memory repository so a capture can never
+    /// write to a real store.
     static func preview(
         at instant: Date = Date(timeIntervalSince1970: 1_786_000_000)
     ) -> AppDependencies {
-        AppDependencies(clock: FixedClock(at: instant))
+        AppDependencies(clock: FixedClock(at: instant), spotRepository: MockSpotRepository())
     }
 }
