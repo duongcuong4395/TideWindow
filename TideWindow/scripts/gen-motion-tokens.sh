@@ -406,7 +406,12 @@ w("    /// H-04. Collapses any preset to a short linear fade when the user has")
 w("    /// asked for reduced motion. Pass the value from")
 w("    /// `@Environment(\\.accessibilityReduceMotion) private var reduceMotion`.")
 w("    public static func respecting(_ preferred: Animation, reduceMotion: Bool) -> Animation {")
-w("        reduceMotion ? .easeInOut(duration: 0.15) : preferred")
+# The fallback duration is DERIVED, not chosen. A hardcoded literal here is
+# the same unauthorised fork this generator exists to abolish: it sat at 0.15s
+# while TideWindow PRD 19.4 specifies the reduce-motion alternative at
+# AppDuration.fast (0.18s in that PRD, 0.20s at the reference baseline).
+# Emitting the token keeps it correct for every PRD instead of one.
+w("        reduceMotion ? .easeInOut(duration: AppDuration.fast) : preferred")
 w("    }")
 w("}")
 print("\n".join(L))

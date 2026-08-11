@@ -212,3 +212,29 @@ The reason this mattered more than the runtime: a flaky suite trains everyone to
 re-run until green, and that is exactly how a genuine regression gets waved
 through. It also cost real diagnostic time here — a scattered failure set was
 first misread as the host app crashing on launch.
+
+## gen-motion-tokens.sh hardcoded the reduce-motion fallback (fixed)
+Found 2026-08-11, Phase 4 F-001 AC7.
+
+The generated `AppMotion.respecting(_:reduceMotion:)` emitted:
+
+    reduceMotion ? .easeInOut(duration: 0.15) : preferred
+
+PRD §19.4 specifies the reduce-motion alternative at `AppDuration.fast`, which
+for this PRD is 0.18s (0.20s at the reference baseline). So the one function that
+implements H-04 — the accessibility affordance — used a number that appears
+nowhere in the contract.
+
+This is the same class of defect as v26.1 F-05 (four contradictory hand-written
+motion tables), inside the very file written to abolish it. It survived because
+it was small: a 30 ms discrepancy in an accessibility fallback is not something
+a reviewer notices, and no gate compared it to anything.
+
+Fixed by emitting the derived token instead of a literal, so it stays correct for
+every PRD rather than one. Pinned by MotionTokenTests, which also pins the
+derived durations (fast 0.18 not baseline 0.20), the H-05 stagger constants, and
+that windowBandFill is linear.
+
+Second generator defect found in this project; the first was windowBandFill being
+underivable. Both were invisible until something read the generated output
+against the PRD rather than trusting that generation implies fidelity.

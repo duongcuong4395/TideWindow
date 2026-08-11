@@ -74,6 +74,6 @@ public enum AppMotion {
     /// asked for reduced motion. Pass the value from
     /// `@Environment(\.accessibilityReduceMotion) private var reduceMotion`.
     public static func respecting(_ preferred: Animation, reduceMotion: Bool) -> Animation {
-        reduceMotion ? .easeInOut(duration: 0.15) : preferred
+        reduceMotion ? .easeInOut(duration: AppDuration.fast) : preferred
     }
 }
