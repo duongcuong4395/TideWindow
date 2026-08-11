@@ -148,3 +148,46 @@ was chosen).
 
 Also affected: the fixture station id in ScreenIdentifier/prototypes was
 "9414815", copied from this AC. Updated to 9414290.
+
+## Rule-preset THRESHOLDS are a V1 product decision the PRD does not state
+Decided 2026-08-11, Phase 4 F-001 STEP 4. Needs PO confirmation.
+
+PRD Section 5.3 names three onboarding presets — "Last of the ebb", "Deep minus
+tide", "Dawn glass-off" — and requires that each is "stated in plain language
+with the exact thresholds visible". It never states what those thresholds ARE,
+and a preset without values cannot score anything.
+
+Shipped values, chosen to be defensible and to exercise different parts of the
+R-2.2.1 formula rather than to be three variations of one shape:
+
+  Last of the ebb  falling, stageFraction 0.60-1.00, gustComfort 12, gustCutoff 20
+  Deep minus tide  lowSlack, heightMax 0.0 m MLLW,   gustComfort 15, gustCutoff 22
+  Dawn glass-off   any stage, light .day, cloudMax 40, gustComfort 8, gustCutoff 14
+
+These are visible to the user in the step-3 list, so a wrong value is a wrong
+promise, not just a wrong default. Confirm or replace before the beta cohort —
+the false-GO rate guardrail (Section 7.2, <15%) is measured against whatever
+these end up being.
+
+## PostToolUse view-authoring hook cannot resolve its own gate-prompt path
+Seen repeatedly on 2026-08-11 (Phase 3.5 and Phase 4 F-001). Non-blocking to the
+build, but the hook aborts the turn each time.
+
+The hook reports: "Cannot access .claude/gates/prompts/view-authoring-check.md —
+the file path is relative and cannot be resolved from the current context."
+
+The file EXISTS at that path. The hook resolves it relative to a cwd that is not
+the project root — first observed right after a Bash call had left the shell cwd
+inside TideWindow/Resources/Assets.xcassets, and again later with cwd elsewhere.
+
+Effect: the authoring-time aesthetic check never actually runs, so the rubric in
+view-authoring-check.md — which is the ONLY judgment-shaped check that fires at
+write time rather than at Phase 6 — is silently inert. Every View written so far
+has been checked by hand against design-vocabulary.md instead.
+
+Fix: the hook should resolve the prompt against $CLAUDE_PROJECT_DIR (or the
+settings.json hook cwd) rather than a bare relative path.
+
+Worth doing: on F-001 the manual application of that rubric caught a real
+violation (an accent-tinted map pin competing with the accent CTA) that the
+inert hook would have missed.

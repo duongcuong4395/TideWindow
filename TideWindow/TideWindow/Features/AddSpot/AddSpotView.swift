@@ -119,7 +119,14 @@ struct AddSpotView: View {
                                coordinate: CLLocationCoordinate2D(
                                    latitude: coordinate.latitude,
                                    longitude: coordinate.longitude))
-                        .tint(AppColors.accent)
+                        // NOT accent. The vocabulary allows the Window Band plus
+                        // at most ONE accent control per screen, and on this
+                        // screen that budget belongs to the primary CTA. A pin
+                        // is a location, not an action — tinting it amber would
+                        // put two competing accent masses on one screen, which
+                        // is the specific thing SpotDetail/A was marked down for
+                        // during the Phase 3.5 review.
+                        .tint(AppColors.primary)
                     }
                 }
                 .onTapGesture { point in

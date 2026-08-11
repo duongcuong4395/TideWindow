@@ -14,6 +14,10 @@
 import SwiftUI
 
 struct SecondaryButtonStyle: ButtonStyle {
+    /// Same reason as PrimaryButtonStyle: a custom ButtonStyle gets no disabled
+    /// appearance for free (§19.3).
+    @Environment(\.isEnabled) private var isEnabled
+
     var reduceMotion: Bool = false
 
     func makeBody(configuration: Configuration) -> some View {
@@ -23,6 +27,7 @@ struct SecondaryButtonStyle: ButtonStyle {
             .frame(maxWidth: .infinity, minHeight: AppTheme.minimumTapTarget)
             .padding(.vertical, Spacing.l)
             .surfaceTier(.raised)
+            .opacity(isEnabled ? 1.0 : 0.38)
             .scaleEffect(configuration.isPressed ? 0.98 : 1.0)
             .animation(
                 AppMotion.respecting(AppMotion.buttonPress, reduceMotion: reduceMotion),

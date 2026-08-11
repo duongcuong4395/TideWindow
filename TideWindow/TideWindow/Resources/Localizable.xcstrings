@@ -2,79 +2,288 @@
   "sourceLanguage": "en",
   "version": "1.0",
   "strings": {
-    "error.network.unavailable": {
+    "access_points.empty.body": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No network connection. Showing your last saved windows."
+            "value": "OpenStreetMap has nothing tagged near here yet."
           }
         }
       }
     },
-    "error.network.timeout": {
+    "access_points.empty.headline": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The tide service didn’t respond in time."
+            "value": "No mapped access points"
           }
         }
       }
     },
-    "error.tide.predictions_unavailable": {
+    "add_spot.discard.cancel": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "NOAA has no predictions for this station right now."
+            "value": "Keep Editing"
           }
         }
       }
     },
-    "error.tide.prediction_gap": {
+    "add_spot.discard.confirm": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Some predictions are missing for this station."
+            "value": "Discard"
           }
         }
       }
     },
-    "error.tide.horizon_exceeded": {
+    "add_spot.discard.title": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "NOAA publishes tide predictions up to 10 years ahead. Showing the maximum."
+            "value": "Discard this spot?"
           }
         }
       }
     },
-    "error.geo.no_station_in_range": {
+    "add_spot.name.field": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No NOAA tide station within 40 km of this spot. TideWindow covers the US coast and the Great Lakes."
+            "value": "Spot name"
           }
         }
       }
     },
-    "error.geo.location_denied": {
+    "add_spot.next.button": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Location is off, so we can’t centre the map on you. You can still search or drop a pin."
+            "value": "Next"
+          }
+        }
+      }
+    },
+    "add_spot.pin.default": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New spot"
+          }
+        }
+      }
+    },
+    "add_spot.step1.caption": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the map to drop a pin on the water you actually go to."
+          }
+        }
+      }
+    },
+    "add_spot.step1.headline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where do you fish?"
+          }
+        }
+      }
+    },
+    "add_spot.step2.caption": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tide predictions come from this station, not from your pin."
+          }
+        }
+      }
+    },
+    "add_spot.step2.headline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm the station"
+          }
+        }
+      }
+    },
+    "add_spot.step3.caption": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can change any of it later. The thresholds are shown so nothing is hidden."
+          }
+        }
+      }
+    },
+    "add_spot.step3.headline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a starting rule"
+          }
+        }
+      }
+    },
+    "add_spot.step_indicator": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step"
+          }
+        }
+      }
+    },
+    "add_spot.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Spot"
+          }
+        }
+      }
+    },
+    "attribution.met_norway": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weather data from MET Norway (CC BY 4.0)"
+          }
+        }
+      }
+    },
+    "attribution.noaa": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tide predictions from NOAA CO-OPS"
+          }
+        }
+      }
+    },
+    "attribution.osm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© OpenStreetMap contributors, ODbL"
+          }
+        }
+      }
+    },
+    "common.cancel.button": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "common.done.button": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
+    "common.open_settings.button": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Settings"
+          }
+        }
+      }
+    },
+    "common.retry.button": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try Again"
+          }
+        }
+      }
+    },
+    "common.save.button": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }
+      }
+    },
+    "common.selected": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "selected"
+          }
+        }
+      }
+    },
+    "error.data.invalidated": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The predictions behind your armed window changed. It’s been disarmed."
           }
         }
       }
@@ -90,24 +299,35 @@
         }
       }
     },
-    "error.osm.access_points_unavailable": {
+    "error.geo.location_denied": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn’t load parking and access points."
+            "value": "Location is off, so we can’t centre the map on you. You can still search or drop a pin."
           }
         }
       }
     },
-    "error.validation.failed": {
+    "error.geo.no_station_in_range": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enter a gust cutoff above the comfort limit."
+            "value": "No NOAA tide station within 40 km of this spot. TideWindow covers the US coast and the Great Lakes."
+          }
+        }
+      }
+    },
+    "error.live_activity.already_armed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That spot is already armed."
           }
         }
       }
@@ -123,13 +343,68 @@
         }
       }
     },
-    "error.live_activity.already_armed": {
+    "error.network.timeout": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "That spot is already armed."
+            "value": "The tide service didn’t respond in time."
+          }
+        }
+      }
+    },
+    "error.network.unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No network connection. Showing your last saved windows."
+          }
+        }
+      }
+    },
+    "error.osm.access_points_unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t load parking and access points."
+          }
+        }
+      }
+    },
+    "error.recovery.loosen_a_rule": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loosen a rule"
+          }
+        }
+      }
+    },
+    "error.recovery.move_the_pin": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move the pin"
+          }
+        }
+      }
+    },
+    "error.recovery.pick_another_station": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick another station"
           }
         }
       }
@@ -167,112 +442,167 @@
         }
       }
     },
-    "error.data.invalidated": {
+    "error.tide.horizon_exceeded": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The predictions behind your armed window changed. It’s been disarmed."
+            "value": "NOAA publishes tide predictions up to 10 years ahead. Showing the maximum."
           }
         }
       }
     },
-    "common.retry.button": {
+    "error.tide.prediction_gap": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Try Again"
+            "value": "Some predictions are missing for this station."
           }
         }
       }
     },
-    "common.cancel.button": {
+    "error.tide.predictions_unavailable": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cancel"
+            "value": "NOAA has no predictions for this station right now."
           }
         }
       }
     },
-    "common.save.button": {
+    "error.validation.failed": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Save"
+            "value": "Enter a gust cutoff above the comfort limit."
           }
         }
       }
     },
-    "common.done.button": {
+    "preset.dawn_glass_off.thresholds": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Done"
+            "value": "Daylight only · gust under 8 kt, never above 14 · cloud under 40%"
           }
         }
       }
     },
-    "common.open_settings.button": {
+    "preset.dawn_glass_off.title": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open Settings"
+            "value": "Dawn glass-off"
           }
         }
       }
     },
-    "error.recovery.pick_another_station": {
+    "preset.deep_minus_tide.thresholds": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pick another station"
+            "value": "Low slack, height at or below 0.0 m MLLW · gust under 15 kt"
           }
         }
       }
     },
-    "error.recovery.move_the_pin": {
+    "preset.deep_minus_tide.title": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Move the pin"
+            "value": "Deep minus tide"
           }
         }
       }
     },
-    "error.recovery.loosen_a_rule": {
+    "preset.last_of_the_ebb.thresholds": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Loosen a rule"
+            "value": "Falling tide, final 40% · gust under 12 kt, never above 20"
           }
         }
       }
     },
-    "windows.empty.no_spots.headline": {
+    "preset.last_of_the_ebb.title": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No spots yet"
+            "value": "Last of the ebb"
+          }
+        }
+      }
+    },
+    "rule_editor.preview.none_pass": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None of the next 20 windows pass"
+          }
+        }
+      }
+    },
+    "spot_detail.empty.no_predictions.headline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No predictions for this station"
+          }
+        }
+      }
+    },
+    "station.type.harmonic": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "harmonic"
+          }
+        }
+      }
+    },
+    "station.type.subordinate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "subordinate, interpolated"
+          }
+        }
+      }
+    },
+    "station_picker.empty.headline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No NOAA station within 40 km"
           }
         }
       }
@@ -299,13 +629,13 @@
         }
       }
     },
-    "windows.empty.nothing_in_range.headline": {
+    "windows.empty.no_spots.headline": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing in range"
+            "value": "No spots yet"
           }
         }
       }
@@ -321,6 +651,17 @@
         }
       }
     },
+    "windows.empty.nothing_in_range.headline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing in range"
+          }
+        }
+      }
+    },
     "windows.empty.offline.headline": {
       "extractionState": "manual",
       "localizations": {
@@ -328,94 +669,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "No saved predictions yet"
-          }
-        }
-      }
-    },
-    "spot_detail.empty.no_predictions.headline": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No predictions for this station"
-          }
-        }
-      }
-    },
-    "access_points.empty.headline": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No mapped access points"
-          }
-        }
-      }
-    },
-    "access_points.empty.body": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OpenStreetMap has nothing tagged near here yet."
-          }
-        }
-      }
-    },
-    "station_picker.empty.headline": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No NOAA station within 40 km"
-          }
-        }
-      }
-    },
-    "rule_editor.preview.none_pass": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "None of the next 20 windows pass"
-          }
-        }
-      }
-    },
-    "attribution.osm": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "© OpenStreetMap contributors, ODbL"
-          }
-        }
-      }
-    },
-    "attribution.met_norway": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Weather data from MET Norway (CC BY 4.0)"
-          }
-        }
-      }
-    },
-    "attribution.noaa": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tide predictions from NOAA CO-OPS"
           }
         }
       }

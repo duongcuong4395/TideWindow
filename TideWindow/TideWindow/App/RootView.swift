@@ -10,6 +10,7 @@
 import SwiftUI
 
 struct RootView: View {
+    @Environment(AppDependencies.self) private var dependencies
     @State private var router = AppRouter()
 
     /// Non-nil only in DEBUG when launched with a valid `-screen <name>`.
@@ -25,13 +26,59 @@ struct RootView: View {
                 .navigationTitle("Windows")
                 .navigationBarTitleDisplayMode(.inline)   // §17.1: no .large anywhere
                 .navigationDestination(for: AppRoute.self) { route in
-                    ScaffoldPlaceholder(label: String(describing: route))
+                    destination(for: route)
                 }
+        }
+        // Sheets and covers MUST be presented here. `AppRoute.presentation`
+        // routes .addSpot / .ruleEditor / .paywall to `presentedSheet`, so
+        // without these modifiers those routes set state that nothing renders —
+        // the screen silently falls back to the tab root.
+        //
+        // That is not hypothetical: FW-GATE-16 captured this screen and got the
+        // Windows placeholder, because `-screen addSpot` set presentedSheet and
+        // no modifier consumed it. Reading the PNG is what caught it; the
+        // capture itself reported success. Same shape as the v26.1 F-02 bug.
+        .sheet(item: $router.presentedSheet) { route in
+            destination(for: route)
+                .presentationDetents(detents(for: route))
+        }
+        .fullScreenCover(item: $router.presentedCover) { route in
+            destination(for: route)
         }
         .task {
             if let initialRoute {
                 router.resetAndPush(initialRoute)
             }
+        }
+    }
+
+    /// §12.3 fixes the detent per destination; reading it from the route keeps
+    /// the decision in one place.
+    private func detents(for route: AppRoute) -> Set<PresentationDetent> {
+        if case .sheet(let detent) = route.presentation {
+            return detent == .medium ? [.medium] : [.large]
+        }
+        return [.large]
+    }
+
+    /// Full routing lands in Phase 5 (Integration & State Wiring). Only the
+    /// routes whose screens EXIST are resolved here; everything else still
+    /// renders the scaffold placeholder, so an unbuilt screen is visibly
+    /// unbuilt rather than silently blank.
+    @ViewBuilder
+    private func destination(for route: AppRoute) -> some View {
+        switch route {
+        case .addSpot(let prefill):
+            AddSpotView(
+                viewModel: dependencies.makeAddSpotViewModel(),
+                initialCoordinate: prefill.map {
+                    Coordinate(latitude: $0.latitude, longitude: $0.longitude)
+                },
+                onSaved: { _ in router.pop() },
+                onPaywall: { _ in router.go(to: .paywall(context: .spotCap)) }
+            )
+        default:
+            ScaffoldPlaceholder(label: String(describing: route))
         }
     }
 }

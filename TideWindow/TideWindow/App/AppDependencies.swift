@@ -24,8 +24,36 @@ final class AppDependencies {
     /// an implementation detail.
     let clock: any AppClock
 
-    init(clock: any AppClock = SystemClock()) {
+    let stationIndex: any StationIndex
+    let entitlement: any EntitlementService
+
+    /// ⚠️ Currently a `MockSpotRepository` in every configuration.
+    /// `SwiftDataSpotRepository` and the `@Model` persistence layer are not
+    /// built yet, so NOTHING PERSISTS ACROSS LAUNCHES. Recorded here rather
+    /// than hidden behind a protocol that looks finished — see CHECKPOINT.md,
+    /// F-001 STEP 2 (partial).
+    let spotRepository: any SpotRepository
+
+    init(
+        clock: any AppClock = SystemClock(),
+        stationIndex: any StationIndex = BundledStationIndex(),
+        spotRepository: any SpotRepository = MockSpotRepository(),
+        entitlement: any EntitlementService = MockEntitlementService(entitlement: .pro)
+    ) {
         self.clock = clock
+        self.stationIndex = stationIndex
+        self.spotRepository = spotRepository
+        self.entitlement = entitlement
+    }
+
+    /// A ViewModel wired to this container's dependencies.
+    func makeAddSpotViewModel() -> AddSpotViewModel {
+        AddSpotViewModel(
+            stationIndex: stationIndex,
+            spotRepository: spotRepository,
+            entitlement: entitlement,
+            clock: clock
+        )
     }
 
     /// Container for SwiftUI previews and visual-capture runs: deterministic

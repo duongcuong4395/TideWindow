@@ -50,7 +50,7 @@ private struct UnknownScreenView: View {
     var body: some View {
         VStack(spacing: 16) {
             Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: 64))
+                .font(.system(size: 64))  // DESIGN: DEBUG-only diagnostic, never shipped in Release. Must render identically at every text size so a mis-addressed FW-16 capture is unmistakable in a PNG (v26.1 F-02).
             Text("UNKNOWN SCREEN")
                 .font(.largeTitle.weight(.heavy))
             Text("-screen \(requested)")

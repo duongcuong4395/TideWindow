@@ -12,7 +12,12 @@
 
 import Foundation
 
-enum AppRoute: Hashable {
+enum AppRoute: Hashable, Identifiable {
+    /// Stable identity so `.sheet(item:)` / `.fullScreenCover(item:)` can
+    /// present a route directly. Derived from the case itself, so two routes to
+    /// the same destination with different payloads are distinct presentations.
+    var id: String { String(describing: self) }
+
     case windows                                        // Tab 1 root
     case spotDetail(spotId: UUID, focusWindow: UUID?)    // list, widget, Live Activity
     case factorBreakdown(windowId: UUID)                 // sheet

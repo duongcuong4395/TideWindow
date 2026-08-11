@@ -12,6 +12,15 @@
 import SwiftUI
 
 struct PrimaryButtonStyle: ButtonStyle {
+    /// A custom `ButtonStyle` does NOT get a disabled appearance for free —
+    /// `.disabled(true)` blocks the tap and changes nothing visually. Caught by
+    /// reading the FW-16 capture of Add Spot step 1, where "Next" was correctly
+    /// unresponsive and looked entirely actionable.
+    ///
+    /// §19.3: disabled contrast is 3.0:1 minimum via opacity 0.38. The button is
+    /// already non-interactive, so this only has to make that visible.
+    @Environment(\.isEnabled) private var isEnabled
+
     var isLoading: Bool = false
 
     /// H-04. A `ButtonStyle` has no View body of its own to read the
@@ -40,9 +49,17 @@ struct PrimaryButtonStyle: ButtonStyle {
                     ProgressView().tint(AppColors.textPrimary)
                 }
             }
-            .opacity(isLoading ? 0.6 : 1.0)
+            .opacity(opacity)
             .onChange(of: configuration.isPressed) { _, pressed in
                 if pressed { HapticFeedback.impact(.light) }
             }
+    }
+
+    /// Disabled reads as disabled; loading reads as busy. They are different
+    /// states and must not share one value — a user who cannot tell them apart
+    /// cannot tell "fill in the form" from "wait".
+    private var opacity: Double {
+        if isEnabled == false { return 0.38 }
+        return isLoading ? 0.6 : 1.0
     }
 }

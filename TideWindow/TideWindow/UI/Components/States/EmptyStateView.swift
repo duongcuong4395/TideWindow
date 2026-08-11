@@ -39,7 +39,11 @@ struct EmptyStateView: View {
     var body: some View {
         VStack(spacing: Spacing.l) {
             Image(systemName: symbol)
-                // §14.6: 44pt in colorTextSecondary.
+                // DESIGN: PRD §14.6 specifies 44pt for every empty-state symbol
+                // by name. A symbol is not text — it carries no reading content
+                // — and scaling it with Dynamic Type would break the 44pt figure
+                // the PRD fixes for all nine empty states. The headline, body
+                // and CTA beneath it all scale normally.
                 .font(.system(size: 44, weight: AppFonts.symbolWeight))
                 .foregroundStyle(AppColors.textSecondary)
 
