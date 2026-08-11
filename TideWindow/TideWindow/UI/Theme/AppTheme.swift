@@ -1,0 +1,108 @@
+//
+//  AppTheme.swift
+//  TideWindow
+//
+//  Spacing, radius and the surface-tier model. Values come from the design
+//  direction's density decision (compact — row 64pt, section gap 24pt) and from
+//  PRD §0.5.6.
+//
+
+import SwiftUI
+
+enum Spacing {
+    /// Gap between a numeral and its unit label.
+    static let xs: CGFloat = 4
+    static let s: CGFloat = 8
+    /// Gap between stacked numeral rows.
+    static let m: CGFloat = 12
+    /// Card internal padding.
+    static let l: CGFloat = 16
+    /// Section gap — also the day boundary in the Windows list.
+    static let xl: CGFloat = 24
+    static let xxl: CGFloat = 32
+}
+
+enum AppTheme {
+    /// Density: **compact**. A **minimum**, never a fixed height — §19.2
+    /// forbids a fixed height on any container holding text, because the row
+    /// must grow at AX1 and above rather than truncate.
+    static let rowHeight: CGFloat = 64
+
+    /// Section gap. The Windows list has no filled header bars; a day boundary
+    /// is this gap plus a `.footnote` date in `textSecondary`.
+    static let sectionGap: CGFloat = Spacing.xl
+
+    enum Radius {
+        /// Tier 1 cards and rows.
+        static let card: CGFloat = 12
+        static let button: CGFloat = 12
+    }
+
+    /// Tier 1 hairline width.
+    static let hairline: CGFloat = 1
+
+    /// The tide curve stroke. 1.5pt, no gradient fill — the accent band is the
+    /// only filled region on the chart (AP-03).
+    static let curveStroke: CGFloat = 1.5
+
+    /// Minimum interactive target on every control, including the scrub handle
+    /// and the compass arc.
+    static let minimumTapTarget: CGFloat = 44
+}
+
+// MARK: - Surface tiers
+
+/// Exactly three tiers. PRD §0.5.6 row 1, anchored to HIG-02: in Dark Mode the
+/// system conveys elevation with lighter background values because drop shadows
+/// are less effective, and this app's core screen is a ranked list of cards
+/// where "this card is above the background" is load-bearing information.
+enum SurfaceTier {
+    /// Flat. No shadow, no border.
+    case base
+    /// Fill + hairline, radius 12. **Never a shadow.**
+    case raised
+    /// Material + shadow. **Never a border.** Sheets, context-menu previews,
+    /// the Live Activity container.
+    case floating
+}
+
+/// Applies a tier, and makes AP-02 ("no surface carries both a border and a
+/// shadow") **unrepresentable** rather than merely discouraged.
+///
+/// This is the only sanctioned way to style a surface. Writing
+/// `.background(...)` plus `.shadow(...)` by hand at a call site is how the
+/// three-tier hierarchy erodes — every card starts looking like a modal, which
+/// is exactly the failure AP-02 names.
+struct SurfaceTierModifier: ViewModifier {
+    let tier: SurfaceTier
+
+    func body(content: Content) -> some View {
+        switch tier {
+        case .base:
+            content.background(AppColors.background)
+
+        case .raised:
+            content
+                .background(AppColors.surface)
+                .clipShape(.rect(cornerRadius: AppTheme.Radius.card))
+                .overlay {
+                    RoundedRectangle(cornerRadius: AppTheme.Radius.card)
+                        .strokeBorder(AppColors.border, lineWidth: AppTheme.hairline)
+                }
+            // No shadow. Not an omission — see AP-02.
+
+        case .floating:
+            content
+                .background(.ultraThinMaterial)
+                .clipShape(.rect(cornerRadius: AppTheme.Radius.card))
+                .shadow(color: .black.opacity(0.25), radius: 16, y: 4)
+            // No border. Also not an omission.
+        }
+    }
+}
+
+extension View {
+    func surfaceTier(_ tier: SurfaceTier) -> some View {
+        modifier(SurfaceTierModifier(tier: tier))
+    }
+}

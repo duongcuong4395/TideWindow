@@ -50,7 +50,7 @@ public enum AppMotion {
     public static let screenEnter = AppSpring.navigation
     /// PRD: screenExit: `AppSpring.navigation` / `AppDuration.standard`
     public static let screenExit = AppSpring.navigation
-    /// PRD: listItemAppear: `AppSpring.list` + stagger **0.03s** (baseline 0.04s)
+    /// PRD: listItemAppear: `AppSpring.list` + stagger 0.03s (baseline 0.04s)
     public static let listItemAppear = AppSpring.list
     /// PRD: buttonPress: `AppSpring.button` `scaleEffect(0.98)` (baseline 0.96)
     public static let buttonPress = AppSpring.button
@@ -58,13 +58,15 @@ public enum AppMotion {
     public static let successBounce = AppSpring.success
     /// PRD: verdictReveal: `AppSpring.list`, width interpolation on `ScoreBar`
     public static let verdictReveal = AppSpring.list
-    /// PRD: windowBandFill: **Linear**, driven by `TimelineView(.periodic(from:by: 1))`, non-interruptible
-    // NOT DERIVABLE from the PRD line above — no spring, duration or
-    // literal to key on. Add one to the PRD and regenerate.
+    /// PRD: windowBandFill: **Linear**, 1.0s per tick, driven by `TimelineView(.periodic(from:by: 1))`, non-interruptible
+    public static let windowBandFill = Animation.linear(duration: 1.0)
     /// PRD: skeletonShimmer: `AppDuration.skeleton` linear loop
     public static let skeletonShimmer = Animation.linear(duration: AppDuration.skeleton).repeatForever(autoreverses: false)
     /// PRD: errorShake: Custom keyframe ±8pt / 0.40s
     public static let errorShake = Animation.easeInOut(duration: 0.40)
+
+    /// PRD H-05 stagger interval (listItemAppear).
+    public static let staggerInterval: TimeInterval = 0.03
     /// PRD H-05: items past this index appear instantly, un-staggered.
     public static let staggerCap: Int = 6
 

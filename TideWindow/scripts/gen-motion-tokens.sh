@@ -348,10 +348,12 @@ def preset_ref(pname, spec):
                 break
     # Rule 3b (v26.7): the spec says "linear" WITHOUT saying "loop".
     # Must be checked before the easeInOut fallbacks below, because for a token
-    # that represents real elapsed time — TideWindow's windowBandFill is the
-    # case that exposed this — easing the curve misstates the clock. The PRD
-    # writes "Linear" precisely to forbid that, so silently returning an eased
-    # animation would invert the contract this script exists to transcribe.
+    # representing real elapsed time — the TideWindow windowBandFill band is the
+    # case that exposed this — easing the curve misstates the clock. A PRD that
+    # writes "Linear" does so precisely to forbid easing, so returning an eased
+    # animation here would invert the contract this script exists to transcribe.
+    # NOTE: no apostrophes in this block. The Python body is a heredoc inside a
+    # command substitution, where bash still scans for matching quotes.
     linear = bool(re.search(r'\blinear\b', spec, re.I))
 
     if dref:

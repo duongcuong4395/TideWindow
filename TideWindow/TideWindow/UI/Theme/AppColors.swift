@@ -1,0 +1,84 @@
+//
+//  AppColors.swift
+//  TideWindow
+//
+//  Every colour in the app. One property per Color Set in
+//  Resources/Assets.xcassets/Colors/, generated from PRD §0.3.
+//
+//  There is no hex literal in this file, and there must be none anywhere else:
+//  a Color Set carries its own Light/Dark pair, so a hex in code is a value that
+//  cannot adapt (G-12).
+//
+//  ⚠️ THE SINGLE-ACCENT CONSTRAINT IS STRUCTURAL, NOT ADVISORY.
+//  `accent` (amber) is the only accent hue in the app. `success` and `warning`
+//  exist but are restricted — see their doc comments. A screen showing two
+//  accent hues is a G-14 / FW-18 failure.
+//
+
+import SwiftUI
+
+enum AppColors {
+    // MARK: - Water
+
+    /// Tide curve stroke, water-level values, NavigationBar tint, links.
+    /// Marine cyan-blue: the hue every reader of a nautical chart already reads
+    /// as "depth/water level", so the curve needs no legend.
+    static let primary = Color("colorPrimary")
+
+    /// Station chips, datum labels, secondary curve fills, segmented control.
+    /// Same hue family one step desaturated — hierarchy without a second hue.
+    static let secondary = Color("colorSecondary")
+
+    // MARK: - Surface tiers (see SurfaceTierModifier, which enforces AP-02)
+
+    /// Tier 0 — screen background. Flat: no shadow, no border, ever.
+    static let background = Color("colorBackground")
+
+    /// Tier 1 — spot rows, window cards. Fill + 1pt hairline, never a shadow.
+    static let surface = Color("colorSurface")
+
+    /// Tier 1 hairline, dividers, input borders. The hairline IS the Tier 1
+    /// separator, which is why Tier 1 never gets a shadow (AP-02).
+    static let border = Color("colorBorder")
+
+    // MARK: - The one accent
+
+    /// THE single accent. GO verdict bar, primary CTA, armed-window marker.
+    /// The only warm hue in a cold palette, so anything amber is by definition
+    /// "the thing to act on". Do not use it for decoration.
+    static let accent = Color("colorAccent")
+
+    // MARK: - Restricted signal colours
+
+    /// System feedback ONLY — save confirmed, sync complete.
+    /// **FORBIDDEN in any verdict or ranking context** (AP-01): verdict is
+    /// carried by bar length, weight, position and symbol, never by hue.
+    static let success = Color("colorSuccess")
+
+    /// Data-trust states ONLY — stale banner, partial-score badge, offline
+    /// banner. **FORBIDDEN as a verdict colour** (AP-01).
+    static let warning = Color("colorWarning")
+
+    // MARK: - Text
+
+    /// Body text, headlines, all numeric readouts.
+    static let textPrimary = Color("colorTextPrimary")
+
+    /// Units, datums, timestamps, captions. Every numeral's unit sits here,
+    /// one tier down from the numeral itself.
+    static let textSecondary = Color("colorTextSecondary")
+
+    // MARK: - Loading
+
+    /// `TideSkeletonView` baseline. One step off `surface` so the skeleton
+    /// reads as "not yet data" rather than as an empty row.
+    static let skeleton = Color("colorSkeleton")
+
+    // MARK: - Scrim
+
+    /// Sheet scrim. PRD §0.3 specifies opacity per appearance rather than a
+    /// colour pair, so it is expressed here rather than as a Color Set.
+    static func overlay(for scheme: ColorScheme) -> Color {
+        Color.black.opacity(scheme == .dark ? 0.6 : 0.4)
+    }
+}
