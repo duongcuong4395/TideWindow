@@ -27,7 +27,12 @@ F-001 remaining:
        AC9 UNSAVED_CHANGES · AC11 DEEP_LINK — all covered by tests, 59 passing.
     ✅ All three steps now RENDERED and read on device (7 archived captures + MANIFEST).
     ⏳ AC1 EMPTY_STATE — needs SpotsView, a screen that does not exist. Arguably not F-001's.
-    ⏳ AC7 ANIMATION — reduceMotion crossfade; needs a run with the setting on.
+    ◐ AC7 ANIMATION — the H-04 MECHANISM is now verified and pinned (MotionTokenTests):
+       AppMotion.respecting returns AppDuration.fast and differs from the normal animation.
+       Fixed a generator defect doing it — the fallback was a hardcoded 0.15s against the
+       PRD's 0.18s. NOT verified: that each View actually reads the environment and that the
+       rendered result crossfades. That needs a reduceMotion run, and a screenshot cannot
+       show an animation — so this stays partial rather than being called done.
     ⏳ AC8 MEMORY_PRESSURE — wants Instruments or a device; treat a unit test here with suspicion.
     ⏳ AC10 INTERRUPTED_FLOW — @SceneStorage wired but never proven across a real background.
     ✅ AC12 RTL — verified on step 1: chrome mirrors, text right-aligns, map correctly does
