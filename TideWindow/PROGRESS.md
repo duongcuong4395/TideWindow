@@ -77,7 +77,7 @@ PHASE_ORDER: 1 → 2 → 2.5 → 3 → 3.5 → 4 → 5 → 6 → 7 → 8 → 9 �
 ## PHASE 3.5 TASKS — Visual Language Prototype — NEW v26.0
 | Task ID | Name | Status | Context | Files | Updated |
 |---------|------|--------|---------|-------|---------|
-| 3.5.1 | select-prototype-screens | ⏳ PENDING | context/design-direction.md | - | - |
+| 3.5.1 | select-prototype-screens | ✅ DONE | context/design-direction.md | CHECKPOINT.md | 2026-08-11 |
 | 3.5.2 | generate-alternatives | ⏳ PENDING | context/design-direction.md | - | - |
 | 3.5.3 | render-and-decide | ⏳ PENDING | - | - | - |
 | 3.5.4 | extract-vocabulary | ⏳ PENDING | context/design-direction.md | - | - |

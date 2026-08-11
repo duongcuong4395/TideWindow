@@ -1,8 +1,8 @@
 # CHECKPOINT — Session State
-> LAST_UPDATED: 2026-08-11 12:08:00
+> LAST_UPDATED: 2026-08-11 12:17:29
 
 ## CURRENT_POSITION
-PHASE: 3.5 | TASK_ID: 3.5.1 | TASK_NAME: select-prototype-screens | STATUS: WAITING
+PHASE: 3.5 | TASK_ID: 3.5.2 | TASK_NAME: generate-alternatives | STATUS: IN_PROGRESS
 
 ## ACTIVE_CONTEXT_SLICES
 .claude/context/design-direction.md — Phase 3.5 (FW-19) generates
@@ -15,6 +15,27 @@ none
 ## LOOP BOUNDS
 MAX_TASK_ATTEMPTS 3 · MAX_GATE_RETRIES 2 · MAX_CONSECUTIVE_TASKS 8 · MAX_BUILD_FAILURES 3
 Consecutive tasks this run: 6 (3.3 → 3.8). Build failures: 2, both fixed same-task, none consecutive.
+
+---
+
+## Prototype Screens — TASK_3.5.1
+
+Three screens, three different SHAPES. Chosen so the vocabulary they produce
+governs the other seventeen.
+
+| Role | Screen | Why this one |
+|---|---|---|
+| **Signature** | **Spot Detail** (tide curve + Window Band) | `design-direction.md` names The Window Band as the single signature moment, and this is the only screen it lives on in-app. If the band is not the brightest element here, the direction has failed at its own centre. |
+| **Densest** | **Windows** (ranked verdict list) | Carries the most at once — spot name, score bar, verdict label, time range, rationale, day boundary — at up to 400 rows. It is also the screen Phase 4 replicates most: every list in the app inherits its row rhythm. Density is where a visual language either holds or collapses. |
+| **Emptiest** | **Provenance** (station · datum · fetch times, medium sheet) | Sparsest content in the app: a station ID, a datum string, two timestamps. Picked over the zero-states deliberately — §14.6 already fixes every empty state's symbol, headline and CTA, so prototyping one would re-derive settled copy. Provenance has NO composition spec at all, it is the most concentrated expression of the thesis ("an instrument that shows its work"), and it sets sheet vocabulary for the 6 of 14 routes that present as sheets. |
+
+**Shape check** — chart-with-pinned-CTA · scrolling list · small read-only sheet.
+No two are the same shape, so none of the three teaches only what another already did.
+
+**Deliberately NOT prototyped**: Rule Editor. It is the most complex screen (5+
+decisions, progressive disclosure), but §5.4 already specifies its disclosure
+order and §16.1 its gesture vocabulary. Prototyping a screen whose hard decisions
+are already made spends the budget without buying information.
 
 ## COMPLETED_THIS_SESSION
 - e33d5e8 | TASK_3.3 app entry, AppRoute, DI, `-screen` gate — verified on simulator both paths
