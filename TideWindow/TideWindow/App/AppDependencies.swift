@@ -26,6 +26,7 @@ final class AppDependencies {
 
     let stationIndex: any StationIndex
     let entitlement: any EntitlementService
+    let placeSearch: any PlaceSearchService
 
     let spotRepository: any SpotRepository
 
@@ -33,12 +34,14 @@ final class AppDependencies {
         clock: any AppClock = SystemClock(),
         stationIndex: any StationIndex = BundledStationIndex(),
         spotRepository: any SpotRepository,
-        entitlement: any EntitlementService = MockEntitlementService(entitlement: .pro)
+        entitlement: any EntitlementService = MockEntitlementService(entitlement: .pro),
+        placeSearch: any PlaceSearchService = MapKitPlaceSearchService()
     ) {
         self.clock = clock
         self.stationIndex = stationIndex
         self.spotRepository = spotRepository
         self.entitlement = entitlement
+        self.placeSearch = placeSearch
     }
 
     /// A ViewModel wired to this container's dependencies.
@@ -47,6 +50,7 @@ final class AppDependencies {
             stationIndex: stationIndex,
             spotRepository: spotRepository,
             entitlement: entitlement,
+            placeSearch: placeSearch,
             clock: clock
         )
     }

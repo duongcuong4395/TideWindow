@@ -34,6 +34,12 @@ final class AddSpotViewModel {
     /// appears once as an inline footnote — never as an alert.
     var isLocationAuthorised: Bool = false
 
+    // MARK: Place search (§16.3)
+
+    var searchQuery: String = ""
+    private(set) var searchResults: [PlaceResult] = []
+    private(set) var isSearching = false
+
     // MARK: - Step 2 — the station
 
     private(set) var candidates: [StationCandidate] = []
@@ -69,6 +75,7 @@ final class AddSpotViewModel {
     private let spotRepository: any SpotRepository
     private let entitlement: any EntitlementService
     private let binding: any StationBindingUseCase
+    private let placeSearch: any PlaceSearchService
     private let clock: any AppClock
 
     init(
@@ -76,13 +83,49 @@ final class AddSpotViewModel {
         spotRepository: any SpotRepository,
         entitlement: any EntitlementService,
         binding: any StationBindingUseCase = StationBindingUseCaseImpl(),
+        placeSearch: any PlaceSearchService = MapKitPlaceSearchService(),
         clock: any AppClock = SystemClock()
     ) {
         self.stationIndex = stationIndex
         self.spotRepository = spotRepository
         self.entitlement = entitlement
         self.binding = binding
+        self.placeSearch = placeSearch
         self.clock = clock
+    }
+
+    // MARK: - Place search
+
+    /// §16.3. Searching NEVER blocks the flow: a failure clears the results and
+    /// leaves manual pin placement working, because the map is still a valid
+    /// input even when the search service is not.
+    func search() async {
+        let query = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard query.isEmpty == false else {
+            searchResults = []
+            return
+        }
+
+        isSearching = true
+        defer { isSearching = false }
+
+        do {
+            searchResults = try await placeSearch.search(query)
+        } catch {
+            searchResults = []
+        }
+    }
+
+    /// Picking a result places the pin. It does NOT auto-advance — R-1.1.1 binds
+    /// on Next, and a search hit is a starting point the user may still nudge.
+    func selectSearchResult(_ result: PlaceResult) {
+        coordinate = result.coordinate
+        if name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            name = result.name
+        }
+        searchResults = []
+        searchQuery = ""
+        lastError = nil
     }
 
     // MARK: - Step 1 → 2 : bind a station

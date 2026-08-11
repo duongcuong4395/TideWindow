@@ -59,3 +59,15 @@ Now: warning triangle in `colorWarning` plus the §9.4 copy verbatim — "No NOA
 tide station within 40 km of this spot. TideWindow covers the US coast and the
 Great Lakes." The pin stays editable and the map above is the recovery, so no
 `.alert` is needed (§16.5 ships none).
+
+## 11–12 — the §16.3 search field, built and verified
+
+| # | Render | Verdict |
+|---|---|---|
+| 11 | search-disambiguated-results | MKLocalSearch returns three real "Bodega Bay" results and the subtitle earns its place: CA · Bodega Bay, CA · Chicago, IL. Same-named places on a coastline are common, and without the subtitle the list would be three identical rows. Flat rows on Tier 0, hairline dividers, no card per row (R-1). |
+| 12 | search-then-bound | The AC5 path end to end: location denied → search → pick → bind. Bodega Harbor entrance 9415625 at 5.1 km, then the Tomales Bay stations, ascending, every one labelled subordinate so R-1.2.1 is visible before the user commits. |
+
+**Known layout consequence, not yet addressed:** while results are showing, the
+map is squashed to a thin strip. The user's next action is to tap a result, so it
+is tolerable — but when results are present the map should probably collapse
+rather than compress. Noted for Phase 6 rather than fixed blind.

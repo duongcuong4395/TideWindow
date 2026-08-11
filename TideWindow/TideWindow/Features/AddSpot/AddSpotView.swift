@@ -161,6 +161,36 @@ struct AddSpotView: View {
                 .surfaceTier(.raised)
                 .accessibilityLabel(Text(String(localized: "add_spot.name.field")))
 
+            // §16.3 — the second input. Without it, a location-denied user
+            // faces a continental-zoom map where a pin cannot practically be
+            // placed inside the 40 km binding radius. Autocorrection off:
+            // these are place names, not prose.
+            HStack(spacing: Spacing.s) {
+                Image(systemName: "magnifyingglass")
+                    .font(.footnote.weight(AppFonts.symbolWeight))
+                    .foregroundStyle(AppColors.textSecondary)
+
+                TextField(String(localized: "add_spot.search.field"), text: $viewModel.searchQuery)
+                    .font(AppFonts.body)
+                    .submitLabel(.search)
+                    .autocorrectionDisabled(true)
+                    .textInputAutocapitalization(.words)
+                    .onSubmit { Task { await viewModel.search() } }
+
+                if viewModel.isSearching {
+                    // The one sanctioned spinner shape (H-07 permits it inside a
+                    // control, never for content).
+                    ProgressView().controlSize(.small)
+                }
+            }
+            .padding(.vertical, Spacing.m)
+            .padding(.horizontal, Spacing.l)
+            .surfaceTier(.raised)
+
+            if viewModel.searchResults.isEmpty == false {
+                searchResultsList
+            }
+
             // The map is the only element allowed to ignore the safe area, and
             // it does NOT mirror under RTL — maps are geographic, not
             // directional (AC12, §20.6).
@@ -232,6 +262,43 @@ struct AddSpotView: View {
         }
         .padding(.horizontal, Spacing.l)
         .padding(.top, Spacing.l)
+    }
+
+    /// R-1: flat rows on Tier 0, hairline between — NOT a card per result.
+    /// Capped at five so the list never pushes the map off screen; the user
+    /// refines the query rather than scrolling a long result set.
+    private var searchResultsList: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(viewModel.searchResults.prefix(5).enumerated()), id: \.element.id) { index, result in
+                Button {
+                    viewModel.selectSearchResult(result)
+                    HapticFeedback.impact(.light)
+                } label: {
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        Text(result.name)
+                            .font(AppFonts.subheadline)
+                            .foregroundStyle(AppColors.textPrimary)
+                            .lineLimit(1)
+                        if result.subtitle.isEmpty == false {
+                            Text(result.subtitle)
+                                .font(AppFonts.footnote)
+                                .foregroundStyle(AppColors.textSecondary)
+                                .lineLimit(1)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, Spacing.m)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isButton)
+
+                if index < min(viewModel.searchResults.count, 5) - 1 {
+                    Divider().overlay(AppColors.border)
+                }
+            }
+        }
     }
 
     // MARK: Step 2 — the station

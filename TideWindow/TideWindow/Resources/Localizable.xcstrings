@@ -90,6 +90,17 @@
         }
       }
     },
+    "add_spot.search.field": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search for a place"
+          }
+        }
+      }
+    },
     "add_spot.step1.caption": {
       "extractionState": "manual",
       "localizations": {
