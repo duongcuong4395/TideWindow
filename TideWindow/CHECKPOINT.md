@@ -2,7 +2,7 @@
 > LAST_UPDATED: 2026-08-11 12:45:00
 
 ## CURRENT_POSITION
-PHASE: 4 | TASK_ID: F-001 | TASK_NAME: Spot Capture & Station Binding | STATUS: IN_PROGRESS (STEP 1+2 done, STEP 3 ViewModel next)
+PHASE: 4 | TASK_ID: F-001 | TASK_NAME: Spot Capture & Station Binding | STATUS: IN_PROGRESS (STEP 1-3 done, STEP 4 View next)
 
 ## ACTIVE_CONTEXT_SLICES
 .claude/context/design-vocabulary.md — **the operative contract for every View from here on**
@@ -15,8 +15,19 @@ none
 
 ## LOOP BOUNDS
 MAX_TASK_ATTEMPTS 3 · MAX_GATE_RETRIES 2 · MAX_CONSECUTIVE_TASKS 8 · MAX_BUILD_FAILURES 3
-Consecutive tasks this run: 2 (F-001 STEP 1, STEP 2). Build failures: 1, fixed same-task.
-F-001 remaining: STEP 3 ViewModel · STEP 4 View (3-step flow) · STEP 5 the other 10 ACs.
+Consecutive tasks this run: 1 (F-001 STEP 3). Build failures: 0. Test failures: 1, and the
+TEST was wrong, not the code — see the commit and the note in AddSpotViewModelTests.
+
+F-001 remaining:
+  STEP 2 (partial) — SwiftDataSpotRepository + the @Model persistence layer. F-001 currently
+    binds to MockSpotRepository. The Data-layer gate is satisfied for StationIndex, NOT for
+    SpotRepository. This is outstanding, not implied-done.
+  STEP 4 — the View: 3-step flow (map pin → station confirm → preset), StepDots, MapSpotPicker,
+    StationRow. Must obey design-vocabulary.md, including R-1 (no card per list row) for the
+    station list and the 64pt/24pt/16pt density.
+  STEP 5 — the ACs that need the View: AC1 EMPTY_STATE, AC7 ANIMATION (reduceMotion),
+    AC8 MEMORY_PRESSURE, AC10 INTERRUPTED_FLOW (@SceneStorage), AC11 DEEP_LINK, AC12 RTL.
+  FW-GATE-16 — per-feature visual capture, once the View exists.
 
 ---
 
