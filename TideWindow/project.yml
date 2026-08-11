@@ -132,8 +132,22 @@ schemes:
       coverageTargets:
         - TideWindow
       targets:
+        # parallelizable: false, deliberately.
+        #
+        # xcodebuild's parallel testing runs the suite across CLONED simulators.
+        # Swift Testing already parallelises in-process, so the clones buy almost
+        # nothing here — and they cost correctness: with clones on, an average of
+        # ~10 of 59 tests failed per run, in a DIFFERENT set each time, including
+        # `earthRadiusIsSpecified()`, which only compares two constants and
+        # cannot fail on logic. The affected tests are the ones touching
+        # `Bundle.main` (StationIndex.json, Localizable.xcstrings, the bundle
+        # identifier), which is clone-dependent.
+        #
+        # Serially: 59 tests, 8 suites, 0 failures, 0.33s. A flaky suite is worse
+        # than a slow one — it teaches everyone to re-run until green, which is
+        # how a real failure gets waved through.
         - name: TideWindowTests
-          parallelizable: true
+          parallelizable: false
         - name: TideWindowUITests
           parallelizable: false
     run:

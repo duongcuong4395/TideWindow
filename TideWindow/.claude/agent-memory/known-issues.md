@@ -191,3 +191,24 @@ settings.json hook cwd) rather than a bare relative path.
 Worth doing: on F-001 the manual application of that rubric caught a real
 violation (an accent-tinted map pin competing with the accent CTA) that the
 inert hook would have missed.
+
+## Test suite was flaky under xcodebuild parallel testing (fixed)
+Found 2026-08-11, Phase 4 F-001 STEP 5.
+
+With `parallelizable: true` on the unit-test target, roughly 10 of 59 tests
+failed per run, in a DIFFERENT set each time. The tell was
+`earthRadiusIsSpecified()` — it compares two constants and cannot fail on logic.
+Others in the failing sets touched `Bundle.main`: StationIndex.json,
+Localizable.xcstrings, `Bundle.main.bundleIdentifier`.
+
+Cause: xcodebuild runs the suite across CLONED simulators, while Swift Testing
+already parallelises in-process. The clones bought little and made bundle-backed
+tests non-deterministic.
+
+Serially: 59 tests, 8 suites, 0 failures, 0.33 s. Set `parallelizable: false` in
+project.yml with the reasoning inline; verified with two consecutive default runs.
+
+The reason this mattered more than the runtime: a flaky suite trains everyone to
+re-run until green, and that is exactly how a genuine regression gets waved
+through. It also cost real diagnostic time here — a scattered failure set was
+first misread as the host app crashing on launch.

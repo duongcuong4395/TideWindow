@@ -12,6 +12,11 @@ import SwiftUI
 struct RootView: View {
     @Environment(AppDependencies.self) private var dependencies
     @State private var router = AppRouter()
+    @State private var queuedDeepLink: AppRoute?
+
+    /// Persisted so a link arriving on a first-ever cold launch is still queued
+    /// across the onboarding the user has yet to finish.
+    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
 
     /// Non-nil only in DEBUG when launched with a valid `-screen <name>`.
     let initialRoute: AppRoute?
@@ -44,6 +49,23 @@ struct RootView: View {
         }
         .fullScreenCover(item: $router.presentedCover) { route in
             destination(for: route)
+        }
+        // §17.3 / AC11. HIG-03 requires a deep link to land on CONTENT, which
+        // is what resetAndPush does — reset to root, then push, so the user is
+        // never dropped on a tab root they still have to navigate from.
+        .onOpenURL { url in
+            switch DeepLink.resolve(url, hasCompletedOnboarding: hasCompletedOnboarding) {
+            case .route(let route), .fallback(let route):
+                router.resetAndPush(route)
+            case .deferUntilOnboardingComplete(let route):
+                // QUEUED, not dropped — executed the moment onboarding finishes.
+                queuedDeepLink = route
+            }
+        }
+        .onChange(of: hasCompletedOnboarding) { _, completed in
+            guard completed, let queued = queuedDeepLink else { return }
+            queuedDeepLink = nil
+            router.resetAndPush(queued)
         }
         .task {
             if let initialRoute {
