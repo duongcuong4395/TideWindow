@@ -2,7 +2,7 @@
 > LAST_UPDATED: 2026-08-11 12:55:01
 
 ## CURRENT_POSITION
-PHASE: 4 | TASK_ID: F-001 | TASK_NAME: Spot Capture & Station Binding | STATUS: IN_PROGRESS (STEP 1-3 done, STEP 4 View next)
+PHASE: 4 | TASK_ID: F-001 | TASK_NAME: Spot Capture & Station Binding | STATUS: IN_PROGRESS (STEP 1-4 done, STEP 5 remaining ACs next)
 
 ## ACTIVE_CONTEXT_SLICES
 .claude/context/design-vocabulary.md — **the operative contract for every View from here on**
@@ -19,15 +19,15 @@ Consecutive tasks this run: 1 (F-001 STEP 3). Build failures: 0. Test failures: 
 TEST was wrong, not the code — see the commit and the note in AddSpotViewModelTests.
 
 F-001 remaining:
-  STEP 2 (partial) — SwiftDataSpotRepository + the @Model persistence layer. F-001 currently
-    binds to MockSpotRepository. The Data-layer gate is satisfied for StationIndex, NOT for
-    SpotRepository. This is outstanding, not implied-done.
-  STEP 4 — the View: 3-step flow (map pin → station confirm → preset), StepDots, MapSpotPicker,
-    StationRow. Must obey design-vocabulary.md, including R-1 (no card per list row) for the
-    station list and the 64pt/24pt/16pt density.
-  STEP 5 — the ACs that need the View: AC1 EMPTY_STATE, AC7 ANIMATION (reduceMotion),
-    AC8 MEMORY_PRESSURE, AC10 INTERRUPTED_FLOW (@SceneStorage), AC11 DEEP_LINK, AC12 RTL.
-  FW-GATE-16 — per-feature visual capture, once the View exists.
+  STEP 2 (partial) — SwiftDataSpotRepository + the @Model persistence layer. The app still binds
+    to MockSpotRepository, so NOTHING PERSISTS ACROSS LAUNCHES. Outstanding, not implied-done.
+  STEP 5 — ACs still unproven: AC1 EMPTY_STATE (Spots tab zero-state, a different screen),
+    AC7 ANIMATION (reduceMotion crossfade), AC8 MEMORY_PRESSURE, AC10 INTERRUPTED_FLOW
+    (@SceneStorage restore across a real background), AC11 DEEP_LINK (tidewindow://spot/add
+    with a queued-after-onboarding case), AC12 RTL (ar locale mirroring).
+  Steps 2 and 3 of the flow are BUILT BUT NOT YET CAPTURED — only step 1 has been rendered and
+    read. Capturing them needs a pin placed, so it needs UI-test driving rather than -screen.
+  FW-3 coverage, FW-13/FW-14 (agent judgments) and FW-16 remain INCONCLUSIVE, never passes.
 
 ---
 
