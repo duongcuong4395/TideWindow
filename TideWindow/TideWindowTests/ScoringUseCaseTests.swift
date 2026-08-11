@@ -312,6 +312,100 @@ struct ScoringUseCaseTests {
         )
         #expect(clear == 1.0)
     }
+
+    // MARK: - Branches §4 requires at 100% and coverage said were never run
+    //
+    // Added 2026-08-11 after FW-3's denominator was corrected: with the whole
+    // app target as the denominator, a 93.79% scoring engine was invisible
+    // inside a 40% overall figure. These are the four uncovered branches.
+
+    /// The `?? -.greatestFiniteMagnitude` autoclosure — a ceiling with no floor.
+    /// A user who says "under 0.6 m" has not said anything about how LOW is too
+    /// low, so nothing below the ceiling may be penalised.
+    @Test("A max-only height band is unbounded below")
+    func heightBandWithOnlyAMaximum() {
+        let r = rule(heightMax: 0.6)
+        #expect(sut.tideFactor(midHeight: 0.6, rule: r) == 1.0)
+        #expect(sut.tideFactor(midHeight: -3.0, rule: r) == 1.0, "no floor was stated")
+
+        // And it still falls off ABOVE the ceiling, at the R-2.2.1 rate.
+        let halfFalloff = 0.6 + ScoringUseCaseImpl.tideFalloffMeters / 2
+        #expect(abs(sut.tideFactor(midHeight: halfFalloff, rule: r) - 0.5) < 0.0001)
+    }
+
+    /// The mirrored `?? .greatestFiniteMagnitude` autoclosure — a floor with no
+    /// ceiling.
+    @Test("A min-only height band is unbounded above")
+    func heightBandWithOnlyAMinimum() {
+        let r = rule(heightMin: 1.2)
+        #expect(sut.tideFactor(midHeight: 1.2, rule: r) == 1.0)
+        #expect(sut.tideFactor(midHeight: 9.0, rule: r) == 1.0, "no ceiling was stated")
+
+        let belowFloor = 1.2 - ScoringUseCaseImpl.tideFalloffMeters
+        #expect(sut.tideFactor(midHeight: belowFloor, rule: r) == 0.0)
+    }
+
+    /// The `.night` arm of the light preference. It is the inverse of `.day`,
+    /// and the inversion is the part worth pinning: getting `1 - daylight`
+    /// backwards would recommend every night window at noon.
+    @Test("A night rule inverts the daylight test")
+    func nightPreferenceInvertsDaylight() {
+        // ~13:00 PDT — solidly daylight at this coordinate.
+        let noonWindow = TideWindow(
+            id: UUID(), spotId: UUID(),
+            startAt: Date(timeIntervalSince1970: 1_781_035_200),
+            endAt: Date(timeIntervalSince1970: 1_781_038_800),
+            midHeightMeters: 1.0, score: 0, verdict: .skip,
+            confidence: .tideOnly, status: .derived,
+            tideFactor: 0, windFactor: 0, conditionFactor: 0,
+            rationale: "", scoredAt: .distantPast
+        )
+        let clearSample = ForecastSample(
+            id: UUID(), validAt: noonWindow.startAt.addingTimeInterval(1800),
+            windSpeedMps: 2, windGustMps: 3, windFromDegrees: 315,
+            cloudAreaFractionPercent: 5, airTemperatureCelsius: 16,
+            expiresAt: epoch, fetchedAt: epoch
+        )
+
+        let byDay = sut.conditionFactor(
+            window: noonWindow, samples: [clearSample],
+            rule: rule(cloudMax: 40, light: .day), coordinate: coordinate
+        )
+        let byNight = sut.conditionFactor(
+            window: noonWindow, samples: [clearSample],
+            rule: rule(cloudMax: 40, light: .night), coordinate: coordinate
+        )
+
+        #expect(byDay == 1.0, "clear sky, full daylight, day rule")
+        #expect(byNight == 0.5, "same window fails the night test — cloud OK, light not")
+    }
+
+    /// The `return 0.0` arm: BOTH sub-conditions fail. Distinct from the 0.5
+    /// arm, and the difference is 20% of the score.
+    @Test("Cloud and light both failing zeroes the condition factor")
+    func bothConditionsFailingIsZero() {
+        let noonWindow = TideWindow(
+            id: UUID(), spotId: UUID(),
+            startAt: Date(timeIntervalSince1970: 1_781_035_200),
+            endAt: Date(timeIntervalSince1970: 1_781_038_800),
+            midHeightMeters: 1.0, score: 0, verdict: .skip,
+            confidence: .tideOnly, status: .derived,
+            tideFactor: 0, windFactor: 0, conditionFactor: 0,
+            rationale: "", scoredAt: .distantPast
+        )
+        let overcast = ForecastSample(
+            id: UUID(), validAt: noonWindow.startAt.addingTimeInterval(1800),
+            windSpeedMps: 2, windGustMps: 3, windFromDegrees: 315,
+            cloudAreaFractionPercent: 95, airTemperatureCelsius: 16,
+            expiresAt: epoch, fetchedAt: epoch
+        )
+
+        let factor = sut.conditionFactor(
+            window: noonWindow, samples: [overcast],
+            rule: rule(cloudMax: 40, light: .night), coordinate: coordinate
+        )
+        #expect(factor == 0.0, "overcast AND daylight under a night rule")
+    }
 }
 
 @Suite("Solar position — civil twilight")

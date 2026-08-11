@@ -34,7 +34,7 @@
       ],
       "type": "script",
       "blocking": true,
-      "check": "xcodebuild -scheme $SCHEME -destination 'generic/platform=iOS' build",
+      "check": "xcodebuild -scheme ${SCHEME:-TideWindow} -destination 'generic/platform=iOS' build",
       "pass": "zero errors, zero warnings (Swift 6 strict concurrency is a build setting since v25.1, so GATE 9 folded into this)"
     },
     {
@@ -57,8 +57,8 @@
       ],
       "type": "script",
       "blocking": true,
-      "check": "bash scripts/test-coverage.sh",
-      "pass": ">=80% line coverage; INCONCLUSIVE if no coverage report exists (v25.1 fixed this passing at zero tests)"
+      "check": "COVERAGE_SCOPE='/Domain/|ViewModel\\.swift' bash scripts/test-coverage.sh",
+      "pass": ">=80% line coverage over PRD Section 4's stated scope (Domain + ViewModel); the whole-target figure is printed alongside but not graded, because SwiftUI view bodies are never executed by unit tests. INCONCLUSIVE if no coverage report exists, or if COVERAGE_SCOPE matches no files (v25.1 fixed this passing at zero tests; v26.7 fixed the denominator and the Xcode 26 .xcresult discovery)"
     },
     {
       "id": "FW-4",
