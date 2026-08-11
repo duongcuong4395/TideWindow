@@ -32,3 +32,14 @@ distances use a comma decimal separator ("21,0 km"). That is `Measurement
 .formatted` honouring the device locale, which §20.6 requires. It is evidence
 locale-aware formatting works, not a bug. RTL (AC12) is still unverified — it
 needs an `ar` locale run.
+
+## Appearance and direction coverage (added after the flow run)
+
+| # | Render | Verdict |
+|---|---|---|
+| 08 | dark-mode-elevated-tiers | **The direction's central claim, verified for the first time.** Base is elevated-dark (not true black), and the Tier 1 name field is visibly LIGHTER than the base with a hairline and no shadow. Elevation is carried by background lightness, per HIG-02 and §0.5.3. Disabled CTA still reads disabled against the dark base. |
+| 09 | rtl-mirrored-map-not | **AC12 RTL, step 1.** Cancel moves leading→trailing; StepDots mirror with the filled dot rightmost; every text run right-aligns; the placeholder right-aligns. **The map does NOT mirror** — §20.6's documented exception, and the one a reviewer would otherwise file as a bug. Nothing uses hardcoded left/right. |
+
+Still uncovered: AX5 Dynamic Type, and steps 2–3 under RTL. FW-16's full
+four-render matrix (Light/Dark × Default/AX5) is therefore PARTIAL for this
+feature — 2 of 4 axes, on step 1 only. Recorded as partial, not as passed.
