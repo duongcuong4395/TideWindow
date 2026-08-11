@@ -8,8 +8,8 @@
 > written back by /go.
 
 ## 🎯 OVERALL STATUS
-CURRENT_PHASE: 3
-COMPLETION: 15%
+CURRENT_PHASE: 3.5
+COMPLETION: 30%
 TOTAL_PHASES: 13
 PHASE_ORDER: 1 → 2 → 2.5 → 3 → 3.5 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11
 
@@ -19,7 +19,7 @@ PHASE_ORDER: 1 → 2 → 2.5 → 3 → 3.5 → 4 → 5 → 6 → 7 → 8 → 9 �
 | 1 | Discovery & Prerequisites | docs/workflow/PHASE_1.md | - | ✅ DONE | 2026-08-11 | PRD v1.0 present, contract check passed (13/13 blocks resolved) |
 | 2 | Project Scaffold | docs/workflow/PHASE_2.md | FW-1, FW-17 | ✅ DONE | 2026-08-11 | XcodeGen; 3 targets build; FW-1 + FW-17 green; all tests pass |
 | 2.5 | Design Direction | docs/workflow/PHASE_2.5.md | FW-15 | ✅ DONE | 2026-08-11 | FW-GATE-15 PASSED (13/13 checks, 0 warnings) — RATIFY MODE from PRD §0.5 |
-| 3 | Architecture Setup | docs/workflow/PHASE_3.md | - | ⏳ PENDING | - | - |
+| 3 | Architecture Setup | docs/workflow/PHASE_3.md | FW-1, FW-4, FW-8, FW-17 | ✅ DONE | 2026-08-11 | 24 Swift files; 6 gates green; 16 tests pass |
 | 3.5 | Visual Language Prototype — NEW v26.0 | docs/workflow/PHASE_3.5.md | - | ⏳ PENDING | - | - |
 | 4 | Feature Implementation | docs/workflow/PHASE_4.md | - | ⏳ PENDING | - | - |
 | 5 | Integration & State Wiring | docs/workflow/PHASE_5.md | - | ⏳ PENDING | - | - |
@@ -69,8 +69,8 @@ PHASE_ORDER: 1 → 2 → 2.5 → 3 → 3.5 → 4 → 5 → 6 → 7 → 8 → 9 �
 | 3.4 | create-design-system | ✅ DONE | context/design-system.md | UI/Theme/*.swift, UI/Components/**, Resources/Assets.xcassets/Colors/ (11 sets) | 2026-08-11 |
 | 3.5 | create-domain-layer | ✅ DONE | context/domain-model.md | Core/Error/AppError.swift, Core/State/ViewState.swift, Domain/Entities/*, Domain/Repositories/* | 2026-08-11 |
 | 3.6 | create-security-layer | ✅ DONE | context/nfr-security.md | Core/Security/{KeychainManager,AppLogger}.swift, Data/Network/NetworkMonitor.swift | 2026-08-11 |
-| 3.7 | create-string-catalog | ⏳ PENDING | context/ux-behavior.md | - | - |
-| 3.8 | build-verify-phase3 | ⏳ PENDING | - | - | - |
+| 3.7 | create-string-catalog | ✅ DONE | context/ux-behavior.md | Resources/Localizable.xcstrings (38 keys) | 2026-08-11 |
+| 3.8 | build-verify-phase3 | ✅ DONE | - | - | 2026-08-11 |
 
 ---
 
