@@ -30,8 +30,12 @@ F-001 remaining:
     ⏳ AC7 ANIMATION — reduceMotion crossfade; needs a run with the setting on.
     ⏳ AC8 MEMORY_PRESSURE — wants Instruments or a device; treat a unit test here with suspicion.
     ⏳ AC10 INTERRUPTED_FLOW — @SceneStorage wired but never proven across a real background.
-    ⏳ AC12 RTL — needs an `ar` locale run.
-    FW-16: capture-and-read done for this feature. FW-3/13/14 remain INCONCLUSIVE (agent gates).
+    ✅ AC12 RTL — verified on step 1: chrome mirrors, text right-aligns, map correctly does
+       NOT mirror (§20.6 exception). Steps 2-3 under RTL still uncovered.
+    ✅ Dark mode rendered and read for the first time — elevated-dark tiers confirmed (HIG-02).
+    FW-16: PARTIAL — 2 of 4 render axes (Light/Dark), step 1 only. AX5 Dynamic Type and
+       steps 2-3 under RTL uncovered. Recorded as partial, never as passed.
+       FW-3/13/14 remain INCONCLUSIVE (agent gates).
   Steps 2 and 3 of the flow are BUILT BUT NOT YET CAPTURED — only step 1 has been rendered and
     read. Capturing them needs a pin placed, so it needs UI-test driving rather than -screen.
   FW-3 coverage, FW-13/FW-14 (agent judgments) and FW-16 remain INCONCLUSIVE, never passes.
