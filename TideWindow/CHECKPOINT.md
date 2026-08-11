@@ -1,8 +1,8 @@
 # CHECKPOINT — Session State
-> LAST_UPDATED: 2026-08-11 12:55:01
+> LAST_UPDATED: 2026-08-11 20:15:00
 
 ## CURRENT_POSITION
-PHASE: 4 | TASK_ID: F-003 | TASK_NAME: Rule-Based Scoring & Ranked Verdict | STATUS: IN_PROGRESS (STEP 1 scoring engine done; ranking + MET Norway next)
+PHASE: 4 | TASK_ID: F-003 | TASK_NAME: Rule-Based Scoring & Ranked Verdict | STATUS: IN_PROGRESS (STEP 1 scoring + STEP 2 ranking/MET Norway done; WindowsViewModel + Windows list next)
 
 ## F-002 STATE
 STEP 1 Domain ✅ — TideWindowDerivation (R-2.1.1) + TideInterpolation (Fritsch–Carlson,
@@ -25,6 +25,32 @@ STEP 3 ✅ — WindowDerivationService: cancellation checkpoints before AND afte
 STEP 4-5 after: the ranked list View (its composition is already decided — Windows/A won the
   Phase 3.5 prototype: unbroken ledger, full-width score rule, Tier 0 only) and the 12 ACs.
 
+## F-003 STATE
+STEP 1 ✅ — ScoringUseCase (R-2.2.1/2/3): weights 0.50/0.30/0.20 NOT renormalised on partial
+  data, so a tide-only window can never outrank a fully-scored one; circular mean via atan2,
+  because averaging 350 deg and 10 deg arithmetically gives due south. Clock injected — the
+  formula contains no Date(). **145/145 lines, the 100% branch coverage PRD Section 4 demands.**
+STEP 2 ✅ — WindowRanking (R-2.3.1): four-key TOTAL order (score desc, start asc, locale-aware
+  case-insensitive name, then id). The id key is not decoration — sorted(by:) is not stable, so
+  without it two otherwise-identical windows swap between renders and the widget's "top window"
+  is non-deterministic. Armed/running pin to position 1: the user committed, and demoting their
+  own commitment below a better score is the app arguing with a decision it asked them to make.
+  · MetNoRequest + MetNoForecastRepository + mock: User-Agent with contact info, 4-dp coordinate
+  formatting, Expires honoured, If-Modified-Since replayed, 304 re-arms the expiry without
+  re-parsing. 403 surfaces distinctly from an outage — it is a TOS incident that will not fix
+  itself on retry. 28 new tests.
+
+⚠️ PRD DEFECT, needs PO sign-off — the endpoint. Sections 4, 9 and 20.3 all name
+  locationforecast/2.0/**compact**, which does not carry wind_speed_of_gust (complete-only,
+  verified against docs.api.met.no 2026-08-11). Every gust would be nil, so the
+  sustained-speed fallback would fire on 100% of samples and the app would label sustained
+  wind as gust — on the number the user makes a go/no-go call on. Implemented against
+  /complete. Full rationale in known-issues.md.
+
+STEP 3-5 next: WindowsViewModel, then the ranked list View (composition already decided —
+  Windows/A won the Phase 3.5 prototype: unbroken ledger, full-width score rule, Tier 0 only),
+  then the 12 edge ACs.
+
 ## ACTIVE_CONTEXT_SLICES
 .claude/context/design-vocabulary.md — **the operative contract for every View from here on**
 (23 rules, 7 rejections, decided against rendered pixels) · .claude/context/design-direction.md
@@ -36,8 +62,10 @@ none
 
 ## LOOP BOUNDS
 MAX_TASK_ATTEMPTS 3 · MAX_GATE_RETRIES 2 · MAX_CONSECUTIVE_TASKS 8 · MAX_BUILD_FAILURES 3
-Consecutive tasks this run: 1 (F-001 STEP 3). Build failures: 0. Test failures: 1, and the
-TEST was wrong, not the code — see the commit and the note in AddSpotViewModelTests.
+Consecutive tasks this run: 2 (F-003 STEP 2). Build failures: 1 (ISO8601DateFormatter is not
+Sendable under strict concurrency — fixed with a DateFormatter rather than by asserting
+nonisolated(unsafe) over a guarantee the SDK declines to make). Test failures: 2, and BOTH
+were my test's arithmetic, not the parser — wrong epoch literal for 2026-08-11T12:00:00Z.
 
 F-001 remaining:
   STEP 2 — DONE. SwiftDataSpotRepository + PersistedSpot/PersistedStation + AppDatabase.
@@ -125,3 +153,16 @@ subagents and by compaction.
    FW-4 force-unwrap regex (false positive on `!x.isEmpty`, false negative on `)!`), and
    `security-scan.sh` scanning an unrelated app's binary from DerivedData.
 7. Simulator destinations **must include `OS=`** or they do not resolve on this machine.
+
+## GATE RESULTS — Phase 4, run 2026-08-11 20:15
+FW-1 ✅ · FW-3 ✅ **92% on Domain+ViewModel (705/762)** · FW-4 ✅ · FW-8 ✅ · FW-10 ✅
+FW-11 ✅ · FW-12 ✅ · plus 3 more = 10 passed, 0 failed.
+FW-13 · FW-14 ⊘ model-judgment gates — they grade a SCREEN, and this step added no View.
+  Dispatch them with the Windows list, not against domain code they cannot see.
+FW-16 ⊘ needs SCHEME + SCREEN — same reason, no new screen to capture.
+**None of the four inconclusives is a pass. Phase 4 stays open.**
+
+FW-3 itself was broken in four ways and reported 40% FAIL on a green suite —
+fixture-shadowed project discovery, Xcode 26 .xcresult location, a whole-target
+denominator PRD Section 4 never asked for, and a default simulator that does not
+exist on this host. All fixed at source, negative-controlled, logged.
