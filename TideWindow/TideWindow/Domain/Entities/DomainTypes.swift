@@ -1,0 +1,93 @@
+//
+//  DomainTypes.swift
+//  TideWindow
+//
+//  Domain layer — Foundation only. No SwiftUI, no SwiftData.
+//  The value types from PRD §9.1 / §10.1, verbatim.
+//
+
+import Foundation
+
+// MARK: - Spot
+
+enum SpotStatus: String, Codable, CaseIterable, Sendable {
+    case draft, unbound, active, archived
+}
+
+// MARK: - Station
+
+enum StationType: String, Codable, Sendable {
+    /// Publishes continuous predictions; supports `interval=6`.
+    case harmonic
+    /// High/low extremes only. The curve is interpolated for display and
+    /// labelled as such (R-1.2.1).
+    case subordinate
+}
+
+enum ExtremeKind: String, Codable, Sendable {
+    case high, low
+}
+
+// MARK: - Rules
+
+enum StagePhase: String, Codable, CaseIterable, Sendable {
+    case rising, falling, highSlack, lowSlack
+}
+
+enum LightPreference: String, Codable, CaseIterable, Sendable {
+    case day, night, any
+}
+
+// MARK: - Windows
+
+enum WindowStatus: String, Codable, Sendable {
+    case derived, scored, armed, running, completed, expired, voided
+
+    /// §9.2: no transitions out. Rows older than 30 days are purged (R-4.2.2).
+    var isTerminal: Bool {
+        switch self {
+        case .completed, .expired, .voided: return true
+        case .derived, .scored, .armed, .running: return false
+        }
+    }
+}
+
+enum Verdict: String, Codable, Sendable {
+    case go, marginal, skip
+}
+
+enum WindowConfidence: String, Codable, Sendable {
+    /// Tide and forecast both present and fresh.
+    case full
+    /// No forecast overlapped the window (R-2.2.3). Score is capped at 50, so a
+    /// tide-only window can never reach the `.go` band.
+    case tideOnly
+    /// Forecast older than 3 h (R-2.5.2). Past 12 h the verdict re-caps at
+    /// `.marginal`.
+    case stale
+}
+
+// MARK: - Access
+
+enum AccessKind: String, Codable, Sendable {
+    case parking, slipway, pier, footpath
+}
+
+// MARK: - Outcome
+
+enum Assessment: String, Codable, Sendable {
+    case betterThanScored, asScored, worseThanScored
+}
+
+// MARK: - Settings
+
+enum UnitSystem: String, Codable, CaseIterable, Sendable {
+    case metric, imperial
+}
+
+/// Subscription state. Cached in the Keychain and re-verified at most daily;
+/// when StoreKit is unreachable the last cached value stands, and `.free` is the
+/// floor if none was ever cached (R-4.1.1).
+enum Entitlement: String, Codable, Sendable {
+    case free, pro
+}

@@ -1,0 +1,66 @@
+//
+//  RepositoryProtocols.swift
+//  TideWindow
+//
+//  Domain layer — interfaces ONLY. No implementations, no SwiftData, no
+//  URLSession. PRD §13.2.
+//
+//  File-layout note: the Phase 3 template asks for one file per repository. All
+//  five are here because each is under a dozen lines and they are read as a set
+//  — the fan-out in R-2.4.1 touches three of them in one TaskGroup. The
+//  implementations in Data/Repositories/ DO get one file each, alongside their
+//  mocks, as the template intends.
+//
+
+import Foundation
+
+// MARK: - Spots
+
+protocol SpotRepository: Sendable {
+    func fetchAll() async throws -> [Spot]
+    func fetch(id: UUID) async throws -> Spot
+    func save(_ spot: Spot) async throws
+    func delete(id: UUID) async throws
+    /// Archive rather than delete — a downgrade must never destroy user data
+    /// (R-4.1.3), and archiving is reversible by design.
+    func archive(id: UUID) async throws
+}
+
+// MARK: - Tide predictions (NOAA CO-OPS)
+
+protocol TidePredictionRepository: Sendable {
+    /// High/low extremes. Documented to 10 years ahead.
+    func extremes(stationId: String, from: Date, to: Date) async throws -> [TideExtreme]
+    /// Continuous 6-minute predictions for a detail curve. Harmonic stations
+    /// only, +/- 12 h span, capped at 1 year ahead (R-1.2.1, R-4.1.2).
+    func continuous(stationId: String, around: Date) async throws -> [TideExtreme]
+    func refresh(stationId: String, horizonDays: Int) async throws
+}
+
+// MARK: - Forecast (MET Norway)
+
+protocol ForecastRepository: Sendable {
+    /// Implementations own the compliant `User-Agent` and the 4-decimal
+    /// coordinate truncation (R-1.1.2). Both are enforced in the request
+    /// builder, never at the call site, so a new caller cannot omit them.
+    func samples(latitude: Double, longitude: Double, covering: DateInterval) async throws -> [ForecastSample]
+    func invalidate(spotId: UUID) async
+}
+
+// MARK: - Access points (Overpass / OpenStreetMap)
+
+protocol AccessPointRepository: Sendable {
+    /// Never on the critical path: a failure here degrades one section of Spot
+    /// Detail and nothing else (ERR-OSM-001).
+    func points(near spot: Spot, radiusMeters: Double) async throws -> [AccessPoint]
+}
+
+// MARK: - Station index
+
+protocol StationIndex: Sendable {
+    /// Nearest stations by great-circle distance. Backed by a bundled snapshot,
+    /// so binding works offline (E01-F01 AC2).
+    func nearest(to latitude: Double, longitude: Double, limit: Int) async throws -> [Station]
+    func station(id: String) async throws -> Station
+    func refreshIndex() async throws
+}
