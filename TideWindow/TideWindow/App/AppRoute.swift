@@ -106,8 +106,17 @@ enum ScreenIdentifier: String, CaseIterable {
 
     /// Stable fixture identifiers, so a captured screenshot is byte-comparable
     /// across runs (`ui-visual-capture.sh --baseline` / `--diff` depend on it).
-    private static let fixtureSpotId = UUID(uuidString: "00000000-0000-0000-0000-0000000000A1")!
-    private static let fixtureWindowId = UUID(uuidString: "00000000-0000-0000-0000-0000000000B2")!
+    ///
+    /// Built from raw bytes rather than `UUID(uuidString:)!` — the string
+    /// initialiser is failable, and a force-unwrap here would be a real one
+    /// (FW-4), not a stylistic preference. `UUID(uuid:)` cannot fail.
+    /// These spell 0000…00A1 and 0000…00B2.
+    private static let fixtureSpotId = UUID(
+        uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xA1)
+    )
+    private static let fixtureWindowId = UUID(
+        uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xB2)
+    )
     private static let fixtureStationId = "9414815"   // Point Bonita, CA
 
     var representativeRoute: AppRoute {

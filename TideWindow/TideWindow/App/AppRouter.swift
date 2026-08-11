@@ -41,7 +41,7 @@ final class AppRouter {
     }
 
     func pop() {
-        guard !path.isEmpty else { return }
+        guard path.isEmpty == false else { return }
         path.removeLast()
     }
 
