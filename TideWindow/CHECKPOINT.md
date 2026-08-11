@@ -40,11 +40,10 @@ F-001 remaining:
        destroys the scene session, so it cannot test AC10 — that needs a real background/
        foreground cycle, not a relaunch.
     ✅ AC6 also now surfaced in the UI — ERR-GEO-001 was invisible; "Next" looked dead.
-    ⚠️ NEW GAP FOUND: §16.3 specifies a SEARCH field on step 1 alongside the name field. It
-       was never built. With location denied (AC5's own path) the map opens at continental
-       zoom where a pin cannot practically be placed within the 40 km binding radius — so
-       AC5's "search and manual pin placement remain fully functional" is half-satisfied.
-       Needs MKLocalSearch. Logged in known-issues.md.
+    ✅ §16.3 SEARCH FIELD built and verified on device — PlaceSearchService protocol,
+       MKLocalSearch impl, mock. AC5's "search AND manual pin placement" is now fully true:
+       "Bodega Bay" → 3 disambiguated results → binds to Bodega Harbor entrance 9415625 at
+       5.1 km. Noted for Phase 6: the map compresses to a strip while results show.
     ⏳ AC10 device check still outstanding: coordinate-tap driving is unreliable at that zoom.
        The right tool is an XCUITest with accessibility identifiers.
     ✅ AC12 RTL — verified on step 1: chrome mirrors, text right-aligns, map correctly does
