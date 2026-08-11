@@ -2,7 +2,7 @@
 > LAST_UPDATED: 2026-08-11 12:55:01
 
 ## CURRENT_POSITION
-PHASE: 4 | TASK_ID: F-002 | TASK_NAME: Tide Window Derivation | STATUS: IN_PROGRESS (STEP 1-3 done; STEP 4 View next — but see the note below)
+PHASE: 4 | TASK_ID: F-003 | TASK_NAME: Rule-Based Scoring & Ranked Verdict | STATUS: IN_PROGRESS (STEP 1 scoring engine done; ranking + MET Norway next)
 
 ## F-002 STATE
 STEP 1 Domain ✅ — TideWindowDerivation (R-2.1.1) + TideInterpolation (Fritsch–Carlson,
