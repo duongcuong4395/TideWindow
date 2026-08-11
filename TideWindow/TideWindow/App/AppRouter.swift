@@ -1,0 +1,69 @@
+//
+//  AppRouter.swift
+//  TideWindow
+//
+//  Owns navigation state for one tab stack plus the app's modal layer.
+//  PRD §12.3 governs which destination is a push, a sheet, or a cover.
+//
+//  Phase 3 builds the container; Phase 5 (Integration & State Wiring) connects
+//  deep links and the tab-reselection behaviour in §17.2.
+//
+
+import Observation
+
+@Observable
+@MainActor
+final class AppRouter {
+    /// The push stack for the active tab.
+    var path: [AppRoute] = []
+
+    /// At most one sheet and one cover at a time — the app presents no stacked
+    /// modals anywhere in §12.3.
+    var presentedSheet: AppRoute?
+    var presentedCover: AppRoute?
+
+    init() {}
+
+    // MARK: - Navigation
+
+    /// Routes by the destination's own declared presentation, so a caller never
+    /// has to decide whether something is a push or a sheet. That decision lives
+    /// in one place (`AppRoute.presentation`) and matches §12.3.
+    func go(to route: AppRoute) {
+        switch route.presentation {
+        case .push:
+            path.append(route)
+        case .sheet:
+            presentedSheet = route
+        case .fullScreenCover:
+            presentedCover = route
+        }
+    }
+
+    func pop() {
+        guard !path.isEmpty else { return }
+        path.removeLast()
+    }
+
+    /// Tab re-tap at depth pops to root (§17.2).
+    func popToRoot() {
+        path.removeAll()
+    }
+
+    func dismissSheet() {
+        presentedSheet = nil
+    }
+
+    func dismissCover() {
+        presentedCover = nil
+    }
+
+    /// Deep links must land on CONTENT, never on a tab root that still needs
+    /// navigating (HIG-03, §12.3 row 11): reset to root, then push.
+    func resetAndPush(_ route: AppRoute) {
+        path.removeAll()
+        presentedSheet = nil
+        presentedCover = nil
+        go(to: route)
+    }
+}
