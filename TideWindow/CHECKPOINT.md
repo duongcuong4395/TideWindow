@@ -34,7 +34,12 @@ F-001 remaining:
        rendered result crossfades. That needs a reduceMotion run, and a screenshot cannot
        show an animation — so this stays partial rather than being called done.
     ⏳ AC8 MEMORY_PRESSURE — wants Instruments or a device; treat a unit test here with suspicion.
-    ⏳ AC10 INTERRUPTED_FLOW — @SceneStorage wired but never proven across a real background.
+    ◐ AC10 INTERRUPTED_FLOW — restore REWRITTEN (the first version was write-only and restored
+       nothing). Four values stored; restoreIfNeeded rebuilds the flow with no network call and
+       keeps the user's station choice. 5 tests. NOT verified on device: simctl terminate+launch
+       destroys the scene session, so it cannot test AC10 — that needs a real background/
+       foreground cycle, not a relaunch.
+    ✅ AC6 also now surfaced in the UI — ERR-GEO-001 was invisible; "Next" looked dead.
     ✅ AC12 RTL — verified on step 1: chrome mirrors, text right-aligns, map correctly does
        NOT mirror (§20.6 exception). Steps 2-3 under RTL still uncovered.
     ✅ Dark mode rendered and read for the first time — elevated-dark tiers confirmed (HIG-02).
