@@ -117,7 +117,7 @@ enum ScreenIdentifier: String, CaseIterable {
     private static let fixtureWindowId = UUID(
         uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xB2)
     )
-    private static let fixtureStationId = "9414815"   // Point Bonita, CA
+    private static let fixtureStationId = "9414290"   // SAN FRANCISCO (Golden Gate) — real, and the nearest to the PRD AC2 pin
 
     var representativeRoute: AppRoute {
         switch self {

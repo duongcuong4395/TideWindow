@@ -107,3 +107,44 @@ NEXT_PHASE 4 / NEXT_TASK F-001, and all 10 rows match the pattern.
 General lesson for this framework: PROGRESS.md is not documentation, it is the
 schedule. Any id written into it must satisfy the scheduler regex, and the cheap
 check is to re-run the SECTION 2.1 awk after editing the file.
+
+## PRD E01-F01 AC2 cites a station that does not exist, and is not the nearest
+Found 2026-08-11, Phase 4 F-001, by building the bundled index from the real
+CO-OPS metadata API (3,499 tide-prediction stations).
+
+AC2 asserts: pin at 37.8199, -122.4783 -> step 2 shows
+"Point Bonita, CA (9414815) · 4.1 km".
+
+Against the live index, three things are wrong:
+
+1. **Station 9414815 does not exist** in `stations.json?type=tidepredictions`.
+   The real Point Bonita is **9414906** "Point Bonita, Bonita Cove", a
+   SUBORDINATE station (so R-1.2.1 capability degradation applies to it).
+2. **Point Bonita is not the nearest station to that pin.** Nearest is
+   **9414290 SAN FRANCISCO (Golden Gate)** at 1.86 km — a Reference/harmonic
+   station. R-1.1.1 says "Default selection = nearest", so a CORRECT
+   implementation shows San Francisco, not Point Bonita.
+3. The stated distance 4.1 km does not match either: Point Bonita is 4.37 km.
+
+Nearest four to the AC2 pin, computed with R-1.1.1's own haversine + radius:
+
+      1.86 km  9414290  SAN FRANCISCO (Golden Gate)   (R/harmonic)
+      2.98 km  9414806  Sausalito                     (S/subordinate)
+      4.37 km  9414906  Point Bonita, Bonita Cove     (S/subordinate)
+      5.18 km  9414819  Sausalito, Corps of Engineers Dock (S)
+
+Consequence: AC2 cannot be satisfied by a correct implementation. The dangerous
+failure here is fixing it the wrong way — hardcoding the expected string, or
+special-casing the station — which would make the test green while breaking
+R-1.1.1 for every real user.
+
+DECISION TAKEN: implement R-1.1.1 correctly (nearest-first, real index) and
+write the test against the REAL nearest station. AC2's illustrative station name
+and id are treated as PRD prose in need of correction, NOT as a requirement.
+Flagged for the PO alongside Q-001..Q-008; the PRD text should be updated to
+9414290 / 1.86 km, or the pin moved if Point Bonita was the intended teaching
+example (it is subordinate, which would also exercise R-1.2.1 — plausibly why it
+was chosen).
+
+Also affected: the fixture station id in ScreenIdentifier/prototypes was
+"9414815", copied from this AC. Updated to 9414290.
