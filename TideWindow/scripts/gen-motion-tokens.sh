@@ -346,13 +346,27 @@ def preset_ref(pname, spec):
             if d.lower() in low:
                 dref = f"AppDuration.{d}"
                 break
+    # Rule 3b (v26.7): the spec says "linear" WITHOUT saying "loop".
+    # Must be checked before the easeInOut fallbacks below, because for a token
+    # that represents real elapsed time — TideWindow's windowBandFill is the
+    # case that exposed this — easing the curve misstates the clock. The PRD
+    # writes "Linear" precisely to forbid that, so silently returning an eased
+    # animation would invert the contract this script exists to transcribe.
+    linear = bool(re.search(r'\blinear\b', spec, re.I))
+
     if dref:
         if looped:
             return f"Animation.linear(duration: {dref}).repeatForever(autoreverses: false)"
+        if linear:
+            return f"Animation.linear(duration: {dref})"
         return f"Animation.easeInOut(duration: {dref})"
 
     m = re.search(r'([\d.]+)\s*s\b', spec)
     if m:
+        if looped:
+            return f"Animation.linear(duration: {m.group(1)}).repeatForever(autoreverses: false)"
+        if linear:
+            return f"Animation.linear(duration: {m.group(1)})"
         return f"Animation.easeInOut(duration: {m.group(1)})"
     return None
 
