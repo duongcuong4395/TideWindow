@@ -57,3 +57,27 @@ exists, rather than globbing DerivedData and taking the first hit.
 
 Until fixed: do not read security-scan.sh output for this project unless the
 banner names TideWindow.
+
+## prd-slice-diff ledger maps PRD sections by the OLD hardcoded numbering
+Found 2026-08-11, Phase 3.5.
+
+TASK_3.4 amended PRD §14.3 (Motion Language). The advisory logged was:
+
+    .claude/context/nfr-security.md   ## Section 14 — MOTION LANGUAGE & EMOTION CONTRACT
+
+It named the right SECTION and the wrong SLICE. In this PRD §14 is the Motion
+Contract, which lives in `design-system.md`; `nfr-security.md` holds §19–§20.
+The ledger is using the framework's legacy assumption that "PRD Section 14 =
+Security Contract" — which is precisely the stale hardcoded numbering that
+`prd-contract-check.sh` and `.prd-section-map.md` were built to eliminate.
+
+Consequence: acting on the advisory verbatim regenerates a slice that did not
+change while leaving the one that did change stale — a silent context drift in
+the direction that matters, since design-system.md is what Phase 4 reads for
+motion tokens.
+
+Fix: `scripts/lib/prd-slice-diff.sh` should resolve the changed heading through
+`.claude/context/.prd-section-map.md` rather than a built-in section→slice table.
+
+Handled here by regenerating `design-system.md` (the slice that actually contains
+§14) and clearing the ledger.

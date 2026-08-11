@@ -2,6 +2,7 @@
 > Slice of PROJECT_CONTEXT.md | Read when coding UI/Views, animation, components
 > Source: PRD §0.3 (Colour Palette), §12 (Screens & Navigation), §13 (Component Catalog + Service Protocols), §14 (Motion Language & Emotion Contract), §15 (UX & Design Requirements incl. 15.3 Design System)
 > ⚠️ §14 is the ONLY source for AppMotion.swift — generate it with scripts/gen-motion-tokens.sh, never by hand (Phase 3 TASK_3.4).
+> Regenerated 2026-08-11 after TASK_3.4 amended §14.3 (explicit windowBandFill tick, un-bolded stagger value).
 
 ### 0.3 Color Palette (for AppColors.swift)
 
@@ -171,11 +172,11 @@ enum OnboardingStep: Int, Hashable { case placeSpot = 1, confirmStation = 2, cho
 |---|---|---|---|
 | `AppMotion.screenEnter` | `AppSpring.navigation` / `AppDuration.standard` | NavigationStack push destination | none |
 | `AppMotion.screenExit` | `AppSpring.navigation` / `AppDuration.standard` | NavigationStack pop source | none |
-| `AppMotion.listItemAppear` | `AppSpring.list` + stagger **0.03s** (baseline 0.04s) | `LazyVStack` window rows, station rows, access-point rows; max 6 staggered (H-05) | none |
+| `AppMotion.listItemAppear` | `AppSpring.list` + stagger 0.03s (baseline 0.04s) | `LazyVStack` window rows, station rows, access-point rows; max 6 staggered (H-05) | none |
 | `AppMotion.buttonPress` | `AppSpring.button` `scaleEffect(0.98)` (baseline 0.96) | All tappable elements. 0.98 not 0.96: an instrument acknowledges, it does not deform (0.5.5) | `impact(.light)` |
 | `AppMotion.successBounce` | `AppSpring.success` `scaleEffect(1.04 → 1.0)` | Spot saved, rule saved, window armed. **1.04, not 1.2** — perceptible confirmation with no overshoot (AP-04) | `notification(.success)` |
 | `AppMotion.verdictReveal` | `AppSpring.list`, width interpolation on `ScoreBar` | A score bar's width changing: rank re-sort, live rule-editor preview | none |
-| `AppMotion.windowBandFill` | **Linear**, driven by `TimelineView(.periodic(from:by: 1))`, non-interruptible | **The signature moment.** The accent band's left-to-right fill on `TideCurveCanvas` and in the Live Activity. Deliberately NOT a spring: it represents real elapsed time, and a spring here would misrepresent the clock (0.5.5) | none |
+| `AppMotion.windowBandFill` | **Linear**, 1.0s per tick, driven by `TimelineView(.periodic(from:by: 1))`, non-interruptible | **The signature moment.** The accent band's left-to-right fill on `TideCurveCanvas` and in the Live Activity. Deliberately NOT a spring: it represents real elapsed time, and a spring here would misrepresent the clock (0.5.5) | none |
 | `AppMotion.skeletonShimmer` | `AppDuration.skeleton` linear loop | ALL loading states (never a spinner for content — H-07) | none |
 | `AppMotion.errorShake` | Custom keyframe ±8pt / 0.40s | Validation error on submit; network error banner | `notification(.error)` |
 

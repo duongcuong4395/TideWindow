@@ -8,8 +8,8 @@
 > written back by /go.
 
 ## 🎯 OVERALL STATUS
-CURRENT_PHASE: 3.5
-COMPLETION: 30%
+CURRENT_PHASE: 4
+COMPLETION: 38%
 TOTAL_PHASES: 13
 PHASE_ORDER: 1 → 2 → 2.5 → 3 → 3.5 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11
 
@@ -20,7 +20,7 @@ PHASE_ORDER: 1 → 2 → 2.5 → 3 → 3.5 → 4 → 5 → 6 → 7 → 8 → 9 �
 | 2 | Project Scaffold | docs/workflow/PHASE_2.md | FW-1, FW-17 | ✅ DONE | 2026-08-11 | XcodeGen; 3 targets build; FW-1 + FW-17 green; all tests pass |
 | 2.5 | Design Direction | docs/workflow/PHASE_2.5.md | FW-15 | ✅ DONE | 2026-08-11 | FW-GATE-15 PASSED (13/13 checks, 0 warnings) — RATIFY MODE from PRD §0.5 |
 | 3 | Architecture Setup | docs/workflow/PHASE_3.md | FW-1, FW-4, FW-8, FW-17 | ✅ DONE | 2026-08-11 | 24 Swift files; 6 gates green; 16 tests pass |
-| 3.5 | Visual Language Prototype — NEW v26.0 | docs/workflow/PHASE_3.5.md | - | ⏳ PENDING | - | - |
+| 3.5 | Visual Language Prototype — NEW v26.0 | docs/workflow/PHASE_3.5.md | FW-19 | ✅ DONE | 2026-08-11 | artifact_check PASSED (15/15); agent verdict NOT obtained → FW-19 recorded INCONCLUSIVE, never as pass |
 | 4 | Feature Implementation | docs/workflow/PHASE_4.md | - | ⏳ PENDING | - | - |
 | 5 | Integration & State Wiring | docs/workflow/PHASE_5.md | - | ⏳ PENDING | - | - |
 | 6 | UI Polish v4.3 | docs/workflow/PHASE_6.md | - | ⏳ PENDING | - | - |
@@ -78,9 +78,9 @@ PHASE_ORDER: 1 → 2 → 2.5 → 3 → 3.5 → 4 → 5 → 6 → 7 → 8 → 9 �
 | Task ID | Name | Status | Context | Files | Updated |
 |---------|------|--------|---------|-------|---------|
 | 3.5.1 | select-prototype-screens | ✅ DONE | context/design-direction.md | CHECKPOINT.md | 2026-08-11 |
-| 3.5.2 | generate-alternatives | ⏳ PENDING | context/design-direction.md | - | - |
-| 3.5.3 | render-and-decide | ⏳ PENDING | - | - | - |
-| 3.5.4 | extract-vocabulary | ⏳ PENDING | context/design-direction.md | - | - |
+| 3.5.2 | generate-alternatives | ✅ DONE | context/design-direction.md | UI/Prototype/ (6 compositions, deleted at 3.5.4) | 2026-08-11 |
+| 3.5.3 | render-and-decide | ✅ DONE | - | .claude/visual/phase-3.5/ (6 PNGs) | 2026-08-11 |
+| 3.5.4 | extract-vocabulary | ✅ DONE | context/design-direction.md | .claude/context/design-vocabulary.md | 2026-08-11 |
 
 ---
 
