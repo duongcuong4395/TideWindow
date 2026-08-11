@@ -37,8 +37,21 @@ settings:
     CLANG_WARN_DOCUMENTATION_COMMENTS: YES
     ENABLE_USER_SCRIPT_SANDBOXING: YES
 
-    DEVELOPMENT_TEAM: ""                      # simulator-only until Phase 9 signing
+    # ─── Signing: deliberately OFF until Phase 9 ───────────────────────────
+    # FW-GATE-1 compiles for 'generic/platform=iOS' — a DEVICE destination —
+    # which demands a DEVELOPMENT_TEAM. There isn't one yet, and inventing a
+    # Team ID would fail later in a more confusing place. Simulator builds and
+    # tests need no signing, so the gate is satisfied honestly rather than
+    # skipped.
+    #
+    # ⚠️ PHASE 9 (App Store Submission) MUST reverse this block: set
+    # DEVELOPMENT_TEAM to the real Team ID and delete the three CODE_SIGN*
+    # lines below. Archiving cannot succeed while they are present.
+    DEVELOPMENT_TEAM: ""
     CODE_SIGN_STYLE: Automatic
+    CODE_SIGNING_ALLOWED: NO
+    CODE_SIGNING_REQUIRED: NO
+    CODE_SIGN_IDENTITY: ""
 
   configs:
     Debug:

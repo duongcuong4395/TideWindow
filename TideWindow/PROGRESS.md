@@ -8,8 +8,8 @@
 > written back by /go.
 
 ## 🎯 OVERALL STATUS
-CURRENT_PHASE: 2
-COMPLETION: 8%
+CURRENT_PHASE: 3
+COMPLETION: 15%
 TOTAL_PHASES: 13
 PHASE_ORDER: 1 → 2 → 2.5 → 3 → 3.5 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11
 
@@ -17,7 +17,7 @@ PHASE_ORDER: 1 → 2 → 2.5 → 3 → 3.5 → 4 → 5 → 6 → 7 → 8 → 9 �
 | Phase | Name | Slice | Gates | Status | Updated | Notes |
 |-------|------|-------|-------|--------|---------|-------|
 | 1 | Discovery & Prerequisites | docs/workflow/PHASE_1.md | - | ✅ DONE | 2026-08-11 | PRD v1.0 present, contract check passed (13/13 blocks resolved) |
-| 2 | Project Scaffold | docs/workflow/PHASE_2.md | - | 🔄 IN_PROGRESS | 2026-08-11 | /init-prd done; Xcode project not yet generated (TASK_2.1–2.5 still pending) |
+| 2 | Project Scaffold | docs/workflow/PHASE_2.md | FW-1, FW-17 | ✅ DONE | 2026-08-11 | XcodeGen; 3 targets build; FW-1 + FW-17 green; all tests pass |
 | 2.5 | Design Direction | docs/workflow/PHASE_2.5.md | FW-15 | ✅ DONE | 2026-08-11 | FW-GATE-15 PASSED (13/13 checks, 0 warnings) — RATIFY MODE from PRD §0.5 |
 | 3 | Architecture Setup | docs/workflow/PHASE_3.md | - | ⏳ PENDING | - | - |
 | 3.5 | Visual Language Prototype — NEW v26.0 | docs/workflow/PHASE_3.5.md | - | ⏳ PENDING | - | - |
@@ -44,11 +44,11 @@ PHASE_ORDER: 1 → 2 → 2.5 → 3 → 3.5 → 4 → 5 → 6 → 7 → 8 → 9 �
 ## PHASE 2 TASKS — Project Scaffold
 | Task ID | Name | Status | Context | Files | Updated |
 |---------|------|--------|---------|-------|---------|
-| 2.1 | choose-project-generator | ⏳ PENDING | - | - | - |
-| 2.2 | generate-project-yml | ⏳ PENDING | - | - | - |
-| 2.3 | enable-strict-concurrency | ⏳ PENDING | - | - | - |
-| 2.4 | git-init-and-ignore | ⏳ PENDING | - | - | - |
-| 2.5 | verify-empty-app-builds | ⏳ PENDING | - | - | - |
+| 2.1 | choose-project-generator | ✅ DONE | - | PROJECT_CONTEXT.md | 2026-08-11 |
+| 2.2 | generate-project-yml | ✅ DONE | - | project.yml, TideWindow/App/Info.plist | 2026-08-11 |
+| 2.3 | enable-strict-concurrency | ✅ DONE | - | project.yml | 2026-08-11 |
+| 2.4 | git-init-and-ignore | ✅ DONE | - | .gitignore | 2026-08-11 |
+| 2.5 | verify-empty-app-builds | ✅ DONE | - | TideWindowTests/, TideWindowUITests/ | 2026-08-11 |
 
 ---
 

@@ -4,7 +4,11 @@
 
 ## App Identity (always relevant — every task should know this)
 **App Name**: TideWindow (10 chars)
-**Bundle ID**: com.tidewindow.ios
+**Bundle ID**: `com.CuongDD.TideWindow` — ⚠️ **diverges from PRD §4**, which says
+`com.tidewindow.ios`. The existing Xcode project's value was confirmed authoritative by the
+owner on 2026-08-11 (Phase 2 TASK_2.1). **PRD §4 needs updating before Requirements Lock**, and
+the App Group, widget-extension and Live Activity identifiers in Phase 6 must derive from
+`com.CuongDD.TideWindow`, not from the PRD string.
 **Platform**: iOS 17+ (primary) │ iOS 18+ (preferred)
 **iOS Minimum**: iOS 17.0 — ActivityKit Lock Screen, SwiftData `@Model`, Observation are all iOS 17 APIs and all three are load-bearing
 **Primary Language**: en-US only in V1 (`ar` RTL + pseudo-locale tested; RTL_LAYOUT is a P0 AC)
@@ -24,6 +28,22 @@
 **DI**: `@Environment(AppDependencies.self)` — not a singleton. `Clock` injection is mandatory so scoring tests are deterministic
 **Live surfaces**: ActivityKit (`Activity<TideWindowAttributes>`, local updates, no APNs in V1) + WidgetKit (`TimelineProvider`, zero network at render)
 **Testing**: Swift Testing (`@Test`, `#expect`) — ≥ 80% on Domain + ViewModel, scoring engine at 100% branch
+
+## Build & Tooling (Phase 2, decided 2026-08-11)
+**Project generator**: **XcodeGen** (TASK_2.1). `project.yml` is the source of truth;
+`TideWindow.xcodeproj` is generated build output, git-ignored and never hand-edited. Sources are
+declared by **directory**, so a new Swift file joins the target on the next `xcodegen generate`
+with no project-file edit — this is what makes the Phase 3–8 file-generating loop safe.
+Regenerate with `xcodegen generate`.
+**Toolchain**: Xcode 26.3 · iOS 26.2 SDK · Swift 6.2.4 compiler, language mode 6,
+`SWIFT_STRICT_CONCURRENCY=complete`. Satisfies the 2026-04-28 App Store SDK floor (DL-03).
+**Deployment target**: iOS 17.0 (PRD §4) — unaffected by building against the iOS 26 SDK.
+**Targets**: `TideWindow` · `TideWindowTests` (Swift Testing) · `TideWindowUITests` (XCTest).
+**Verified destination**: `platform=iOS Simulator,name=iPhone 15 Pro,OS=17.5`. Bare
+`name=iPhone 15 Pro` without `OS=` does **not** resolve on this machine — always pass `OS=`.
+**Signing**: OFF until Phase 9 (`CODE_SIGNING_ALLOWED/REQUIRED=NO`, empty identity), so FW-GATE-1's
+`generic/platform=iOS` build passes without a Team ID. **Phase 9 must reverse this** — see the
+marked block in `project.yml`; archiving cannot succeed while it stands.
 
 ## 🗂️ Context Slice Index
 | File | Content | Read when |
