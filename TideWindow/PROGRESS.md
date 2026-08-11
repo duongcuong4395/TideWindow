@@ -63,8 +63,8 @@ PHASE_ORDER: 1 → 2 → 2.5 → 3 → 3.5 → 4 → 5 → 6 → 7 → 8 → 9 �
 ## PHASE 3 TASKS — Architecture Setup
 | Task ID | Name | Status | Context | Files | Updated |
 |---------|------|--------|---------|-------|---------|
-| 3.1 | design-architecture | ⏳ PENDING | - | - | - |
-| 3.2 | create-folder-structure | ⏳ PENDING | - | - | - |
+| 3.1 | design-architecture | ✅ DONE | - | CHECKPOINT.md (Architecture Plan v4.3) | 2026-08-11 |
+| 3.2 | create-folder-structure | ✅ DONE | - | TideWindow/{App,Domain,Data,Features,UI,Core,Resources} | 2026-08-11 |
 | 3.3 | create-app-entry | ⏳ PENDING | - | - | - |
 | 3.4 | create-design-system | ⏳ PENDING | context/design-system.md | - | - |
 | 3.5 | create-domain-layer | ⏳ PENDING | context/domain-model.md | - | - |
