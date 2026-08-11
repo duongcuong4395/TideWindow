@@ -275,3 +275,4 @@ State: ENDED | 11:01
 State: ENDED | 12:54
 State: ENDED | 16:18
 [context-slice] TASK=F-002 SLICE=context/features/e02-f01-tide-window-derivation.md ACTION=read SLICE_LINES=17 PRD_LINES=1943
+[context-slice] TASK=F-003 SLICE=context/features/e02-f02-rule-based-scoring-ranked-verdict.md ACTION=reuse SLICE_LINES=17 PRD_LINES=1943

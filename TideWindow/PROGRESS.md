@@ -91,8 +91,8 @@ PHASE_ORDER: 1 → 2 → 2.5 → 3 → 3.5 → 4 → 5 → 6 → 7 → 8 → 9 �
 | Feature ID | Name | Priority | Milestone | Status | Files | Context | Updated |
 |------------|------|----------|-----------|--------|-------|---------|---------|
 | F-001 | Spot Capture & Station Binding (E01-F01) | P0 | M1 | 🔍 NEEDS_VERIFICATION | Domain/UseCases/StationBinding.swift, Data/Repositories/{Bundled,Mock}StationIndex.swift, SwiftDataSpotRepository, Features/AddSpot/* | context/features/e01-f01-spot-capture-station-binding.md | 2026-08-11 |
-| F-002 | Tide Window Derivation (E02-F01) | P0 | M1 | 🔄 IN_PROGRESS | Domain/UseCases/{TideWindowDerivation,TideInterpolation}.swift | context/features/e02-f01-tide-window-derivation.md | 2026-08-11 |
-| F-003 | Rule-Based Scoring & Ranked Verdict (E02-F02) | P0 | M1 | ⏳ PENDING | - | context/features/e02-f02-rule-based-scoring-ranked-verdict.md | - |
+| F-002 | Tide Window Derivation (E02-F01) | P0 | M1 | 🔍 NEEDS_VERIFICATION | Domain/UseCases/{TideWindowDerivation,TideInterpolation,WindowDerivationService}.swift, Data/{Network/CoOpsRequest,Repositories/CoOpsTidePredictionRepository}.swift | context/features/e02-f01-tide-window-derivation.md | 2026-08-11 |
+| F-003 | Rule-Based Scoring & Ranked Verdict (E02-F02) | P0 | M1 | 🔄 IN_PROGRESS | - | context/features/e02-f02-rule-based-scoring-ranked-verdict.md | 2026-08-11 |
 | F-004 | Live Activity for the Armed Window (E03-F01) | P0 | M1 | ⏳ PENDING | - | context/features/e03-f01-live-activity-armed-window.md | - |
 | F-005 | Access Point Discovery (E01-F02) | P1 | M2 | ⏳ PENDING | - | context/features/e01-f02-access-point-discovery.md | - |
 | F-006 | Window Detail & Tide Curve (E02-F03) | P1 | M2 | ⏳ PENDING | - | context/features/e02-f03-window-detail-tide-curve.md | - |
