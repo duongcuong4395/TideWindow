@@ -22,10 +22,16 @@ F-001 remaining:
   STEP 2 — DONE. SwiftDataSpotRepository + PersistedSpot/PersistedStation + AppDatabase.
     Spots now persist. Only the two models F-001 needs exist; the other four arrive with the
     features that use them.
-  STEP 5 — AC11 DEEP_LINK ✅ (DeepLink.resolve, 14 tests, scheme registered, onOpenURL wired).
-    Still unproven: AC1 EMPTY_STATE (needs SpotsView — a different screen), AC7 ANIMATION
-    (reduceMotion crossfade), AC8 MEMORY_PRESSURE, AC10 INTERRUPTED_FLOW (@SceneStorage restore
-    across a real background), AC12 RTL (ar locale mirroring).
+  STEP 5 — AC status, honestly:
+    ✅ AC2 OFFLINE · AC3 BOUNDARY · AC4 CONCURRENT · AC5 PERMISSION · AC6 ERROR_RECOVERY ·
+       AC9 UNSAVED_CHANGES · AC11 DEEP_LINK — all covered by tests, 59 passing.
+    ✅ All three steps now RENDERED and read on device (7 archived captures + MANIFEST).
+    ⏳ AC1 EMPTY_STATE — needs SpotsView, a screen that does not exist. Arguably not F-001's.
+    ⏳ AC7 ANIMATION — reduceMotion crossfade; needs a run with the setting on.
+    ⏳ AC8 MEMORY_PRESSURE — wants Instruments or a device; treat a unit test here with suspicion.
+    ⏳ AC10 INTERRUPTED_FLOW — @SceneStorage wired but never proven across a real background.
+    ⏳ AC12 RTL — needs an `ar` locale run.
+    FW-16: capture-and-read done for this feature. FW-3/13/14 remain INCONCLUSIVE (agent gates).
   Steps 2 and 3 of the flow are BUILT BUT NOT YET CAPTURED — only step 1 has been rendered and
     read. Capturing them needs a pin placed, so it needs UI-test driving rather than -screen.
   FW-3 coverage, FW-13/FW-14 (agent judgments) and FW-16 remain INCONCLUSIVE, never passes.
