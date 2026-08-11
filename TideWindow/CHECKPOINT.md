@@ -2,19 +2,20 @@
 > LAST_UPDATED: 2026-08-11 12:22:30
 
 ## CURRENT_POSITION
-PHASE: 3.5 | TASK_ID: 3.5.2 | TASK_NAME: generate-alternatives | STATUS: IN_PROGRESS
+PHASE: 4 | TASK_ID: F-001 | TASK_NAME: Spot Capture & Station Binding | STATUS: WAITING
 
 ## ACTIVE_CONTEXT_SLICES
-.claude/context/design-direction.md — Phase 3.5 (FW-19) generates
-`.claude/context/design-vocabulary.md` FROM RENDERED alternatives scored against this thesis.
-It is the only GENERATIVE gate in the framework, and per PHASE_ORDER it runs BEFORE Phase 4.
+.claude/context/design-vocabulary.md — **the operative contract for every View from here on**
+(23 rules, 7 rejections, decided against rendered pixels) · .claude/context/design-direction.md
+(the thesis, for anything the vocabulary is silent on) ·
+.claude/context/features/e01-f01-spot-capture-station-binding.md (F-001's 12 P0 ACs)
 
 ## INTERRUPTED_FILE
 none
 
 ## LOOP BOUNDS
 MAX_TASK_ATTEMPTS 3 · MAX_GATE_RETRIES 2 · MAX_CONSECUTIVE_TASKS 8 · MAX_BUILD_FAILURES 3
-Consecutive tasks this run: 6 (3.3 → 3.8). Build failures: 2, both fixed same-task, none consecutive.
+Consecutive tasks this run: 5 (3.5.1 → 3.5.4, plus the scheduler fix). Build failures: 0 this run.
 
 ---
 
