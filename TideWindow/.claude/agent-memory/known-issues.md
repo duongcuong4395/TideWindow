@@ -267,3 +267,104 @@ which is a poor first-run experience on the exact path AC5 describes.
 Related: this also blocked device verification of AC10. Driving the flow by
 coordinate taps is unreliable at continental zoom. The right tool is an XCUITest
 with accessibility identifiers, not blind taps.
+
+## The PRD's MET Norway endpoint (`/compact`) does not carry gust
+Found 2026-08-11 while writing `MetNoForecastRepository`, before any code
+depended on it.
+
+PRD §4 (line 484), §9 (line 951) and §20.3 (line 1590) all name
+`https://api.met.no/weatherapi/locationforecast/2.0/compact`, and §4's rationale
+for choosing MET Norway is "free global **wind/gust/cloud** with no key".
+
+`wind_speed_of_gust` is not in `compact`. MET Norway's data model lists it as a
+`complete`-only field (verified 2026-08-11 against
+https://docs.api.met.no/doc/locationforecast/datamodel — compact carries
+air_pressure_at_sea_level, air_temperature, cloud_area_fraction,
+relative_humidity, wind_from_direction, wind_speed, symbol_code,
+precipitation_amount; gust is not among them).
+
+This is not a missing nice-to-have. Gust is where the product's wind judgment
+lives:
+
+  - `WindowRule` states its thresholds as `gustComfortKnots` / `gustCutoffKnots`
+  - R-2.2.2 makes the gust cutoff a HARD verdict override — `speedFactor == 0`
+    forces `.skip` whatever the tide did
+  - §5.6's rationale string is literally "Falling tide, gust 9 kt from NW"
+  - §0.5.1 borrows Windy's linked scrubber for "tide height, wind, **gust** and
+    cloud readouts"
+
+On `/compact` every sample's gust would be nil, so
+`ScoringUseCaseImpl.speedFactor`'s `?? windSpeedMps` fallback would fire on 100%
+of samples. The app would then label sustained wind as gust — on the number the
+user makes a go/no-go call on, for a decision that involves driving to a
+coastline. That fallback was written for the real omission case: gust is absent
+past +60 h even on `/complete`, which is days 3–7 of our 7-day horizon.
+
+Implemented against `/complete`. Same host, same TOS, same key-free access, same
+User-Agent and 4-decimal obligations; the only cost is payload size. Rationale is
+in the `MetNoRequest.path` doc comment, and `MetNoForecastRepositoryTests`
+pins both the gust-present and gust-absent cases.
+
+**Needs PO sign-off**: three PRD sections state `/compact` and should be
+corrected to `/complete`, or the gust-based rule thresholds reworked. The code
+implements the rule (gust is required), not the prose. Same disposition as the
+AC2 station-id defect.
+
+## GATE FW-3 was measuring a denominator nobody specified — three defects
+Found 2026-08-11 when FW-3 failed at 40% on a suite that had just gone green.
+
+**(a) Project discovery walked into the framework's own fixtures.**
+`scripts/test-coverage.sh` resolved its scheme with a bare
+`find . -name "*.xcodeproj" | head -1`, which returns
+`.claude/gates/fixtures/HarnessApp/HarnessApp.xcodeproj` before the project's
+own `.xcodeproj`. The gate then ran `xcodebuild -scheme HarnessApp` against
+TideWindow.xcodeproj and FAILED for a reason with nothing to do with coverage.
+Identical shape to the `security-scan.sh` defect that scanned an unrelated
+DerivedData binary: a discovery step that reports on the framework instead of
+the project. Fixed to prefer the repo root and to refuse to descend into
+`.claude/`, `.build/`, `DerivedData/` and `worktrees/`.
+
+**(b) Xcode 26 no longer writes a loose `.xccovreport`.**
+Coverage now lives inside the `.xcresult` bundle. The gate looked only for
+`*.xccovreport`, found none, and reported INCONCLUSIVE on a project with
+coverage fully enabled and working. Honest, but wrong for every project on
+Xcode 26. Fixed to fall back to the NEWEST `.xcresult` — sorted by mtime, not
+`head -1` on an unsorted find, which would have graded last week's run.
+
+**(c) The threshold was applied to the whole app target.**
+PRD §4 (line 493) states the target precisely: "≥ 80% coverage on **Domain +
+ViewModel**; scoring engine at 100% branch." The gate graded the whole app
+target, which includes SwiftUI view bodies that unit tests never execute —
+`AddSpotView.swift` alone is 1,017 uncovered regions, 27% of the entire
+denominator on its own. The gate therefore produced a number the PRD never asked
+for and that no amount of test-writing could move.
+
+Added `COVERAGE_SCOPE`, a path regex. Unset = today's whole-target behaviour, so
+no other project silently changes meaning. When set, BOTH figures print — the
+whole-target number is never hidden, it just stops being the graded one. A scope
+matching zero files exits 78 INCONCLUSIVE and never reads as 100%; verified with
+a negative control before trusting the pass.
+
+Measured after the fix: **91%** on Domain + ViewModel (696/762 lines), 40% whole
+target. Registry FW-3 now carries the scope so `/go` grades the right thing
+without an env var.
+
+**Closed the gap the fix exposed.** With the correct denominator,
+`ScoringUseCase` showed 93.79% (136/145) against §4's "scoring engine at 100%
+branch" — four never-executed branches that a 40% overall figure had hidden:
+the two one-sided height bands (`?? ±.greatestFiniteMagnitude` — a rule stating
+only a ceiling, or only a floor), the `.night` arm of the light preference, and
+the `return 0.0` arm where cloud AND light both fail. Now 145/145. The `.night`
+one mattered most: `1 - daylight` inverted backwards would have recommended
+every night window at noon, and nothing else in the suite would have caught it.
+
+⚠️ Remaining: no gate checks the scoring engine separately from the Domain
+aggregate, so this can regress to 93% while FW-3 still reports a green 91%.
+
+**(d) The default test destination named a device that need not exist.**
+`platform=iOS Simulator,name=iPhone 16 Pro,OS=latest` — on this host the newest
+runtime is iOS 26.2, where "iPhone 16 Pro" is not installed (it exists only
+against 18.0), so the destination matched nothing and xcodebuild dumped its
+whole device list. Now auto-selected by UDID from the newest available iOS
+runtime, because names are ambiguous across runtimes ("iPhone SE (3rd
+generation)" exists on both 17.5 and 18.0 here).
