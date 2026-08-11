@@ -31,3 +31,29 @@ byte initialiser. Both are honest fixes; neither depends on the regex.
 
 Fix upstream: match a force-unwrap as `!` NOT preceded by whitespace/`(`/`,`/start
 and NOT followed by `=`, i.e. postfix position — and exclude `!=`.
+
+## security-scan.sh scans a DIFFERENT APP's binary and reports findings for it
+Found 2026-08-11, Phase 3 TASK_3.6.
+
+Run from the TideWindow project root, the scan printed:
+
+    ℹ️  Scanning auto-discovered binary (Release-iphoneos):
+        .../DerivedData/AhApp-erubdovvtfuluacovootrrvifqgi/Build/Products/Release-iphoneos/AhApp.app
+    🔍 Binary Security Scan: AhApp
+    ❌ Stack protection NOT found
+
+`AhApp` is an unrelated project. TideWindow has never been built for
+Release-iphoneos, so the correct outcome was INCONCLUSIVE (78) — "no binary to
+scan" — not a confident ❌ about someone else's app.
+
+This is the same failure shape as the v26.1 F-02 bug, where ui-visual-capture.sh
+screenshotted whatever the simulator had on screen (Apple's Settings) and
+reported PASS: a check that cannot find its subject substitutes a stranger and
+reports on that. A red ❌ here is as untrustworthy as a green ✅.
+
+Fix: the auto-discovery must filter DerivedData by the CURRENT project name
+(`$SCHEME` / the .xcodeproj basename) and exit 78 when no matching product
+exists, rather than globbing DerivedData and taking the first hit.
+
+Until fixed: do not read security-scan.sh output for this project unless the
+banner names TideWindow.
