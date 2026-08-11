@@ -274,3 +274,4 @@ State: ENDED | 11:01
 [context-slice] TASK=F-001 SLICE=.claude/context/features/e01-f01-spot-capture-station-binding.md ACTION=read SLICE_LINES=      18 PRD_LINES=1943
 State: ENDED | 12:54
 State: ENDED | 16:18
+[context-slice] TASK=F-002 SLICE=context/features/e02-f01-tide-window-derivation.md ACTION=read SLICE_LINES=17 PRD_LINES=1943
