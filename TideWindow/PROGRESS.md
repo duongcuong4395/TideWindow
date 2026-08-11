@@ -18,7 +18,7 @@ PHASE_ORDER: 1 → 2 → 2.5 → 3 → 3.5 → 4 → 5 → 6 → 7 → 8 → 9 �
 |-------|------|-------|-------|--------|---------|-------|
 | 1 | Discovery & Prerequisites | docs/workflow/PHASE_1.md | - | ✅ DONE | 2026-08-11 | PRD v1.0 present, contract check passed (13/13 blocks resolved) |
 | 2 | Project Scaffold | docs/workflow/PHASE_2.md | - | 🔄 IN_PROGRESS | 2026-08-11 | /init-prd done; Xcode project not yet generated (TASK_2.1–2.5 still pending) |
-| 2.5 | Design Direction | docs/workflow/PHASE_2.5.md | FW-15 | ⏳ PENDING | - | **BLOCKING for Phase 3** — run /design-direction |
+| 2.5 | Design Direction | docs/workflow/PHASE_2.5.md | FW-15 | ✅ DONE | 2026-08-11 | FW-GATE-15 PASSED (13/13 checks, 0 warnings) — RATIFY MODE from PRD §0.5 |
 | 3 | Architecture Setup | docs/workflow/PHASE_3.md | - | ⏳ PENDING | - | - |
 | 3.5 | Visual Language Prototype — NEW v26.0 | docs/workflow/PHASE_3.5.md | - | ⏳ PENDING | - | - |
 | 4 | Feature Implementation | docs/workflow/PHASE_4.md | - | ⏳ PENDING | - | - |
@@ -55,7 +55,7 @@ PHASE_ORDER: 1 → 2 → 2.5 → 3 → 3.5 → 4 → 5 → 6 → 7 → 8 → 9 �
 ## PHASE 2.5 TASKS — Design Direction
 | Task ID | Name | Status | Context | Files | Updated |
 |---------|------|--------|---------|-------|---------|
-| 2.5.1 | design-direction | ⏳ PENDING | context/design-direction.md | - | - |
+| 2.5.1 | design-direction | ✅ DONE | context/design-direction.md | .claude/context/design-direction.md | 2026-08-11 |
 | 2.5.2 | propagate-direction-to-design-system | ⏳ PENDING | context/design-system.md | - | - |
 
 ---
