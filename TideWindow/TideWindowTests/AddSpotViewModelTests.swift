@@ -31,6 +31,7 @@ struct AddSpotViewModelTests {
         let sut = AddSpotViewModel(
             stationIndex: MockStationIndex(stations: stations),
             spotRepository: repository,
+            ruleRepository: MockRuleRepository(),
             entitlement: MockEntitlementService(entitlement: entitlement),
             clock: FixedClock(at: Date(timeIntervalSince1970: 1_786_000_000))
         )

@@ -50,6 +50,29 @@ protocol ForecastRepository: Sendable {
     func invalidate(spotId: UUID) async
 }
 
+// MARK: - Rules
+
+/// The user's rules, one per spot.
+///
+/// Separate from `SpotRepository` because the two have different lifetimes: a
+/// rule is edited far more often than the spot it belongs to (E04-F01's whole
+/// premise), and R-4.1.3 keeps custom rules on disk read-only through a
+/// downgrade while spots are archived. Folding them together would make every
+/// rule edit a spot write.
+protocol RuleRepository: Sendable {
+    /// - Returns: nil when the spot has no rule yet. The caller decides what a
+    ///   ruleless spot means; this layer does not substitute a default, because
+    ///   a silently-defaulted rule scores every window confidently and wrongly.
+    func rule(forSpot spotId: UUID) async throws -> WindowRule?
+
+    /// Every rule the user holds, keyed by spot. One query rather than N, so
+    /// the R-2.4.1 fan-out does not spend its 6 s budget on the store.
+    func allRules() async throws -> [UUID: WindowRule]
+
+    func save(_ rule: WindowRule, forSpot spotId: UUID) async throws
+    func delete(forSpot spotId: UUID) async throws
+}
+
 // MARK: - Access points (Overpass / OpenStreetMap)
 
 protocol AccessPointRepository: Sendable {

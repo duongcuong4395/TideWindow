@@ -31,6 +31,7 @@ struct InterruptedFlowTests {
         let sut = AddSpotViewModel(
             stationIndex: index,
             spotRepository: MockSpotRepository(),
+            ruleRepository: MockRuleRepository(),
             entitlement: MockEntitlementService(entitlement: .pro),
             clock: FixedClock(at: Date(timeIntervalSince1970: 1_786_000_000))
         )

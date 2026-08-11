@@ -22,6 +22,12 @@ actor MockSpotRepository: SpotRepository {
     private(set) var saveCallCount = 0
     var errorToThrow: AppError?
 
+    /// Actors cannot have their state mutated from outside, so failure
+    /// injection needs an isolated setter rather than a bare `var`.
+    func setError(_ error: AppError?) {
+        errorToThrow = error
+    }
+
     init(spots: [Spot] = []) {
         self.spots = spots
     }

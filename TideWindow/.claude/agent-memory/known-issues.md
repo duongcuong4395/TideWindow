@@ -368,3 +368,62 @@ against 18.0), so the destination matched nothing and xcodebuild dumped its
 whole device list. Now auto-selected by UDID from the newest available iOS
 runtime, because names are ambiguous across runtimes ("iPhone SE (3rd
 generation)" exists on both 17.5 and 18.0 here).
+
+## The rule the user picks in Add Spot step 3 was never persisted
+Found 2026-08-11 while wiring F-003 — it had nothing to score against.
+
+`AddSpotViewModel.selectedPresetKey` was set by the View, validated for step
+advancement, and then dropped on the floor. `save()` wrote the spot and its
+station and never mentioned the rule. There was no `RuleRepository`, no
+`PersistedRule`, and `RulePreset` existed only inside `AddSpotView` as three
+display strings (key/title/thresholds) with no thresholds behind them.
+
+So the last step of onboarding — the one §0.5.2 says the product actually sells,
+"the user's own encoded local knowledge" — collected a choice and discarded it.
+Nothing failed. The spot saved, the sheet dismissed, the success haptic fired.
+F-001's own tests passed, because they asserted the spot was saved and the
+preset key was only ever checked for step advancement.
+
+Fixed at the seam rather than papered over at the call site:
+`Domain/UseCases/RulePresets.swift` (presetKey → real `WindowRule`),
+`RuleRepository` + `SwiftDataRuleRepository` + mock, `PersistedRule` registered
+in the schema, and `AddSpotViewModel.save()` now writes the rule with the spot.
+
+⚠️ PRESET THRESHOLDS NEED PO SIGN-OFF. The PRD never states them. Where the
+user-facing copy states a number, the code matches it exactly — a preset that
+scores differently from its own description is the app lying about a decision
+the user is making. Two values are INVENTED:
+
+  - `deep_minus_tide` gust cutoff **25 kt**. The copy stated a comfort limit and
+    no hard cutoff, but `gustCutoffKnots` must exceed comfort and R-2.2.2 makes
+    it a hard `.skip` override — it cannot be left unset. The copy was amended
+    to state it rather than let a threshold that forces `.skip` stay invisible.
+  - `dawn_glass_off` stage phase **.highSlack**. "Glass-off" names a wind and
+    light condition, not a tide stage, and the copy states no phase — but every
+    rule must choose one, because R-2.1.1 derives candidate spans from it. This
+    is the preset most in need of confirmation.
+
+## R-2.4.1's deadline would not have fired under an injected clock
+Found 2026-08-11 in my own first draft of `WindowsViewModel.fanOut`, before it
+was tested.
+
+The first version precomputed `deadline = clock.now + fanOutBudget` and checked
+`clock.now >= deadline` inside the `for await` loop. That reads correctly and is
+wrong twice over:
+
+  - `AppClock` is INJECTED, and every test uses `FixedClock`. A fixed clock never
+    advances, so the branch is dead in exactly the tests meant to prove the
+    deadline works. It would have been a green suite over an unenforced bound.
+  - In production the check only runs when a child task completes. If every
+    child is stalled on a slow network — the case R-2.4.1 exists for — no event
+    arrives, the loop never re-evaluates, and the fan-out waits forever.
+
+Replaced with a racing task that sleeps for the budget and returns
+`.deadlineReached`, ending the group. `withTaskGroup` cancels the outstanding
+children when the body returns, which is what makes "cancel outstanding tasks"
+true rather than a comment. Pinned by a test with a 0.15 s budget against a
+5 s forecast stall.
+
+The general shape is worth remembering: **an injected clock makes wall-clock
+comparisons untestable, and a timeout that is only checked on someone else's
+completion is not a timeout.**

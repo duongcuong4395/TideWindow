@@ -12,11 +12,15 @@
 //  prefix and map to and from their Domain counterparts. Field names, types and
 //  delete rules are unchanged from §10.1.
 //
-//  SCOPE: only the models F-001 needs. PersistedTideWindow, PersistedForecastSample,
-//  PersistedAccessPoint and PersistedWindowOutcome arrive with F-002/F-003/F-005,
-//  alongside the repositories that use them — writing them now would be
+//  SCOPE: the models F-001 and F-003 need. PersistedTideWindow,
+//  PersistedForecastSample, PersistedAccessPoint and PersistedWindowOutcome
+//  arrive with the features that use them — writing them now would be
 //  speculative schema, and a SwiftData migration is a worse thing to guess at
 //  than a Swift type.
+//
+//  F-003 adds PersistedRule. It is not speculative: without it the preset the
+//  user chooses in the last step of Add Spot is dropped, and F-003 has nothing
+//  to score against.
 //
 
 import Foundation
@@ -146,6 +150,101 @@ extension PersistedStation {
             datum: station.datum,
             timeZoneIdentifier: station.timeZoneIdentifier,
             lastMetadataFetch: station.lastMetadataFetch
+        )
+    }
+}
+
+// MARK: - Rule
+
+/// The user's encoded local knowledge. §10.1 gives this a 1:1 cascade
+/// relationship to its spot — cascade here and NOT on the spot's station,
+/// because a rule has no meaning without the spot it was written for, whereas
+/// a station is shared reference data.
+@Model
+final class PersistedRule {
+    @Attribute(.unique) var id: UUID
+    var name: String
+    /// nil for a user-authored rule; a `RulePresets` key otherwise.
+    var presetKey: String?
+    var stagePhaseRaw: String
+    var stageFractionMin: Double
+    var stageFractionMax: Double
+    var heightMinMeters: Double?
+    var heightMaxMeters: Double?
+    var gustComfortKnots: Double
+    var gustCutoffKnots: Double
+    var preferredBearingDegrees: Double?
+    var bearingArcDegrees: Double
+    var cloudMaxPercent: Double
+    var lightPreferenceRaw: String
+    var isCustom: Bool
+
+    /// The owning spot's id rather than a `@Relationship`: the inverse would
+    /// have to be added to PersistedSpot, and a spot may outlive a rule swap.
+    var spotId: UUID
+
+    init(
+        id: UUID, name: String, presetKey: String?,
+        stagePhaseRaw: String, stageFractionMin: Double, stageFractionMax: Double,
+        heightMinMeters: Double?, heightMaxMeters: Double?,
+        gustComfortKnots: Double, gustCutoffKnots: Double,
+        preferredBearingDegrees: Double?, bearingArcDegrees: Double,
+        cloudMaxPercent: Double, lightPreferenceRaw: String,
+        isCustom: Bool, spotId: UUID
+    ) {
+        self.id = id
+        self.name = name
+        self.presetKey = presetKey
+        self.stagePhaseRaw = stagePhaseRaw
+        self.stageFractionMin = stageFractionMin
+        self.stageFractionMax = stageFractionMax
+        self.heightMinMeters = heightMinMeters
+        self.heightMaxMeters = heightMaxMeters
+        self.gustComfortKnots = gustComfortKnots
+        self.gustCutoffKnots = gustCutoffKnots
+        self.preferredBearingDegrees = preferredBearingDegrees
+        self.bearingArcDegrees = bearingArcDegrees
+        self.cloudMaxPercent = cloudMaxPercent
+        self.lightPreferenceRaw = lightPreferenceRaw
+        self.isCustom = isCustom
+        self.spotId = spotId
+    }
+}
+
+extension PersistedRule {
+    /// An unreadable enum raw value degrades to the preset default rather than
+    /// to a wrong rule: `.falling` scored against a `.rising` spot would produce
+    /// confident, wrong verdicts with nothing to signal it.
+    var domain: WindowRule {
+        WindowRule(
+            id: id, name: name, presetKey: presetKey,
+            stagePhase: StagePhase(rawValue: stagePhaseRaw) ?? .falling,
+            stageFractionMin: stageFractionMin, stageFractionMax: stageFractionMax,
+            heightMinMeters: heightMinMeters, heightMaxMeters: heightMaxMeters,
+            gustComfortKnots: gustComfortKnots, gustCutoffKnots: gustCutoffKnots,
+            preferredBearingDegrees: preferredBearingDegrees,
+            bearingArcDegrees: bearingArcDegrees,
+            cloudMaxPercent: cloudMaxPercent,
+            lightPreference: LightPreference(rawValue: lightPreferenceRaw) ?? .any,
+            isCustom: isCustom
+        )
+    }
+
+    convenience init(domain rule: WindowRule, spotId: UUID) {
+        self.init(
+            id: rule.id, name: rule.name, presetKey: rule.presetKey,
+            stagePhaseRaw: rule.stagePhase.rawValue,
+            stageFractionMin: rule.stageFractionMin,
+            stageFractionMax: rule.stageFractionMax,
+            heightMinMeters: rule.heightMinMeters,
+            heightMaxMeters: rule.heightMaxMeters,
+            gustComfortKnots: rule.gustComfortKnots,
+            gustCutoffKnots: rule.gustCutoffKnots,
+            preferredBearingDegrees: rule.preferredBearingDegrees,
+            bearingArcDegrees: rule.bearingArcDegrees,
+            cloudMaxPercent: rule.cloudMaxPercent,
+            lightPreferenceRaw: rule.lightPreference.rawValue,
+            isCustom: rule.isCustom, spotId: spotId
         )
     }
 }

@@ -29,17 +29,20 @@ final class AppDependencies {
     let placeSearch: any PlaceSearchService
 
     let spotRepository: any SpotRepository
+    let ruleRepository: any RuleRepository
 
     init(
         clock: any AppClock = SystemClock(),
         stationIndex: any StationIndex = BundledStationIndex(),
         spotRepository: any SpotRepository,
+        ruleRepository: any RuleRepository,
         entitlement: any EntitlementService = MockEntitlementService(entitlement: .pro),
         placeSearch: any PlaceSearchService = MapKitPlaceSearchService()
     ) {
         self.clock = clock
         self.stationIndex = stationIndex
         self.spotRepository = spotRepository
+        self.ruleRepository = ruleRepository
         self.entitlement = entitlement
         self.placeSearch = placeSearch
     }
@@ -49,6 +52,7 @@ final class AppDependencies {
         AddSpotViewModel(
             stationIndex: stationIndex,
             spotRepository: spotRepository,
+            ruleRepository: ruleRepository,
             entitlement: entitlement,
             placeSearch: placeSearch,
             clock: clock
@@ -65,11 +69,14 @@ final class AppDependencies {
         do {
             let container = try AppDatabase.makeContainer()
             return AppDependencies(
-                spotRepository: SwiftDataSpotRepository(modelContainer: container)
+                spotRepository: SwiftDataSpotRepository(modelContainer: container),
+                ruleRepository: SwiftDataRuleRepository(modelContainer: container)
             )
         } catch {
             AppLogger.data.error("Persistent store unavailable; running in memory this session")
-            return AppDependencies(spotRepository: MockSpotRepository())
+            return AppDependencies(
+                spotRepository: MockSpotRepository(), ruleRepository: MockRuleRepository()
+            )
         }
     }
 
@@ -80,6 +87,10 @@ final class AppDependencies {
     static func preview(
         at instant: Date = Date(timeIntervalSince1970: 1_786_000_000)
     ) -> AppDependencies {
-        AppDependencies(clock: FixedClock(at: instant), spotRepository: MockSpotRepository())
+        AppDependencies(
+            clock: FixedClock(at: instant),
+            spotRepository: MockSpotRepository(),
+            ruleRepository: MockRuleRepository()
+        )
     }
 }

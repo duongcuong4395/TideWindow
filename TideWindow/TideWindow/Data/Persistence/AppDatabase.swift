@@ -17,6 +17,7 @@ enum AppDatabase {
     static let schema = Schema([
         PersistedSpot.self,
         PersistedStation.self,
+        PersistedRule.self,
     ])
 
     /// The app's real container.

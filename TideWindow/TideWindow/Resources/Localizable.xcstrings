@@ -525,7 +525,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Low slack, height at or below 0.0 m MLLW · gust under 15 kt"
+            "value": "Low slack, height at or below 0.0 m MLLW · gust under 15 kt, never above 25"
           }
         }
       }
@@ -680,6 +680,302 @@
           "stringUnit": {
             "state": "translated",
             "value": "No saved predictions yet"
+          }
+        }
+      }
+    },
+    "windows.rationale.tide_only": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tide only — no wind data"
+          }
+        }
+      },
+      "comment": "AC2 requires this exact opening: it tells the user the score is missing half its inputs, not that the window is merely mediocre."
+    },
+    "windows.rationale.format": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, gust %2$d kt from %3$@"
+          }
+        }
+      },
+      "comment": "Row rationale. 1: tide stage, 2: peak gust in knots, 3: localized compass point. Max 90 chars."
+    },
+    "stage.rising": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rising tide"
+          }
+        }
+      }
+    },
+    "stage.falling": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falling tide"
+          }
+        }
+      }
+    },
+    "stage.high_slack": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "High slack"
+          }
+        }
+      }
+    },
+    "stage.low_slack": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Low slack"
+          }
+        }
+      }
+    },
+    "compass.n": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "N"
+          }
+        }
+      },
+      "comment": "Compass point, spoken by VoiceOver as a direction. AC12: described textually so RTL never mirrors a bearing."
+    },
+    "compass.ne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NE"
+          }
+        }
+      },
+      "comment": "Compass point, spoken by VoiceOver as a direction. AC12: described textually so RTL never mirrors a bearing."
+    },
+    "compass.e": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E"
+          }
+        }
+      },
+      "comment": "Compass point, spoken by VoiceOver as a direction. AC12: described textually so RTL never mirrors a bearing."
+    },
+    "compass.se": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SE"
+          }
+        }
+      },
+      "comment": "Compass point, spoken by VoiceOver as a direction. AC12: described textually so RTL never mirrors a bearing."
+    },
+    "compass.s": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S"
+          }
+        }
+      },
+      "comment": "Compass point, spoken by VoiceOver as a direction. AC12: described textually so RTL never mirrors a bearing."
+    },
+    "compass.sw": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SW"
+          }
+        }
+      },
+      "comment": "Compass point, spoken by VoiceOver as a direction. AC12: described textually so RTL never mirrors a bearing."
+    },
+    "compass.w": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W"
+          }
+        }
+      },
+      "comment": "Compass point, spoken by VoiceOver as a direction. AC12: described textually so RTL never mirrors a bearing."
+    },
+    "compass.nw": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NW"
+          }
+        }
+      },
+      "comment": "Compass point, spoken by VoiceOver as a direction. AC12: described textually so RTL never mirrors a bearing."
+    },
+    "windows.empty.headline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing in range"
+          }
+        }
+      }
+    },
+    "windows.empty.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No window in the next 7 days clears your rules for these spots."
+          }
+        }
+      }
+    },
+    "windows.empty.cta": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loosen a rule"
+          }
+        }
+      }
+    },
+    "windows.no_spots.headline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No spots yet"
+          }
+        }
+      }
+    },
+    "windows.no_spots.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a spot and TideWindow will score every window against your rules."
+          }
+        }
+      }
+    },
+    "windows.no_spots.cta": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a spot"
+          }
+        }
+      }
+    },
+    "windows.forecast_banner": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wind data is unavailable right now. Showing tide-only scores."
+          }
+        }
+      }
+    },
+    "windows.retry": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry"
+          }
+        }
+      }
+    },
+    "windows.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows"
+          }
+        }
+      }
+    },
+    "windows.attribution": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tides: NOAA CO-OPS · Weather: MET Norway (CC BY 4.0)"
+          }
+        }
+      }
+    },
+    "windows.armed.marker": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Armed"
+          }
+        }
+      }
+    },
+    "windows.partial.badge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partial"
           }
         }
       }

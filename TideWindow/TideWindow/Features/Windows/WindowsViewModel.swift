@@ -1,0 +1,361 @@
+//
+//  WindowsViewModel.swift
+//  TideWindow
+//
+//  E02-F02 — the North Star surface. Merges derivation (E02-F01) with MET
+//  Norway samples, applies R-2.2.x scoring and R-2.3.1 ranking, and models
+//  R-2.4.1's fan-out deadline and R-2.5.1's manual-refresh limiter.
+//
+//  Zero SwiftUI imports (Phase 4 STEP 3 gate). Everything here is testable with
+//  mocks and an injected clock — including the deadline, which is why the
+//  budget is a parameter and not a literal at the call site.
+//
+
+import Foundation
+import Observation
+
+@Observable
+@MainActor
+final class WindowsViewModel {
+
+    // MARK: - State
+
+    private(set) var state: ViewState<[RankedWindow]> = .idle
+
+    /// AC6: set when MET Norway refuses us. Distinct from `state == .error`,
+    /// because tide-only scores ARE still shown — the banner sits above a list
+    /// that works, rather than replacing it. A screen that goes blank because
+    /// the wind is unavailable throws away the half of the answer we have.
+    private(set) var forecastBanner: AppError?
+
+    /// AC4: `.refreshable` already serialises gestures, but a foreground
+    /// refresh and a pull can still overlap. Set synchronously.
+    private(set) var isRefreshing = false
+
+    /// AC1's CTA target — the spot that came closest to clearing its rule, so
+    /// "Loosen a rule" opens the rule most worth loosening rather than the
+    /// first spot alphabetically.
+    private(set) var nearestMissSpotId: UUID?
+
+    // MARK: - Dependencies
+
+    private let spotRepository: any SpotRepository
+    private let ruleRepository: any RuleRepository
+    private let derivation: any WindowDerivationServicing
+    private let forecast: any ForecastRepository
+    private let scoring: any ScoringUseCase
+    private let ranking: any RankingUseCase
+    private let entitlement: any EntitlementService
+    private let clock: any AppClock
+
+    /// R-2.4.1: "Global deadline 6.0 s… On deadline, cancel outstanding tasks
+    /// and score every spot with whatever data landed."
+    private let fanOutBudget: TimeInterval
+
+    /// R-2.5.1 exception: a manual pull may bypass the cache at most once per
+    /// 10 minutes per spot.
+    static let manualBypassInterval: TimeInterval = 600
+    private var lastManualBypass: [UUID: Date] = [:]
+
+    init(
+        spotRepository: any SpotRepository,
+        ruleRepository: any RuleRepository,
+        derivation: any WindowDerivationServicing,
+        forecast: any ForecastRepository,
+        scoring: any ScoringUseCase = ScoringUseCaseImpl(),
+        ranking: any RankingUseCase = WindowRankingUseCase(),
+        entitlement: any EntitlementService,
+        clock: any AppClock = SystemClock(),
+        fanOutBudget: TimeInterval = 6.0
+    ) {
+        self.spotRepository = spotRepository
+        self.ruleRepository = ruleRepository
+        self.derivation = derivation
+        self.forecast = forecast
+        self.scoring = scoring
+        self.ranking = ranking
+        self.entitlement = entitlement
+        self.clock = clock
+        self.fanOutBudget = fanOutBudget
+    }
+
+    // MARK: - Loading
+
+    func load() async {
+        guard state == .idle else { return }
+        state = .loading
+        await refresh(manual: false)
+    }
+
+    /// - Parameter manual: a pull-to-refresh, which may bypass the forecast
+    ///   cache subject to the R-2.5.1 limiter. A foreground or scheduled
+    ///   refresh never bypasses.
+    func refresh(manual: Bool) async {
+        // AC4: a second gesture inside the first is dropped, not queued. Queuing
+        // would run the fan-out twice and decrement the R-2.5.1 limiter twice
+        // for one user intent.
+        guard isRefreshing == false else { return }
+        isRefreshing = true
+        defer { isRefreshing = false }
+
+        forecastBanner = nil
+
+        let spots: [Spot]
+        let rules: [UUID: WindowRule]
+        do {
+            spots = try await spotRepository.fetchAll().filter { $0.status == .active }
+            rules = try await ruleRepository.allRules()
+        } catch let error as AppError {
+            state = .error(error)
+            return
+        } catch {
+            state = .error(.validationFailed(field: "windows", reason: "\(error)"))
+            return
+        }
+
+        guard spots.isEmpty == false else {
+            // No spots is not "nothing in range" — it is a different screen with
+            // different copy, and E01-F01 owns it. Empty here, and the View
+            // picks the right message from the spot count.
+            state = .empty
+            nearestMissSpotId = nil
+            return
+        }
+
+        if manual {
+            recordManualBypass(for: spots)
+        }
+
+        let horizonDays = await horizonDays()
+        let scored = await fanOut(spots: spots, rules: rules, horizonDays: horizonDays)
+
+        let ranked = ranking.rank(
+            scored, now: clock.now, horizon: Double(horizonDays) * 86_400
+        )
+
+        nearestMissSpotId = Self.nearestMiss(among: scored)
+        state = ranked.isEmpty ? .empty : .loaded(ranked)
+    }
+
+    // MARK: - R-2.4.1 fan-out
+
+    /// One task per spot under a global deadline. On expiry the outstanding
+    /// tasks are cancelled and whatever landed is scored — R-2.2.3 covers the
+    /// spots whose forecast never arrived, so a slow network degrades the
+    /// CONFIDENCE of the answer rather than withholding it.
+    private func fanOut(
+        spots: [Spot], rules: [UUID: WindowRule], horizonDays: Int
+    ) async -> [RankedWindow] {
+        await withTaskGroup(of: FanOutEvent.self) { group in
+            for spot in spots {
+                let rule = rules[spot.id] ?? RulePresets.fallback
+                group.addTask { [weak self] in
+                    guard let self else { return .spotFinished(nil) }
+                    return .spotFinished(
+                        await self.score(spot: spot, rule: rule, horizonDays: horizonDays)
+                    )
+                }
+            }
+
+            // The deadline is a RACING TASK, not a timestamp comparison in the
+            // loop. Comparing `clock.now` against a precomputed deadline reads
+            // fine and never fires under an injected FixedClock — the clock does
+            // not advance, so the branch is dead in exactly the tests that are
+            // supposed to prove the deadline works, and the fan-out would hang
+            // on a stalled network with the bound silently absent.
+            //
+            // `withTaskGroup` cancels every outstanding child when the body
+            // returns, which is what makes R-2.4.1's "cancel outstanding tasks"
+            // true rather than a comment.
+            group.addTask { [fanOutBudget] in
+                try? await Task.sleep(nanoseconds: UInt64(fanOutBudget * 1_000_000_000))
+                return .deadlineReached
+            }
+
+            var results: [RankedWindow] = []
+            var completed = 0
+            for await event in group {
+                switch event {
+                case .deadlineReached:
+                    group.cancelAll()
+                    return results
+                case .spotFinished(let result):
+                    completed += 1
+                    if let result {
+                        results.append(contentsOf: result.windows)
+                        if result.forecastRejection != nil, forecastBanner == nil {
+                            forecastBanner = result.forecastRejection
+                        }
+                    }
+                }
+                if completed == spots.count {
+                    group.cancelAll()
+                    return results
+                }
+            }
+            return results
+        }
+    }
+
+    private enum FanOutEvent: Sendable {
+        /// nil when that spot produced nothing usable — a cancelled task or a
+        /// tide outage. It still counts as finished, or the group would wait for
+        /// a spot that is never coming.
+        case spotFinished(SpotResult?)
+        case deadlineReached
+    }
+
+    private struct SpotResult: Sendable {
+        let windows: [RankedWindow]
+        /// AC6: carried out rather than thrown, because a 403 must not take the
+        /// spot's tide-only windows down with it.
+        let forecastRejection: AppError?
+    }
+
+    private func score(
+        spot: Spot, rule: WindowRule, horizonDays: Int
+    ) async -> SpotResult? {
+        let derived: [TideWindow]
+        do {
+            derived = try await derivation.deriveWindows(
+                for: spot, rule: rule, horizonDays: horizonDays
+            )
+        } catch is CancellationError {
+            return nil
+        } catch {
+            // R-2.4.1 exception: a cancelled or failed task writes nothing
+            // partial. One spot's tide outage must not empty the whole list.
+            return nil
+        }
+
+        guard derived.isEmpty == false else {
+            return SpotResult(windows: [], forecastRejection: nil)
+        }
+
+        var samples: [ForecastSample] = []
+        var rejection: AppError?
+        do {
+            let span = DateInterval(
+                start: derived.map(\.startAt).min() ?? clock.now,
+                end: derived.map(\.endAt).max() ?? clock.now
+            )
+            samples = try await forecast.samples(
+                latitude: spot.forecastLatitude,
+                longitude: spot.forecastLongitude,
+                covering: span
+            )
+        } catch is CancellationError {
+            return nil
+        } catch let error as AppError {
+            // AC2 / AC6: no wind is not no answer. Every window still scores
+            // under R-2.2.3 at `.tideOnly`, capped at `.marginal`.
+            rejection = error
+        } catch {
+            rejection = .forecastUnavailable
+        }
+
+        let coordinate = Coordinate(latitude: spot.latitude, longitude: spot.longitude)
+        let now = clock.now
+
+        let windows: [RankedWindow] = derived.map { window in
+            let result = scoring.score(
+                window: window, rule: rule, samples: samples,
+                coordinate: coordinate, now: now
+            )
+            var scored = window
+            scored.score = result.score
+            scored.verdict = result.verdict
+            scored.confidence = result.confidence
+            scored.tideFactor = result.tideFactor
+            scored.windFactor = result.windFactor
+            scored.conditionFactor = result.conditionFactor
+            scored.status = .scored
+            scored.scoredAt = now
+            scored.rationale = Self.rationale(for: result, rule: rule, samples: samples)
+            return RankedWindow(window: scored, spotName: spot.name)
+        }
+
+        return SpotResult(windows: windows, forecastRejection: rejection)
+    }
+
+    // MARK: - Rationale
+
+    /// §5.6: "no score is ever shown without that breakdown one tap away". This
+    /// is the one-line version that rides on the row itself.
+    ///
+    /// AC2 requires the tide-only case to begin exactly "Tide only — no wind
+    /// data", because that string is what tells the user the score is missing
+    /// 50% of its inputs rather than being a genuinely mediocre window.
+    static func rationale(
+        for result: ScoredResult, rule: WindowRule, samples: [ForecastSample]
+    ) -> String {
+        guard result.confidence != .tideOnly else {
+            return String(localized: "windows.rationale.tide_only")
+        }
+
+        let gusts = samples.map { ($0.windGustMps ?? $0.windSpeedMps) * ScoringUseCaseImpl.metresPerSecondToKnots }
+        let peak = Int((gusts.max() ?? 0).rounded())
+        let bearing = samples.first?.windFromDegrees ?? 0
+
+        return String(
+            format: String(localized: "windows.rationale.format"),
+            rule.stagePhase.localizedDescription, peak, Self.compass(bearing)
+        )
+    }
+
+    /// AC12 RTL: the bearing is described in the localized compass vocabulary
+    /// rather than by an arrow glyph, which would need mirroring and would then
+    /// point the wrong way — a mirrored compass arrow is a wrong answer, not a
+    /// layout artefact.
+    static func compass(_ degrees: Double) -> String {
+        let points = [
+            "compass.n", "compass.ne", "compass.e", "compass.se",
+            "compass.s", "compass.sw", "compass.w", "compass.nw",
+        ]
+        let normalised = degrees.truncatingRemainder(dividingBy: 360)
+        let positive = normalised < 0 ? normalised + 360 : normalised
+        let index = Int((positive / 45).rounded()) % points.count
+        return String(localized: String.LocalizationValue(points[index]))
+    }
+
+    // MARK: - Horizon and limiter
+
+    /// R-4.1.2: free tier 7 days. Pro is user-selected; until F-009 stores that
+    /// selection, Pro gets the free horizon rather than a guessed one — showing
+    /// a Pro user 10 years of windows they never asked for would be worse than
+    /// showing them 7 days.
+    private func horizonDays() async -> Int {
+        _ = await entitlement.current()
+        return EntitlementLimits.freeHorizonDays
+    }
+
+    /// R-2.5.1 exception, per spot. Returns whether the bypass was granted, so a
+    /// caller can tell the user their pull served cache.
+    @discardableResult
+    func recordManualBypass(for spots: [Spot]) -> [UUID: Bool] {
+        let now = clock.now
+        var granted: [UUID: Bool] = [:]
+        for spot in spots {
+            if let last = lastManualBypass[spot.id],
+               now.timeIntervalSince(last) < Self.manualBypassInterval {
+                granted[spot.id] = false
+            } else {
+                lastManualBypass[spot.id] = now
+                granted[spot.id] = true
+            }
+        }
+        return granted
+    }
+
+    // MARK: - AC1
+
+    /// The spot holding the highest-scoring window that did NOT clear its rule.
+    /// Nil when there is nothing to loosen — every window cleared, or there were
+    /// no windows at all — and the CTA is hidden rather than pointing nowhere.
+    static func nearestMiss(among windows: [RankedWindow]) -> UUID? {
+        windows
+            .filter { $0.window.verdict != .go }
+            .max { $0.window.score < $1.window.score }?
+            .window.spotId
+    }
+}

@@ -1,8 +1,8 @@
 # CHECKPOINT — Session State
-> LAST_UPDATED: 2026-08-11 20:15:00
+> LAST_UPDATED: 2026-08-11 21:05:00
 
 ## CURRENT_POSITION
-PHASE: 4 | TASK_ID: F-003 | TASK_NAME: Rule-Based Scoring & Ranked Verdict | STATUS: IN_PROGRESS (STEP 1 scoring + STEP 2 ranking/MET Norway done; WindowsViewModel + Windows list next)
+PHASE: 4 | TASK_ID: F-003 | TASK_NAME: Rule-Based Scoring & Ranked Verdict | STATUS: IN_PROGRESS (STEP 1-3 done; the Windows View is next — STEP 4)
 
 ## F-002 STATE
 STEP 1 Domain ✅ — TideWindowDerivation (R-2.1.1) + TideInterpolation (Fritsch–Carlson,
@@ -47,9 +47,22 @@ STEP 2 ✅ — WindowRanking (R-2.3.1): four-key TOTAL order (score desc, start 
   wind as gust — on the number the user makes a go/no-go call on. Implemented against
   /complete. Full rationale in known-issues.md.
 
-STEP 3-5 next: WindowsViewModel, then the ranked list View (composition already decided —
-  Windows/A won the Phase 3.5 prototype: unbroken ledger, full-width score rule, Tier 0 only),
-  then the 12 edge ACs.
+STEP 3 ✅ — the rule seam + WindowsViewModel.
+  The seam first, because F-003 had nothing to score against: the preset chosen in Add Spot
+  step 3 was captured, validated for step advancement, and DROPPED. No RuleRepository, no
+  PersistedRule, and RulePreset existed only as three display strings inside AddSpotView.
+  Added RulePresets (presetKey -> real WindowRule, thresholds matching the user-facing copy
+  exactly), RuleRepository + SwiftData impl + mock, PersistedRule in the schema, and
+  AddSpotViewModel.save() now writes the rule with the spot.
+  WindowsViewModel: R-2.4.1 fan-out (one task per spot, 6 s deadline as a RACING TASK — see
+  known-issues; a wall-clock comparison is dead code under an injected FixedClock and never
+  fires on a stalled network), R-2.2.3 degradation so a forecast outage costs CONFIDENCE and
+  not the answer, AC6 banner over a working list, R-2.5.1 per-spot 10-minute bypass limiter,
+  AC1 near-miss CTA target, AC12 textual compass. 13 new tests.
+
+STEP 4-5 next: the ranked list View (composition already decided — Windows/A won the
+  Phase 3.5 prototype: unbroken ledger, full-width score rule, Tier 0 only), then the
+  remaining edge ACs. FW-13/14/16 are dispatched WITH that View — they grade a screen.
 
 ## ACTIVE_CONTEXT_SLICES
 .claude/context/design-vocabulary.md — **the operative contract for every View from here on**
@@ -62,7 +75,7 @@ none
 
 ## LOOP BOUNDS
 MAX_TASK_ATTEMPTS 3 · MAX_GATE_RETRIES 2 · MAX_CONSECUTIVE_TASKS 8 · MAX_BUILD_FAILURES 3
-Consecutive tasks this run: 2 (F-003 STEP 2). Build failures: 1 (ISO8601DateFormatter is not
+Consecutive tasks this run: 3 (F-003 STEP 3). Build failures: 1 (ISO8601DateFormatter is not
 Sendable under strict concurrency — fixed with a DateFormatter rather than by asserting
 nonisolated(unsafe) over a guarantee the SDK declines to make). Test failures: 2, and BOTH
 were my test's arithmetic, not the parser — wrong epoch literal for 2026-08-11T12:00:00Z.

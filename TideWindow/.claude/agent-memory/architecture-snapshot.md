@@ -33,3 +33,4 @@ enum ViewState<T> {
 <!-- Updated after /test runs -->
 Unit: —%   Integration: —%   UI: —%
 - AddSpotViewModel
+- WindowsViewModel

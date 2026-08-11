@@ -32,6 +32,19 @@ enum ExtremeKind: String, Codable, Sendable {
 
 enum StagePhase: String, Codable, CaseIterable, Sendable {
     case rising, falling, highSlack, lowSlack
+
+    /// §5.6 bridge: the user's vocabulary, not ours. The rationale row says
+    /// "Falling tide, gust 9 kt from NW", never "stage fraction 0.6-1.0" —
+    /// §0.5.4 names that translation as the thing that makes the score
+    /// trustworthy rather than opaque.
+    var localizedDescription: String {
+        switch self {
+        case .rising:    return String(localized: "stage.rising")
+        case .falling:   return String(localized: "stage.falling")
+        case .highSlack: return String(localized: "stage.high_slack")
+        case .lowSlack:  return String(localized: "stage.low_slack")
+        }
+    }
 }
 
 enum LightPreference: String, Codable, CaseIterable, Sendable {

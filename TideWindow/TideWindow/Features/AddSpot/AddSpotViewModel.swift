@@ -73,6 +73,7 @@ final class AddSpotViewModel {
 
     private let stationIndex: any StationIndex
     private let spotRepository: any SpotRepository
+    private let ruleRepository: any RuleRepository
     private let entitlement: any EntitlementService
     private let binding: any StationBindingUseCase
     private let placeSearch: any PlaceSearchService
@@ -81,6 +82,7 @@ final class AddSpotViewModel {
     init(
         stationIndex: any StationIndex,
         spotRepository: any SpotRepository,
+        ruleRepository: any RuleRepository,
         entitlement: any EntitlementService,
         binding: any StationBindingUseCase = StationBindingUseCaseImpl(),
         placeSearch: any PlaceSearchService = MapKitPlaceSearchService(),
@@ -88,6 +90,7 @@ final class AddSpotViewModel {
     ) {
         self.stationIndex = stationIndex
         self.spotRepository = spotRepository
+        self.ruleRepository = ruleRepository
         self.entitlement = entitlement
         self.binding = binding
         self.placeSearch = placeSearch
@@ -235,8 +238,17 @@ final class AddSpotViewModel {
             stationId: selectedCandidate.station.id
         )
 
+        // Step 3's whole purpose. Until F-003 this key was captured, validated
+        // for step advancement, and then dropped: the user chose a rule in the
+        // last step of onboarding and nothing stored it, so every spot arrived
+        // in the ranked list with no rule to be scored against.
+        let rule = selectedPresetKey.flatMap { RulePresets.rule(for: $0) }
+
         do {
             try await spotRepository.save(spot, station: selectedCandidate.station)
+            if let rule {
+                try await ruleRepository.save(rule, forSpot: spot.id)
+            }
             // NEVER LOG the coordinate pair (§20.2). The name alone is
             // PII-adjacent, so even this stays `.private`.
             AppLogger.data.info("Spot saved, bound to station \(spot.stationId ?? "-", privacy: .public)")
