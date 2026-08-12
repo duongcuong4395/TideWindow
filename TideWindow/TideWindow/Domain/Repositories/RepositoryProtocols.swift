@@ -73,6 +73,26 @@ protocol RuleRepository: Sendable {
     func delete(forSpot spotId: UUID) async throws
 }
 
+// MARK: - Outcomes
+
+/// The user's own record of how a window actually went — the NUMERATOR of the
+/// North Star metric (windows acted on), and the input to rule refinement.
+protocol OutcomeRepository: Sendable {
+    /// AC9: "the prompt does not reappear for that window." A dismissal is a
+    /// decision too, so what is recorded is "this window has been ASKED about",
+    /// which is not the same as "an outcome was written".
+    func hasResponded(windowId: UUID) async -> Bool
+
+    /// Records that the prompt was shown and dismissed WITHOUT an answer. No
+    /// `WindowOutcome` is written — the user declined to say, and inventing an
+    /// `attended: false` would put a fact in the calibration set that the user
+    /// never stated.
+    func markDismissed(windowId: UUID) async throws
+
+    func save(_ outcome: WindowOutcome) async throws
+    func outcomes() async throws -> [WindowOutcome]
+}
+
 // MARK: - Access points (Overpass / OpenStreetMap)
 
 protocol AccessPointRepository: Sendable {

@@ -248,3 +248,57 @@ extension PersistedRule {
         )
     }
 }
+
+// MARK: - Outcome
+
+/// §10.1. Retained indefinitely (R-4.2.2) — this is the calibration set behind
+/// RK-14's plan to regress the scoring weights against real results, so purging
+/// it would destroy the only evidence the formula is right.
+@Model
+final class PersistedWindowOutcome {
+    @Attribute(.unique) var id: UUID
+    var windowId: UUID
+    var respondedAt: Date
+    var attended: Bool
+    var assessmentRaw: String?
+    var scoreAtArm: Int
+
+    /// AC9: true when the prompt was shown and dismissed without an answer.
+    /// Distinct from a row that carries an assessment — "asked and declined" and
+    /// "asked and answered" are different facts, and only the second one belongs
+    /// in the calibration set.
+    var wasDismissed: Bool
+
+    init(
+        id: UUID, windowId: UUID, respondedAt: Date, attended: Bool,
+        assessmentRaw: String?, scoreAtArm: Int, wasDismissed: Bool
+    ) {
+        self.id = id
+        self.windowId = windowId
+        self.respondedAt = respondedAt
+        self.attended = attended
+        self.assessmentRaw = assessmentRaw
+        self.scoreAtArm = scoreAtArm
+        self.wasDismissed = wasDismissed
+    }
+}
+
+extension PersistedWindowOutcome {
+    var domain: WindowOutcome {
+        WindowOutcome(
+            id: id, windowId: windowId, respondedAt: respondedAt,
+            attended: attended,
+            assessment: assessmentRaw.flatMap(Assessment.init(rawValue:)),
+            scoreAtArm: scoreAtArm
+        )
+    }
+
+    convenience init(domain outcome: WindowOutcome) {
+        self.init(
+            id: outcome.id, windowId: outcome.windowId,
+            respondedAt: outcome.respondedAt, attended: outcome.attended,
+            assessmentRaw: outcome.assessment?.rawValue,
+            scoreAtArm: outcome.scoreAtArm, wasDismissed: false
+        )
+    }
+}

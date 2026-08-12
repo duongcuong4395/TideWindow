@@ -18,6 +18,7 @@ enum AppDatabase {
         PersistedSpot.self,
         PersistedStation.self,
         PersistedRule.self,
+        PersistedWindowOutcome.self,
     ])
 
     /// The app's real container.

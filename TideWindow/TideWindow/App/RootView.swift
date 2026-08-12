@@ -59,6 +59,18 @@ struct RootView: View {
             case .deferUntilOnboardingComplete(let route):
                 // QUEUED, not dropped — executed the moment onboarding finishes.
                 queuedDeepLink = route
+            case .needsWindowLookup(_, let ifMissing):
+                // AC11 is NOT satisfied yet, and this is the honest interim.
+                // Resolving a window id to its spot needs windows to be
+                // PERSISTED; today they are derived in memory per refresh and
+                // there is no PersistedTideWindow. Until that lands, a widget
+                // link opens the ranked list rather than dead-ending on a Spot
+                // Detail fetched with a window's UUID.
+                //
+                // Recorded as a gap in known-issues.md rather than left as a
+                // route that looks resolved and is not.
+                AppLogger.ui.info("Window deep link deferred: window persistence not implemented")
+                router.resetAndPush(ifMissing)
             }
         }
         .onChange(of: hasCompletedOnboarding) { _, completed in
@@ -98,6 +110,20 @@ struct RootView: View {
                 onSaved: { _ in router.pop() },
                 onPaywall: { _ in router.go(to: .paywall(context: .spotCap)) }
             )
+        case .outcomePrompt(let windowId):
+            OutcomePromptView(
+                viewModel: dependencies.makeOutcomeViewModel(
+                    windowId: windowId,
+                    // The score at arm time comes from the window row that
+                    // presented this prompt; until windows are persisted there
+                    // is nothing to look it up from, so it is recorded as 0 and
+                    // the calibration set carries an explicit "unknown" rather
+                    // than an invented number.
+                    scoreAtArm: 0
+                ),
+                onWorseThanScored: { router.dismissSheet() }
+            )
+
         case .windows:
             // The Windows tab root is also a routable destination — a deep link
             // and `-screen windows` both resolve THROUGH here. Returning the

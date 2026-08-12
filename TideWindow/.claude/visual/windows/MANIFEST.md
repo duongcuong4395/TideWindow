@@ -1,12 +1,12 @@
 # Visual Capture — windows
-> Captured 2026-08-12 22:33:40 · scheme TideWindow · sim 0839A34D-B46A-4BA9-8EA8-96748C94F513
+> Captured 2026-08-12 23:19:40 · scheme TideWindow · sim 0839A34D-B46A-4BA9-8EA8-96748C94F513
 
 ## Provenance — what is actually in these PNGs (v26.1)
 | | |
 |---|---|
 | Bundle | `com.CuongDD.TideWindow` |
 | Launched with | `-screen windows` |
-| Frontmost pid | 45960 (asserted after launch, not assumed) |
+| Frontmost pid | 68393 (asserted after launch, not assumed) |
 | Distinct renders | 4 of 4 |
 
 RENDER-DISTINCTNESS: 4 of 4

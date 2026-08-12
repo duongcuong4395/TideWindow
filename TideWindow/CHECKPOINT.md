@@ -1,8 +1,8 @@
 # CHECKPOINT — Session State
-> LAST_UPDATED: 2026-08-11 22:40:00
+> LAST_UPDATED: 2026-08-12 00:20:00
 
 ## CURRENT_POSITION
-PHASE: 4 | TASK_ID: F-003 | TASK_NAME: Rule-Based Scoring & Ranked Verdict | STATUS: IN_PROGRESS (STEP 1-4 done, FW-16 PASSED; remaining edge ACs are STEP 5)
+PHASE: 4 | TASK_ID: F-003 | TASK_NAME: Rule-Based Scoring & Ranked Verdict | STATUS: IN_PROGRESS (STEP 1-5 done; 11 of 12 ACs covered, AC11 BLOCKED on window persistence)
 
 ## F-002 STATE
 STEP 1 Domain ✅ — TideWindowDerivation (R-2.1.1) + TideInterpolation (Fritsch–Carlson,
@@ -88,8 +88,28 @@ STEP 4 ✅ — WindowsView + WindowRow, composition Windows/A. Wired into RootVi
   Under the standing no-subagent instruction they were applied by the main loop reading the
   PNGs. Pixel basis obtained; reviewer INDEPENDENCE not. Dispatch @ui-reviewer to get it.
 
-STEP 5 next: the remaining edge ACs — AC3 boundary, AC5 permission, AC8 memory pressure,
-  AC9 outcome prompt, AC11 deep link. AC1/2/4/6/7/10/12 are covered.
+STEP 5 ✅ — the remaining edge ACs.
+  AC3 boundary: already covered by ScoringUseCaseTests (20.0 hard cutoff, 19.9, 70, 40).
+  AC5 permission + AC8 memory: both are ABSENCE requirements, so they are asserted
+    STRUCTURALLY (WindowsContractTests) — the ViewModel has no notification dependency to
+    prompt with, and retains no ForecastSample for a memory warning to release. Both were
+    NEGATIVE-CONTROLLED: adding `notificationWarmup` and `sampleCache` properties made them
+    fail, and the properties were reverted. A test that cannot fail is not a mechanism.
+  AC9 outcome prompt: OutcomeRepository + SwiftData impl + mock + PersistedWindowOutcome,
+    OutcomeViewModel, OutcomePromptView. A dismissal records that the window was ASKED about
+    (so the prompt never reappears) and writes NO WindowOutcome — "asked and declined" and
+    "asked and answered" are different facts and only the second belongs in the calibration
+    set behind RK-14. 9 tests.
+  FW-16 PASSED for outcomePrompt: 4 renders captured AND read, 7/7 verdicts.
+
+⛔ AC11 IS BLOCKED, not done. tidewindow://window/{uuid} names a WINDOW; .spotDetail needs
+  the SPOT that owns it. The old code passed the window's UUID as the spotId with a comment
+  claiming "the router resolves it" — nothing did — and MY OWN TEST ASSERTED THAT DEFECT.
+  A test encoding the code's mistake actively defends the bug. DeepLink.Resolution now has
+  .needsWindowLookup so the type can SAY unresolved. Real resolution needs PersistedTideWindow
+  (Phase 5 / F-005); windows are derived in memory today.
+
+NEXT: F-004 Live Activity (E03-F01) — but F-003 cannot be marked DONE until AC11 lands.
 
 ## ACTIVE_CONTEXT_SLICES
 .claude/context/design-vocabulary.md — **the operative contract for every View from here on**
@@ -102,7 +122,7 @@ none
 
 ## LOOP BOUNDS
 MAX_TASK_ATTEMPTS 3 · MAX_GATE_RETRIES 2 · MAX_CONSECUTIVE_TASKS 8 · MAX_BUILD_FAILURES 3
-Consecutive tasks this run: 4 (F-003 STEP 4). Build failures: 1 (ISO8601DateFormatter is not
+Consecutive tasks this run: 5 (F-003 STEP 5). Build failures: 1 (ISO8601DateFormatter is not
 Sendable under strict concurrency — fixed with a DateFormatter rather than by asserting
 nonisolated(unsafe) over a guarantee the SDK declines to make). Test failures: 2, and BOTH
 were my test's arithmetic, not the parser — wrong epoch literal for 2026-08-11T12:00:00Z.
@@ -193,6 +213,14 @@ subagents and by compaction.
    FW-4 force-unwrap regex (false positive on `!x.isEmpty`, false negative on `)!`), and
    `security-scan.sh` scanning an unrelated app's binary from DerivedData.
 7. Simulator destinations **must include `OS=`** or they do not resolve on this machine.
+
+## GATE RESULTS — Phase 4, run 2026-08-12 00:20
+FW-1 ✅ · FW-3 ✅ **89% on Domain+ViewModel (1092/1214)** · FW-4 ✅ · FW-8 ✅ · FW-10 ✅
+FW-11 ✅ · FW-12 ✅ · **FW-16 ✅ windows + outcomePrompt** · = 12 passed, 0 failed.
+FW-13 · FW-14 ⊘ at the runner (type:prompt). Rubrics applied by the main loop against the
+  renders; verdicts in each screen's MANIFEST.md. Independence not obtained — see below.
+conformance.sh: 60 checks, 0 failed.
+**Phase 4 stays open — F-003 AC11 blocked, and F-004..F-010 remain.**
 
 ## GATE RESULTS — Phase 4, run 2026-08-11 22:40
 FW-1 ✅ · FW-3 ✅ **89% on Domain+ViewModel (1056/1182)** · FW-4 ✅ · FW-8 ✅ · FW-10 ✅

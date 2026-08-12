@@ -26,6 +26,9 @@ struct DeepLinkTests {
         case .route(let route): return route
         case .deferUntilOnboardingComplete(let route): return route
         case .fallback: return nil
+        // A window link is not a route yet — it names something the store must
+        // resolve. `windowLink()` asserts it directly rather than through here.
+        case .needsWindowLookup: return nil
         }
     }
 
@@ -36,14 +39,21 @@ struct DeepLinkTests {
         #expect(try route("tidewindow://windows") == .windows)
     }
 
-    @Test("tidewindow://window/{uuid} opens the window in context")
+    /// This test used to assert `.spotDetail(spotId: id, focusWindow: id)` —
+    /// i.e. it PINNED THE DEFECT. The URL names a window; the route needs the
+    /// spot that owns it; the parser is pure and cannot look that up. Passing
+    /// the window's UUID as the spotId made the assertion green and the link
+    /// dead: Spot Detail would fetch a spot by a window id and find nothing.
+    ///
+    /// A test that encodes the same wrong assumption as the code is not
+    /// evidence of anything, and it is worse than no test — it defends the bug.
+    @Test("tidewindow://window/{uuid} reports a window that still needs resolving")
     func windowLink() throws {
         let id = UUID(uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xB2))
-        let resolved = try route("tidewindow://window/\(id.uuidString)")
+        let url = try #require(URL(string: "tidewindow://window/\(id.uuidString)"))
+        let resolved = DeepLink.resolve(url, hasCompletedOnboarding: true)
 
-        // HIG-03: it must land on CONTENT with the window focused, never on a
-        // tab root the user then has to navigate from.
-        #expect(resolved == .spotDetail(spotId: id, focusWindow: id))
+        #expect(resolved == .needsWindowLookup(windowId: id, ifMissing: .windows))
     }
 
     @Test("tidewindow://spot/{uuid} opens Spot Detail with no focused window")

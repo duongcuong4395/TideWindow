@@ -509,3 +509,55 @@ Fixed with `AnyLayout` — `HStackLayout` at normal sizes, `VStackLayout` at
 accessibility sizes — so the row keeps its identity across the switch and a
 Dynamic Type change re-lays-out rather than tearing down and re-animating every
 row. Verified against both AX5 renders after the fix.
+
+## AC11 (deep link to a window) is BLOCKED on window persistence
+Found 2026-08-11, F-003 STEP 5.
+
+`tidewindow://window/{uuid}` names a WINDOW. `.spotDetail(spotId:focusWindow:)`
+needs the SPOT that owns it. `DeepLink.resolve` is pure and synchronous by
+design — it cannot do that lookup — and the original code papered over it:
+
+    return gate(.spotDetail(spotId: id, focusWindow: id), hasCompletedOnboarding)
+    // "The owning spot is resolved by the router, which has the store"
+
+Nothing resolved it. The WINDOW's UUID sat in the `spotId` slot, so Spot Detail
+would have fetched a spot by a window id and found nothing — a dead deep link
+from the widget and the Live Activity, on cold launch, where it is only
+observable in production.
+
+**Worse: the test PINNED THE DEFECT.** `DeepLinkTests.windowLink()` asserted
+`resolved == .spotDetail(spotId: id, focusWindow: id)` — the same wrong
+assumption as the code, written by the same author in the same session. A test
+that encodes the code's mistake is not evidence; it actively defends the bug.
+That is the most expensive kind of green.
+
+Fixed as far as it can be today: `Resolution` gained
+`.needsWindowLookup(windowId:ifMissing:)`, so the type can SAY "unresolved"
+instead of being forced to lie. RootView logs and falls back to the ranked list.
+
+**Still blocked.** Real resolution needs windows to be PERSISTED — today they
+are derived in memory on every refresh and there is no `PersistedTideWindow`.
+Same dependency blocks AC11's second half ("if the window has expired, open Spot
+Detail scrolled to the next window with 'That window has passed'"). Both land
+with window persistence in Phase 5 / F-005, not before.
+
+## The outcome prompt was unusable at AX5 — three defects on one sheet
+Found 2026-08-11 in the outcomePrompt AX5 render.
+
+1. The title "How was it?" — the screen's entire question — was pushed off the
+   top of the medium detent by a fixed `VStack`.
+2. Every option truncated: "Better than sc…", "About as scor…", "Worse than s…".
+   On a four-option question, the user could not read the options.
+3. "Skip" was clipped off the bottom, so the decline affordance on an OPTIONAL
+   prompt was unreachable for exactly the users most likely to want it.
+
+Fixed with a `ScrollView`, wrapping labels, and `.medium`/`.large` both offered.
+
+Also worth recording: a revision of this fix auto-selected `.large` at
+accessibility sizes from `.onAppear`, and the AX5 render showed it plainly still
+at medium. The auto-selection was REMOVED rather than left with a comment
+describing behaviour the pixels contradict. The `ScrollView` is what actually
+guarantees reachability, and that is visible in the render.
+
+Second screen in a row where AX5 was the render that mattered. Light/dark
+default caught nothing on either; AX5 caught five defects across the two.

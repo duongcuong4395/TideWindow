@@ -32,6 +32,7 @@ final class AppDependencies {
     let ruleRepository: any RuleRepository
     let tidePredictions: any TidePredictionRepository
     let forecast: any ForecastRepository
+    let outcomes: any OutcomeRepository
 
     init(
         clock: any AppClock = SystemClock(),
@@ -40,6 +41,7 @@ final class AppDependencies {
         ruleRepository: any RuleRepository,
         tidePredictions: (any TidePredictionRepository)? = nil,
         forecast: any ForecastRepository = MetNoForecastRepository(),
+        outcomes: any OutcomeRepository = MockOutcomeRepository(),
         entitlement: any EntitlementService = MockEntitlementService(entitlement: .pro),
         placeSearch: any PlaceSearchService = MapKitPlaceSearchService()
     ) {
@@ -52,8 +54,16 @@ final class AppDependencies {
         self.tidePredictions = tidePredictions
             ?? CoOpsTidePredictionRepository(stationIndex: stationIndex)
         self.forecast = forecast
+        self.outcomes = outcomes
         self.entitlement = entitlement
         self.placeSearch = placeSearch
+    }
+
+    func makeOutcomeViewModel(windowId: UUID, scoreAtArm: Int) -> OutcomeViewModel {
+        OutcomeViewModel(
+            windowId: windowId, scoreAtArm: scoreAtArm,
+            repository: outcomes, clock: clock
+        )
     }
 
     /// A ViewModel wired to this container's dependencies.
@@ -91,7 +101,8 @@ final class AppDependencies {
             let container = try AppDatabase.makeContainer()
             return AppDependencies(
                 spotRepository: SwiftDataSpotRepository(modelContainer: container),
-                ruleRepository: SwiftDataRuleRepository(modelContainer: container)
+                ruleRepository: SwiftDataRuleRepository(modelContainer: container),
+                outcomes: SwiftDataOutcomeRepository(modelContainer: container)
             )
         } catch {
             AppLogger.data.error("Persistent store unavailable; running in memory this session")

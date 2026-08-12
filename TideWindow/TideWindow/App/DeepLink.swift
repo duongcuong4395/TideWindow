@@ -29,6 +29,19 @@ enum DeepLink {
         /// Unparseable or unknown — §17.3 sends these to a sensible root rather
         /// than doing nothing, so a stale widget can never dead-end the app.
         case fallback(AppRoute)
+        /// `tidewindow://window/{uuid}` names a WINDOW, and `.spotDetail` needs
+        /// the SPOT that owns it. The parser is pure and synchronous by design,
+        /// so it cannot do that lookup — it reports the window id and the caller
+        /// resolves it against the store.
+        ///
+        /// This used to be `.route(.spotDetail(spotId: id, focusWindow: id))`
+        /// with a comment saying the router would resolve it. Nothing did. The
+        /// window's UUID sat in the `spotId` slot, so Spot Detail would have
+        /// fetched a spot by a window id and found nothing — a dead deep link
+        /// from the widget and the Live Activity, on cold launch, where it is
+        /// only observable in production. A type that cannot express "unresolved"
+        /// forces the lie; this case makes it sayable.
+        case needsWindowLookup(windowId: UUID, ifMissing: AppRoute)
     }
 
     /// - Parameter hasCompletedOnboarding: gates the queue-vs-navigate decision.
@@ -50,9 +63,9 @@ enum DeepLink {
             guard let raw = segments.first, let id = UUID(uuidString: raw) else {
                 return .fallback(.windows)
             }
-            // The owning spot is resolved by the router, which has the store;
-            // the parser's job is to say WHICH window, not to look it up.
-            return gate(.spotDetail(spotId: id, focusWindow: id), hasCompletedOnboarding)
+            // The parser's job is to say WHICH window, not to look it up.
+            // `ifMissing` is where a stale widget lands when the window is gone.
+            return .needsWindowLookup(windowId: id, ifMissing: .windows)
 
         case "spot":
             // tidewindow://spot/add?lat={d}&lon={d}
