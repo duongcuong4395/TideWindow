@@ -102,6 +102,11 @@ case "${1:-}" in
   --baseline) MODE="baseline"; SCREEN="${2:-}" ;;
   --diff)     MODE="diff";     SCREEN="${2:-}" ;;
   --verify)   MODE="verify";   SCREEN="${2:-}" ;;
+  # v26.7. "Is there a READ-AND-JUDGED capture for this screen?" — nothing more.
+  # FW-16's registry check used to be a full re-capture, which overwrote
+  # MANIFEST.md, so running the gate destroyed the verdict table that IS the
+  # gate and then exited 0. --ensure never captures and never writes.
+  --ensure)   MODE="ensure";   SCREEN="${2:-}" ;;
   *)          SCHEME="${1:-}"; SCREEN="${2:-}"; SIM="${3:-iPhone 16 Pro}" ;;
 esac
 
@@ -110,6 +115,7 @@ if [ -z "${SCREEN:-}" ]; then
   echo "       bash scripts/ui-visual-capture.sh --baseline <ScreenName>"
   echo "       bash scripts/ui-visual-capture.sh --diff <ScreenName>"
   echo "       bash scripts/ui-visual-capture.sh --verify <ScreenName>"
+  echo "       bash scripts/ui-visual-capture.sh --ensure <ScreenName>   # gate use: is one already read+judged?"
   exit 2
 fi
 
@@ -259,6 +265,40 @@ fi
 # This mode reads the verdict back. It is the second invocation of the gate,
 # not a replacement for the first: capture, read the PNGs, fill the MANIFEST,
 # then --verify. It deliberately cannot pass on a MANIFEST that only exists.
+# ── --ensure: idempotent capture (v26.7) ────────────────────────────────────
+# A completed verdict on disk means the four PNGs have already been read and
+# judged. Re-capturing would supersede it for no reason — which is exactly how
+# FW-16 destroyed its own evidence while reporting PASS.
+if [ "$MODE" = "ensure" ]; then
+  ENSURE_MANIFEST="$OUT/MANIFEST.md"
+  if [ -f "$ENSURE_MANIFEST" ] && grep -q '^STATUS: \[x\]' "$ENSURE_MANIFEST"; then
+    printf "${GREEN}▶ '%s' has a completed verdict — not re-capturing.${NC}\n" "$SCREEN"
+    exit 0
+  fi
+  # --ensure NEVER captures. Capturing is a workflow step a human or Claude
+  # drives — build, launch, screenshot, then READ four PNGs and write a verdict.
+  # A gate that silently produced the artifact it grades would be marking its
+  # own homework, which is the failure this whole gate exists to prevent.
+  #
+  # The two non-pass outcomes are DIFFERENT and must not be conflated (the
+  # registry's own _outcomes contract: 78 = could not run, 1 = ran and failed):
+  #
+  #   nothing captured        -> 78. There is no artifact; the gate could not run.
+  #   captured but unread     -> hand off to --verify, which exits 1. The artifact
+  #                              exists and does not meet the bar. That is a FAIL,
+  #                              and calling it INCONCLUSIVE would let an unread
+  #                              capture hide in the same bucket as a machine
+  #                              with no simulator.
+  if [ -f "$ENSURE_MANIFEST" ]; then
+    printf "${YELLOW}▶ '%s' was captured but the verdict is not complete.${NC}\n" "$SCREEN"
+    exit 0
+  fi
+
+  gate_inconclusive \
+    "nothing has ever been captured for screen '$SCREEN'" \
+    "capture and read it first:  bash scripts/ui-visual-capture.sh <Scheme> $SCREEN  ->  Read all four PNGs  ->  fill MANIFEST.md"
+fi
+
 if [ "$MODE" = "verify" ]; then
   MANIFEST="$OUT/MANIFEST.md"
   if [ ! -f "$MANIFEST" ]; then
@@ -593,6 +633,23 @@ xcrun simctl ui "$UDID" content_size medium >/dev/null 2>&1 || true
 xcrun simctl status_bar "$UDID" clear >/dev/null 2>&1 || true
 
 # ── Manifest: the instruction Claude must actually follow ───────────────────
+#
+# v26.7 FIX — a capture used to OVERWRITE a completed MANIFEST in silence.
+#
+# FW-16's registry `check` is a capture, so running the gate erased the verdict
+# table that IS the gate and then exited 0. Two commits in this project recorded
+# "FW-16 PASSED" over a blank manifest; the verdicts had been written, `--verify`
+# had passed, and the phase sweep that followed quietly deleted them.
+#
+# New renders genuinely do need fresh eyes, so the template is still written —
+# but a completed verdict is never destroyed. It is moved aside, loudly.
+if [ -f "$OUT/MANIFEST.md" ] && grep -q '^STATUS: \[x\]' "$OUT/MANIFEST.md"; then
+  cp "$OUT/MANIFEST.md" "$OUT/MANIFEST.superseded.md"
+  printf "${YELLOW}▶ A COMPLETED verdict for '%s' was superseded by this capture.${NC}\n" "$SCREEN"
+  printf "   Preserved: %s\n" "$OUT/MANIFEST.superseded.md"
+  printf "   New pixels need a new read — the verdict below starts blank on purpose.\n"
+fi
+
 cat > "$OUT/MANIFEST.md" << MEOF
 # Visual Capture — ${SCREEN}
 > Captured $(date '+%Y-%m-%d %H:%M:%S') · scheme ${SCHEME} · sim ${UDID}

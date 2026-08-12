@@ -21,6 +21,11 @@ struct RootView: View {
     /// Non-nil only in DEBUG when launched with a valid `-screen <name>`.
     let initialRoute: AppRoute?
 
+    /// AC11: set when the deep-linked window had already ended, so Spot Detail
+    /// can show "That window has passed" instead of silently landing the user on
+    /// a different window than the one they tapped.
+    @State private var linkedWindowHasPassed = false
+
     init(initialRoute: AppRoute? = nil) {
         self.initialRoute = initialRoute
     }
@@ -59,18 +64,18 @@ struct RootView: View {
             case .deferUntilOnboardingComplete(let route):
                 // QUEUED, not dropped — executed the moment onboarding finishes.
                 queuedDeepLink = route
-            case .needsWindowLookup(_, let ifMissing):
-                // AC11 is NOT satisfied yet, and this is the honest interim.
-                // Resolving a window id to its spot needs windows to be
-                // PERSISTED; today they are derived in memory per refresh and
-                // there is no PersistedTideWindow. Until that lands, a widget
-                // link opens the ranked list rather than dead-ending on a Spot
-                // Detail fetched with a window's UUID.
-                //
-                // Recorded as a gap in known-issues.md rather than left as a
-                // route that looks resolved and is not.
-                AppLogger.ui.info("Window deep link deferred: window persistence not implemented")
-                router.resetAndPush(ifMissing)
+            case .needsWindowLookup(let windowId, let ifMissing):
+                // AC11. The lookup is async and the parser is not, so it lands
+                // here — where the store is reachable — rather than being
+                // faked inside a pure function.
+                Task {
+                    let landing = await WindowLinkResolver.resolve(
+                        windowId: windowId, ifMissing: ifMissing,
+                        repository: dependencies.windows, now: dependencies.clock.now
+                    )
+                    linkedWindowHasPassed = landing.windowHasPassed
+                    router.resetAndPush(landing.route)
+                }
             }
         }
         .onChange(of: hasCompletedOnboarding) { _, completed in

@@ -83,6 +83,21 @@ for g in d['gates']:
     [ -z "$NAME" ] && { echo "unknown gate: $ID"; exit 78; }
     TYPE=$(q "print(next((g['type'] for g in d['gates'] if g['id']=='$ID'),''))")
     CHECK=$(q "print(next((g.get('check','') for g in d['gates'] if g['id']=='$ID'),''))")
+    # v26.7 FIX. A gate may declare a SECOND, authoritative command. FW-16 has
+    # carried `"verify"` since v26.2 and NOTHING IN THIS RUNNER EVER READ IT —
+    # so every `gate-run.sh FW-16` ran the capture alone and exited 0 on four
+    # PNGs nobody had opened. That is precisely the P1-4 defect the registry's
+    # own note says was fixed: an unread capture and a read one were
+    # indistinguishable to every caller.
+    #
+    # Worse in practice: FW-16's `check` RE-CAPTURES, and the capture used to
+    # overwrite MANIFEST.md — so running the gate DESTROYED the verdict table
+    # that is the gate, then reported PASS. Two commits in this project recorded
+    # "FW-16 PASSED" over a blank manifest because of it.
+    #
+    # When `verify` exists it is the outcome. `check` still runs first (it is
+    # what produces the artifact), but its exit code no longer decides anything.
+    VERIFY=$(q "print(next((g.get('verify','') for g in d['gates'] if g['id']=='$ID'),''))")
 
     printf "${DIM}▶ %s — %s (%s)${NC}\n" "$ID" "$NAME" "$TYPE"
     case "$TYPE" in
@@ -130,6 +145,14 @@ for g in d['gates']:
         # and not one word about why. Reproduced before fixing. (v26.1)
         # shellcheck disable=SC2086
         ( eval "$CHECK" ) >"$LOG" 2>&1; rc=$?
+        if [ -n "$VERIFY" ]; then
+          # The check produced the artifact; the verify decides. A check that
+          # cannot even run (78) still short-circuits — there is nothing to
+          # verify.
+          if [ "$rc" -ne 78 ]; then
+            ( eval "$VERIFY" ) >>"$LOG" 2>&1; rc=$?
+          fi
+        fi
         case $rc in
           0)  printf "  ${GRN}✓ PASS${NC}\n"; rm -f "$LOG"; exit 0 ;;
           78) printf "  ${YLW}⊘ INCONCLUSIVE${NC} — the check could not run. NOT a pass.\n"

@@ -41,6 +41,7 @@ final class WindowsViewModel {
 
     private let spotRepository: any SpotRepository
     private let ruleRepository: any RuleRepository
+    private let windowRepository: any WindowRepository
     private let derivation: any WindowDerivationServicing
     private let forecast: any ForecastRepository
     private let scoring: any ScoringUseCase
@@ -63,6 +64,7 @@ final class WindowsViewModel {
     init(
         spotRepository: any SpotRepository,
         ruleRepository: any RuleRepository,
+        windowRepository: any WindowRepository,
         derivation: any WindowDerivationServicing,
         forecast: any ForecastRepository,
         scoring: any ScoringUseCase = ScoringUseCaseImpl(),
@@ -74,6 +76,7 @@ final class WindowsViewModel {
     ) {
         self.spotRepository = spotRepository
         self.ruleRepository = ruleRepository
+        self.windowRepository = windowRepository
         self.derivation = derivation
         self.forecast = forecast
         self.scoring = scoring
@@ -274,7 +277,7 @@ final class WindowsViewModel {
             zone = "GMT"
         }
 
-        let windows: [RankedWindow] = derived.map { window in
+        let scoredWindows: [TideWindow] = derived.map { window in
             let result = scoring.score(
                 window: window, rule: rule, samples: samples,
                 coordinate: coordinate, now: now
@@ -289,9 +292,19 @@ final class WindowsViewModel {
             scored.status = .scored
             scored.scoredAt = now
             scored.rationale = Self.rationale(for: result, rule: rule, samples: samples)
-            return RankedWindow(
-                window: scored, spotName: spot.name, timeZoneIdentifier: zone
-            )
+            return scored
+        }
+
+        // PERSIST, and use what comes back. The repository matches on derived
+        // identity (spot + start + end) rather than on the UUID that R-2.1.1
+        // mints fresh on every derivation, so a window keeps the id a deep link
+        // or a Live Activity is holding — and an ARMED window comes back armed
+        // instead of being reset to `.scored` by this very refresh.
+        let persisted = (try? await windowRepository.upsert(scoredWindows, forSpot: spot.id))
+            ?? scoredWindows
+
+        let windows = persisted.map {
+            RankedWindow(window: $0, spotName: spot.name, timeZoneIdentifier: zone)
         }
 
         return SpotResult(windows: windows, forecastRejection: rejection)

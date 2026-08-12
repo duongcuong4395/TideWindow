@@ -113,3 +113,56 @@ enum DeepLink {
         hasCompletedOnboarding ? .route(route) : .deferUntilOnboardingComplete(route)
     }
 }
+
+
+// MARK: - Window resolution
+
+/// AC11's second half, kept OUT of the pure parser so `DeepLink.resolve` stays
+/// synchronous and fully unit-testable, and kept out of the View so it can be
+/// tested without one.
+///
+/// "When `tidewindow://window/{uuid}` is opened from a widget, the app
+/// foregrounds directly to `.spotDetail(spotId:focusWindow:)` with that window's
+/// band highlighted — and if the window has already EXPIRED, the app opens Spot
+/// Detail scrolled to the next window with a `.footnote` 'That window has
+/// passed'."
+enum WindowLinkResolver {
+
+    struct Landing: Equatable {
+        let route: AppRoute
+        /// True when the linked window had already ended, so the caller shows
+        /// the "That window has passed" footnote. A silent redirect to a
+        /// different window would be worse than the dead link it replaced —
+        /// the user tapped a specific window and would be looking at another
+        /// one with nothing to say so.
+        let windowHasPassed: Bool
+    }
+
+    static func resolve(
+        windowId: UUID,
+        ifMissing: AppRoute,
+        repository: any WindowRepository,
+        now: Date
+    ) async -> Landing {
+        // `try?` on an Optional-returning throwing call flattens to one level,
+        // so this single bind covers both "the fetch threw" and "no such row".
+        guard let window = try? await repository.window(id: windowId) else {
+            // A stale widget outliving its window. §17.3 sends unresolvable
+            // links to a sensible root rather than dead-ending.
+            return Landing(route: ifMissing, windowHasPassed: false)
+        }
+
+        let passed = window.endAt <= now
+        return Landing(
+            route: .spotDetail(
+                spotId: window.spotId,
+                // An expired window is still the anchor Spot Detail scrolls
+                // FROM — it is how the screen knows which window to show the
+                // next one after. The footnote is what tells the user why they
+                // are not looking at what they tapped.
+                focusWindow: window.id
+            ),
+            windowHasPassed: passed
+        )
+    }
+}

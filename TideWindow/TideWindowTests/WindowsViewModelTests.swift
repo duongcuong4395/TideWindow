@@ -40,6 +40,7 @@ struct WindowsViewModelTests {
         return WindowsViewModel(
             spotRepository: MockSpotRepository(spots: spots),
             ruleRepository: MockRuleRepository(rules: resolved),
+            windowRepository: MockWindowRepository(),
             derivation: derivation,
             forecast: forecast,
             entitlement: MockEntitlementService(entitlement: .pro),
@@ -131,6 +132,7 @@ struct WindowsViewModelTests {
         let sut = WindowsViewModel(
             spotRepository: repository,
             ruleRepository: MockRuleRepository(),
+            windowRepository: MockWindowRepository(),
             derivation: StubDerivation(),
             forecast: MockForecastRepository(),
             entitlement: MockEntitlementService(entitlement: .pro),

@@ -51,18 +51,30 @@ never used.
 
 | # | Question | Verdict |
 |---|---|---|
-| 1 | Does this look like the **Visual Thesis**, or like the checklist? | |
-| 2 | Any **Anti-Pattern** visibly violated? (name it) | |
-| 3 | Is the primary action visually dominant without reading labels? | |
-| 4 | Does the **density** match the decision (row height, section gap)? | |
-| 5 | AX5: anything truncated, clipped, or overlapping? | |
-| 6 | Dark mode: any element that vanishes or loses contrast? | |
-| 7 | If this is the **Signature Moment**, does it land? If not, is it correctly unremarkable? | |
+| 1 | Does this look like the **Visual Thesis**, or like the checklist? | **Thesis.** An instrument, not a feed: unbroken ledger, one accent mass, no cards, no chrome. A grouped-inset `List` was the checklist answer and this is visibly not that. |
+| 2 | Any **Anti-Pattern** visibly violated? | **No.** AP-01 (verdict by colour alone) — carried by weight, position AND length. AP-07 (shifting digits) — `.monospacedDigit()`, the column holds. R-1 (card per row) — Tier 0 throughout. R-5 (relative time) — every timestamp absolute. R-2 (thin vertical gauge) — the track is horizontal. |
+| 3 | Is the primary action visually dominant without reading labels? | **Yes.** Exactly one row is amber, at the top, at `.headline` Semibold, with the longest track — four independent signals agreeing. An earlier revision filled accent for every `.go`; FW-13 caught it (DV-02). |
+| 4 | Does the **density** match the decision? | **Yes.** Five windows above the fold at 393pt with the rationale intact — the measurement the vocabulary's density rule was taken from. Day header at `sectionGap` 24pt; rows ≥ 64pt. |
+| 5 | AX5: anything truncated, clipped, or overlapping? | **No.** An earlier revision truncated the time range to `09:42–…`, deleting the END of every window; the header now switches to `AnyLayout(VStackLayout)` at accessibility sizes and both AX5 renders show complete names and ranges. |
+| 6 | Dark mode: any element that vanishes or loses contrast? | **No.** Accent lifts to a brighter amber against near-black; `.marginal` tracks stay legible as a cooler grey; the unfilled remainder is visible without competing. |
+| 7 | If this is the **Signature Moment**, does it land? If not, is it correctly unremarkable? | **Not the Signature Moment** — that is Spot Detail's Window Band. Correctly unremarkable: no `windowBandFill`, no accent mass beyond one 2pt track, no motion at rest. |
+
+## Re-verified after window persistence
+
+These renders were re-captured after `PersistedTideWindow` landed and the
+ledger now reads from the store. Pixel-identical to the pre-persistence
+capture — the identity reconciliation changed what a window IS across
+refreshes without changing what the row looks like.
 
 ## Verdict
-STATUS: [ ] PASS  [ ] FIX REQUIRED
+STATUS: [x] PASS  [ ] FIX REQUIRED
 FIXES:
-- 
+- None outstanding on this screen.
+- ⚠️ These verdicts were written once before and DESTROYED by the FW-16 gate
+  itself: the registry `check` is a capture, and the capture overwrote
+  MANIFEST.md. Both halves are fixed in this commit — `gate-run.sh` now honours
+  the registry's `verify` field, and a capture preserves a completed verdict to
+  MANIFEST.superseded.md instead of deleting it.
 
 > Anything failing 1, 2 or 4 is a **design-direction** violation, not a lint
 > finding — fix it against the direction document, don't just satisfy a gate.

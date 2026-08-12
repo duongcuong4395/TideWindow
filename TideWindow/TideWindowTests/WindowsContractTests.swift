@@ -35,6 +35,7 @@ struct WindowsContractTests {
             ruleRepository: MockRuleRepository(
                 rules: Dictionary(uniqueKeysWithValues: spots.map { ($0.id, RulePresets.lastOfTheEbb()) })
             ),
+            windowRepository: MockWindowRepository(),
             derivation: ContractStubDerivation(),
             forecast: forecast,
             entitlement: MockEntitlementService(entitlement: .pro),

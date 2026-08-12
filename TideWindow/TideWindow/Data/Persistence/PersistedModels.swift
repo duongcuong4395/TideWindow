@@ -302,3 +302,106 @@ extension PersistedWindowOutcome {
         )
     }
 }
+
+// MARK: - Window
+
+/// §10.1. Windows are derived from tide extremes on every refresh, so this is
+/// not a cache — it is the identity that has to OUTLIVE a refresh:
+///
+///   · a deep link names a window by UUID and the app has to find its spot
+///   · an ARMED window must still be armed after a background refresh, or the
+///     Live Activity is running against a window the app has forgotten
+///   · a `WindowOutcome` references a window that ended hours ago
+///
+/// Without it, `.armed` is a value on a struct that is discarded and rebuilt
+/// every time the user pulls to refresh.
+///
+/// `spotId` as a plain value rather than a `@Relationship`: the derivation
+/// pipeline is pure and produces value types, and giving it a persistence-object
+/// graph to populate would push SwiftData into the Domain layer that PRD §8
+/// keeps it out of.
+@Model
+final class PersistedTideWindow {
+    @Attribute(.unique) var id: UUID
+    var spotId: UUID
+    var startAt: Date
+    var endAt: Date
+    var midHeightMeters: Double
+    var score: Int
+    var verdictRaw: String
+    var confidenceRaw: String
+    var statusRaw: String
+    var tideFactor: Double
+    var windFactor: Double
+    var conditionFactor: Double
+    var rationale: String
+    var scoredAt: Date
+
+    init(
+        id: UUID, spotId: UUID, startAt: Date, endAt: Date,
+        midHeightMeters: Double, score: Int, verdictRaw: String,
+        confidenceRaw: String, statusRaw: String,
+        tideFactor: Double, windFactor: Double, conditionFactor: Double,
+        rationale: String, scoredAt: Date
+    ) {
+        self.id = id
+        self.spotId = spotId
+        self.startAt = startAt
+        self.endAt = endAt
+        self.midHeightMeters = midHeightMeters
+        self.score = score
+        self.verdictRaw = verdictRaw
+        self.confidenceRaw = confidenceRaw
+        self.statusRaw = statusRaw
+        self.tideFactor = tideFactor
+        self.windFactor = windFactor
+        self.conditionFactor = conditionFactor
+        self.rationale = rationale
+        self.scoredAt = scoredAt
+    }
+}
+
+extension PersistedTideWindow {
+    var domain: TideWindow {
+        TideWindow(
+            id: id, spotId: spotId, startAt: startAt, endAt: endAt,
+            midHeightMeters: midHeightMeters, score: score,
+            verdict: Verdict(rawValue: verdictRaw) ?? .skip,
+            confidence: WindowConfidence(rawValue: confidenceRaw) ?? .tideOnly,
+            status: WindowStatus(rawValue: statusRaw) ?? .derived,
+            tideFactor: tideFactor, windFactor: windFactor,
+            conditionFactor: conditionFactor,
+            rationale: rationale, scoredAt: scoredAt
+        )
+    }
+
+    convenience init(domain window: TideWindow) {
+        self.init(
+            id: window.id, spotId: window.spotId,
+            startAt: window.startAt, endAt: window.endAt,
+            midHeightMeters: window.midHeightMeters, score: window.score,
+            verdictRaw: window.verdict.rawValue,
+            confidenceRaw: window.confidence.rawValue,
+            statusRaw: window.status.rawValue,
+            tideFactor: window.tideFactor, windFactor: window.windFactor,
+            conditionFactor: window.conditionFactor,
+            rationale: window.rationale, scoredAt: window.scoredAt
+        )
+    }
+
+    func apply(_ window: TideWindow) {
+        spotId = window.spotId
+        startAt = window.startAt
+        endAt = window.endAt
+        midHeightMeters = window.midHeightMeters
+        score = window.score
+        verdictRaw = window.verdict.rawValue
+        confidenceRaw = window.confidence.rawValue
+        statusRaw = window.status.rawValue
+        tideFactor = window.tideFactor
+        windFactor = window.windFactor
+        conditionFactor = window.conditionFactor
+        rationale = window.rationale
+        scoredAt = window.scoredAt
+    }
+}

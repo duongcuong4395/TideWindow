@@ -561,3 +561,85 @@ guarantees reachability, and that is visible in the render.
 
 Second screen in a row where AX5 was the render that mattered. Light/dark
 default caught nothing on either; AX5 caught five defects across the two.
+
+## FW-16 DESTROYED ITS OWN EVIDENCE AND REPORTED PASS — three defects
+Found 2026-08-12, F-003 STEP 6. This one invalidated my own earlier claims, so
+it is written down plainly.
+
+**(a) `gate-run.sh` never read the registry's `verify` field.**
+FW-16's entry has carried `"verify": "... --verify $SCREEN"` since v26.2.
+`grep -n verify scripts/gate-run.sh` returned NOTHING. The runner only ever ran
+`check`, which is a capture, and a capture exits 0 whether or not a human has
+opened a single PNG. That is precisely the P1-4 defect the registry's own
+`v26_2_note` says was fixed: "an unread capture and a read one were
+indistinguishable to every caller". The field was added; the reader never was.
+
+**(b) The capture OVERWROTE a completed MANIFEST.md in silence.**
+Because `check` was a full re-capture, running the gate regenerated the blank
+template over the verdict table — and the verdict table IS the gate. So the
+sequence "capture → read four PNGs → write verdicts → --verify passes → run the
+phase sweep" ended with the verdicts deleted by the sweep that reported them
+passing.
+
+**Consequence, stated honestly: commits `dee708d` and `bb88d8e` say "FW-16
+PASSED" and contain a BLANK manifest.** The renders were genuinely read and the
+verdicts genuinely written — the git history shows the template, because the
+phase sweep between writing and committing erased them. The claim was true when
+made and false in the artifact, which is the worst combination and exactly what
+this framework's INVARIANT is aimed at.
+
+**(c) The gate could not be run twice without destroying its own evidence.**
+Even with (a) and (b) fixed, `check` re-capturing means the second run supersedes
+the verdict the first run just verified.
+
+Three fixes, each negative-controlled before being trusted:
+
+1. `gate-run.sh` now reads `verify` and takes ITS exit code. `check` still runs
+   (it produces the artifact) but no longer decides anything. A `check` that
+   exits 78 short-circuits — there is nothing to verify.
+2. A capture that would overwrite a COMPLETED verdict copies it to
+   `MANIFEST.superseded.md` first and says so loudly. New pixels still demand a
+   new read — the template is still written — but nothing is lost silently.
+3. FW-16's `check` is now `--ensure <Screen>`, which **never captures and never
+   writes**. It answers one question: is there a read-and-judged capture for this
+   screen? A gate that silently produced the artifact it grades would be marking
+   its own homework.
+
+`--ensure` distinguishes the two non-pass outcomes, which the registry's
+`_outcomes` contract requires and which conflating would hide an unread capture
+in the same bucket as a machine with no simulator:
+
+    nothing ever captured  -> 78 INCONCLUSIVE (no artifact; the gate cannot run)
+    captured but unread    -> hands off to --verify, which exits 1 FAIL
+
+Verified all three paths after the fix: completed verdict PASS, unticked verdict
+FAIL, never-captured INCONCLUSIVE — and the completed manifest now survives a
+full `gate-run.sh --phase 4` sweep intact.
+
+## AC11 is UNBLOCKED — window persistence landed
+Resolves the AC11 entry above.
+
+`PersistedTideWindow` + `WindowRepository` (protocol, SwiftData impl, mock).
+The subtle part is that `upsert` matches on the **derived identity** — spot plus
+start plus end, rounded to whole seconds — and NOT on the UUID. R-2.1.1
+re-derives windows from the tide extremes on every refresh and mints a fresh
+UUID each time, so matching on id would insert a duplicate row per refresh and
+orphan everything holding the old one: the deep link, the running Live Activity,
+the `WindowOutcome`.
+
+Two behaviours fall out of that and are the reason the seam is worth its weight:
+
+  - **A refresh no longer disarms an armed window.** Scoring always produces
+    `.scored`; the stored STATUS wins, so the user's commitment survives a
+    background refresh instead of being silently reset while its Live Activity
+    keeps counting down on the Lock Screen.
+  - **A window that stops deriving is deleted if uncommitted, VOIDED if armed
+    or running** — §9.2 says an armed window whose predictions were invalidated
+    becomes `voided` and surfaces `AppError.dataInvalidated`, not vanishes.
+
+Tested twice over: `WindowPersistenceTests` against the mock, and
+`SwiftDataWindowRepositoryTests` against the REAL repository on an in-memory
+container. The mock reimplements the identity rule rather than wrapping it, so
+testing only the mock would prove the test double behaves — which is not the
+thing that ships. Both are asked the same questions, including sub-second
+derivation drift.

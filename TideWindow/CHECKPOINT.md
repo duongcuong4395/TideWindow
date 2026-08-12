@@ -1,8 +1,8 @@
 # CHECKPOINT — Session State
-> LAST_UPDATED: 2026-08-12 00:20:00
+> LAST_UPDATED: 2026-08-12 01:40:00
 
 ## CURRENT_POSITION
-PHASE: 4 | TASK_ID: F-003 | TASK_NAME: Rule-Based Scoring & Ranked Verdict | STATUS: IN_PROGRESS (STEP 1-5 done; 11 of 12 ACs covered, AC11 BLOCKED on window persistence)
+PHASE: 4 | TASK_ID: F-003 | TASK_NAME: Rule-Based Scoring & Ranked Verdict | STATUS: 🔍 NEEDS_VERIFICATION (STEP 1-6 done; AC11 unblocked; AC12 RTL render unverified)
 
 ## F-002 STATE
 STEP 1 Domain ✅ — TideWindowDerivation (R-2.1.1) + TideInterpolation (Fritsch–Carlson,
@@ -109,7 +109,36 @@ STEP 5 ✅ — the remaining edge ACs.
   .needsWindowLookup so the type can SAY unresolved. Real resolution needs PersistedTideWindow
   (Phase 5 / F-005); windows are derived in memory today.
 
-NEXT: F-004 Live Activity (E03-F01) — but F-003 cannot be marked DONE until AC11 lands.
+STEP 6 ✅ — window persistence, which unblocked AC11 AND is a hard prerequisite for F-004
+  (its AC1, AC9 and AC10 all need a window to survive a refresh). Built rather than skipping
+  to F-004 and blocking there — the loop's own rule: do not attempt an adjacent task that
+  depends on the blocked one.
+  PersistedTideWindow + WindowRepository. `upsert` matches on DERIVED IDENTITY (spot + start +
+  end, whole seconds) not on the UUID R-2.1.1 mints fresh each derivation — otherwise every
+  refresh orphans the deep link, the Live Activity and the outcome. Two behaviours fall out:
+  a refresh no longer DISARMS an armed window (stored status wins over the re-score), and a
+  window that stops deriving is deleted if uncommitted but VOIDED if armed (§9.2).
+  Tested against the mock AND the real repository on an in-memory container — the mock
+  reimplements the rule rather than wrapping it, so testing only the mock proves nothing
+  about what ships. 208 tests, 27 suites.
+
+⚠️ FW-16 WAS DESTROYING ITS OWN EVIDENCE. gate-run.sh never read the registry's `verify`
+  field (present since v26.2), so the gate ran the capture alone and exited 0 unread — the
+  exact P1-4 defect its own note claims was fixed. And `check` being a re-capture meant the
+  phase sweep OVERWROTE the verdict table it was reporting as passed.
+  **Commits dee708d and bb88d8e say "FW-16 PASSED" and contain a BLANK manifest.** The
+  renders were read and the verdicts written; the sweep between writing and committing
+  erased them. True when claimed, false in the artifact.
+  Three fixes, each negative-controlled: gate-run honours `verify`; a capture preserves a
+  completed verdict to MANIFEST.superseded.md; and `check` is now `--ensure`, which never
+  captures and never writes. All three outcomes verified distinct — PASS / FAIL (captured
+  but unread) / INCONCLUSIVE (never captured).
+
+REMAINING on F-003 before DONE: AC12's RTL RENDER is unverified — the compass logic is
+  tested but ui-visual-capture.sh has no RTL axis, so "the score bar fills right to left"
+  has never been seen. AC7 and AC10 are implemented and read in renders, not unit-tested.
+
+NEXT: F-004 Live Activity (E03-F01) — now unblocked by window persistence.
 
 ## ACTIVE_CONTEXT_SLICES
 .claude/context/design-vocabulary.md — **the operative contract for every View from here on**
@@ -122,7 +151,7 @@ none
 
 ## LOOP BOUNDS
 MAX_TASK_ATTEMPTS 3 · MAX_GATE_RETRIES 2 · MAX_CONSECUTIVE_TASKS 8 · MAX_BUILD_FAILURES 3
-Consecutive tasks this run: 5 (F-003 STEP 5). Build failures: 1 (ISO8601DateFormatter is not
+Consecutive tasks this run: 6 (F-003 STEP 6). Build failures: 1 (ISO8601DateFormatter is not
 Sendable under strict concurrency — fixed with a DateFormatter rather than by asserting
 nonisolated(unsafe) over a guarantee the SDK declines to make). Test failures: 2, and BOTH
 were my test's arithmetic, not the parser — wrong epoch literal for 2026-08-11T12:00:00Z.
@@ -213,6 +242,12 @@ subagents and by compaction.
    FW-4 force-unwrap regex (false positive on `!x.isEmpty`, false negative on `)!`), and
    `security-scan.sh` scanning an unrelated app's binary from DerivedData.
 7. Simulator destinations **must include `OS=`** or they do not resolve on this machine.
+
+## GATE RESULTS — Phase 4, run 2026-08-12 01:40
+FW-1 ✅ · FW-3 ✅ · FW-4 ✅ · FW-8 ✅ · FW-10 ✅ · FW-11 ✅ · FW-12 ✅ ·
+**FW-16 ✅ — and for the first time actually VERIFIED rather than merely captured.**
+= 12 passed, 0 failed. FW-13 · FW-14 ⊘ (type:prompt).
+conformance.sh: 60 checks, 0 failed. The completed manifest now SURVIVES a full phase sweep.
 
 ## GATE RESULTS — Phase 4, run 2026-08-12 00:20
 FW-1 ✅ · FW-3 ✅ **89% on Domain+ViewModel (1092/1214)** · FW-4 ✅ · FW-8 ✅ · FW-10 ✅

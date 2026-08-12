@@ -33,6 +33,7 @@ final class AppDependencies {
     let tidePredictions: any TidePredictionRepository
     let forecast: any ForecastRepository
     let outcomes: any OutcomeRepository
+    let windows: any WindowRepository
 
     init(
         clock: any AppClock = SystemClock(),
@@ -42,6 +43,7 @@ final class AppDependencies {
         tidePredictions: (any TidePredictionRepository)? = nil,
         forecast: any ForecastRepository = MetNoForecastRepository(),
         outcomes: any OutcomeRepository = MockOutcomeRepository(),
+        windows: any WindowRepository = MockWindowRepository(),
         entitlement: any EntitlementService = MockEntitlementService(entitlement: .pro),
         placeSearch: any PlaceSearchService = MapKitPlaceSearchService()
     ) {
@@ -55,6 +57,7 @@ final class AppDependencies {
             ?? CoOpsTidePredictionRepository(stationIndex: stationIndex)
         self.forecast = forecast
         self.outcomes = outcomes
+        self.windows = windows
         self.entitlement = entitlement
         self.placeSearch = placeSearch
     }
@@ -82,6 +85,7 @@ final class AppDependencies {
         WindowsViewModel(
             spotRepository: spotRepository,
             ruleRepository: ruleRepository,
+            windowRepository: windows,
             derivation: WindowDerivationService(predictions: tidePredictions, clock: clock),
             forecast: forecast,
             entitlement: entitlement,
@@ -102,7 +106,8 @@ final class AppDependencies {
             return AppDependencies(
                 spotRepository: SwiftDataSpotRepository(modelContainer: container),
                 ruleRepository: SwiftDataRuleRepository(modelContainer: container),
-                outcomes: SwiftDataOutcomeRepository(modelContainer: container)
+                outcomes: SwiftDataOutcomeRepository(modelContainer: container),
+                windows: SwiftDataWindowRepository(modelContainer: container)
             )
         } catch {
             AppLogger.data.error("Persistent store unavailable; running in memory this session")

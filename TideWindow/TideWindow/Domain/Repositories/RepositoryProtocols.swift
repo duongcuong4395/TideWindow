@@ -73,6 +73,34 @@ protocol RuleRepository: Sendable {
     func delete(forSpot spotId: UUID) async throws
 }
 
+// MARK: - Windows
+
+/// Derived windows that must outlive the refresh that produced them.
+///
+/// R-2.1.1 re-derives windows from the tide extremes on every refresh, so a
+/// naive implementation would insert a new row with a new UUID each time. That
+/// breaks the three things this protocol exists for — deep links, armed
+/// windows, and outcomes — all of which hold a window's id across time.
+/// `upsert` therefore matches on the DERIVED IDENTITY (spot + start + end)
+/// rather than on the UUID, and preserves the stored id and status.
+protocol WindowRepository: Sendable {
+    /// - Returns: the windows as stored, with ids and statuses reconciled
+    ///   against what was already there.
+    @discardableResult
+    func upsert(_ windows: [TideWindow], forSpot spotId: UUID) async throws -> [TideWindow]
+
+    func window(id: UUID) async throws -> TideWindow?
+
+    /// The single armed or running window, if any. R-3.1.1 allows exactly one.
+    func armedWindow() async throws -> TideWindow?
+
+    func setStatus(_ status: WindowStatus, forWindow windowId: UUID) async throws
+
+    /// R-4.2.2: terminal rows older than 30 days are purged. Non-terminal rows
+    /// are never purged by age — an armed window in the future is not stale.
+    func purgeTerminal(olderThan cutoff: Date) async throws
+}
+
 // MARK: - Outcomes
 
 /// The user's own record of how a window actually went — the NUMERATOR of the
