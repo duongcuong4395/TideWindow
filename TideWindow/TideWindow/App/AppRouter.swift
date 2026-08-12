@@ -30,6 +30,15 @@ final class AppRouter {
     /// has to decide whether something is a push or a sheet. That decision lives
     /// in one place (`AppRoute.presentation`) and matches §12.3.
     func go(to route: AppRoute) {
+        // A tab ROOT is a destination, not a push. Appending `.windows` to a
+        // stack already rooted at Windows stacks a second copy of the screen
+        // with a "Windows" back button pointing at Windows — which is what a
+        // deep link to the tab produced until FW-16 rendered it.
+        if route.isTabRoot {
+            popToRoot()
+            return
+        }
+
         switch route.presentation {
         case .push:
             path.append(route)

@@ -46,6 +46,9 @@ final class WindowsViewModel {
     private let scoring: any ScoringUseCase
     private let ranking: any RankingUseCase
     private let entitlement: any EntitlementService
+    /// Only for the station's time zone, which R-2.3.1 needs to file each window
+    /// under the right calendar day.
+    private let stationIndex: any StationIndex
     private let clock: any AppClock
 
     /// R-2.4.1: "Global deadline 6.0 s… On deadline, cancel outstanding tasks
@@ -65,6 +68,7 @@ final class WindowsViewModel {
         scoring: any ScoringUseCase = ScoringUseCaseImpl(),
         ranking: any RankingUseCase = WindowRankingUseCase(),
         entitlement: any EntitlementService,
+        stationIndex: any StationIndex,
         clock: any AppClock = SystemClock(),
         fanOutBudget: TimeInterval = 6.0
     ) {
@@ -75,6 +79,7 @@ final class WindowsViewModel {
         self.scoring = scoring
         self.ranking = ranking
         self.entitlement = entitlement
+        self.stationIndex = stationIndex
         self.clock = clock
         self.fanOutBudget = fanOutBudget
     }
@@ -257,6 +262,18 @@ final class WindowsViewModel {
         let coordinate = Coordinate(latitude: spot.latitude, longitude: spot.longitude)
         let now = clock.now
 
+        // R-2.3.1 day grouping. A station lookup failure costs the day header
+        // its correct zone, never the window — GMT is the honest fallback,
+        // because guessing the device's zone would file a Maine window under a
+        // California date with nothing to signal it.
+        let zone: String
+        if let stationId = spot.stationId,
+           let station = try? await stationIndex.station(id: stationId) {
+            zone = station.timeZoneIdentifier
+        } else {
+            zone = "GMT"
+        }
+
         let windows: [RankedWindow] = derived.map { window in
             let result = scoring.score(
                 window: window, rule: rule, samples: samples,
@@ -272,7 +289,9 @@ final class WindowsViewModel {
             scored.status = .scored
             scored.scoredAt = now
             scored.rationale = Self.rationale(for: result, rule: rule, samples: samples)
-            return RankedWindow(window: scored, spotName: spot.name)
+            return RankedWindow(
+                window: scored, spotName: spot.name, timeZoneIdentifier: zone
+            )
         }
 
         return SpotResult(windows: windows, forecastRejection: rejection)

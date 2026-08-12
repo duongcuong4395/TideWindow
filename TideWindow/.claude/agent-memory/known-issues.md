@@ -427,3 +427,85 @@ true rather than a comment. Pinned by a test with a 0.15 s budget against a
 The general shape is worth remembering: **an injected clock makes wall-clock
 comparisons untestable, and a timeout that is only checked on someone else's
 completion is not a timeout.**
+
+## Five Windows-screen defects that only a rendered pixel could find
+Found 2026-08-11, F-003 STEP 4. Every one of them passed FW-4, FW-8, FW-10,
+FW-11 and FW-12, and the test suite was green throughout.
+
+1. **`-screen Windows` rendered UNKNOWN SCREEN, and the capture reported
+   success.** The identifier is case-sensitive (`windows`). `ui-visual-capture.sh`
+   checked render DISTINCTNESS — "4 of 4 differ" — and exited 0. Four distinct
+   photographs of an error page are still four distinct photographs. The v26.1
+   F-02 fix made the app refuse to fall through to a default screen, which is
+   why this was catchable at all; the remaining gap is that the script has the
+   valid identifier list and does not compare `$SCREEN` against it before
+   launching. Cheap fix, real saving.
+
+2. **`.windows` resolved to the Phase 3 scaffold placeholder.** `RootView`'s
+   `destination(for:)` only handled `.addSpot`; everything else fell to the
+   placeholder. So the real screen was the tab root, and a pushed `.windows`
+   route covered it — a screen titled "Windows" with a "Windows" back button
+   and "Phase 3 scaffold" as its body. Fixed by resolving `.windows` to the same
+   builder the tab root uses, and by making `AppRouter.go(to:)` treat a TAB ROOT
+   as pop-to-root rather than a push, so a deep link to a tab lands on the tab
+   instead of stacking a duplicate of it.
+
+3. **The capture fixture could not show the property being graded.** The first
+   `-screen` fixture gave all four spots the same rule and the same station, so
+   every window scored identically and every score track rendered full-width.
+   This screen's entire composition is "two rows compare by length on a shared
+   track" (design-vocabulary, from the Windows/A render) — and FW-16 would have
+   passed on a render with nothing to compare. Fixed by giving each fixture spot
+   a different rule, so the spread comes out of the real scoring path.
+   General lesson: **a fixture that cannot fail the thing being verified is the
+   same defect class as a gate that cannot fail.**
+
+4. **`.background()` painted a grey band floating in a white screen.** Applied to
+   `content` alone, it only covered the empty state's intrinsic size. The empty
+   state also floated to vertical centre, against the vocabulary's explicit
+   "sparse content stays top-aligned". Every colour token was correct, so FW-11
+   had nothing to say.
+
+5. **Three competing accent masses** — see the FW-13 entry below.
+
+## FW-13 returned false on the Windows screen, and it was right
+Found 2026-08-11 by applying the rubric to the render.
+
+`ux-behavior.md` §15.4 says the top row is dominant "because it is the ONLY row
+whose score bar is filled in `colorAccent`". The implementation filled accent for
+every `.go` row, which put three amber tracks on one screen. Each was legal under
+the single-hue rule; together they spent the emphasis the "decision in under 10
+seconds" target depends on, and the vocabulary's single-emphasis rule forbids it
+independently. Accent is now position-1 only; a second `.go` keeps `.headline`
+Semibold and its own track length.
+
+Worth recording because FW-13 was **manual self-attestation until v26** — the
+model asserting it had checked. This is the first time in this project it has
+returned false, and the finding was invisible to every mechanical gate.
+
+⚠️ PROCESS DISCLOSURE, same as Phase 3.5: FW-13 and FW-14 are `type: prompt`
+gates. `gate-run.sh` reports them INCONCLUSIVE by design — a shell runner cannot
+decide them. This session operates under a standing instruction not to invoke
+subagents unless asked, so both rubrics were applied by the main loop reading
+the rendered PNGs, and the verdicts are recorded in
+`.claude/visual/windows/MANIFEST.md`. The pixel-based basis was obtained; the
+reviewer's INDEPENDENCE was not. To get that, dispatch `@ui-reviewer` against
+`.claude/visual/windows/` with the two rubrics.
+
+## AX5 truncated the END of every tide window
+Found 2026-08-11 in the light-ax5 render. This is the one that would have
+shipped.
+
+At Dynamic Type AX5 the row header's `HStack` compressed the time range to
+`09:42–…`. A window IS a span — start and end — so AX5 users saw half of the
+answer, on the screen whose entire job is the answer. The spot name truncated
+too, but a name is recoverable from context and an end time is not.
+
+UX-6's ACCESSIBILITY_XXL row and §19 both require "no truncated text". Nothing
+mechanical caught it: the layout is correct at every non-accessibility size, and
+`lineLimit(1)` on a time range is ordinarily right.
+
+Fixed with `AnyLayout` — `HStackLayout` at normal sizes, `VStackLayout` at
+accessibility sizes — so the row keeps its identity across the switch and a
+Dynamic Type change re-lays-out rather than tearing down and re-animating every
+row. Verified against both AX5 renders after the fix.

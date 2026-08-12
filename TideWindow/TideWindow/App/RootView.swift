@@ -27,8 +27,7 @@ struct RootView: View {
 
     var body: some View {
         NavigationStack(path: $router.path) {
-            ScaffoldPlaceholder(label: "Windows")
-                .navigationTitle("Windows")
+            windowsScreen
                 .navigationBarTitleDisplayMode(.inline)   // §17.1: no .large anywhere
                 .navigationDestination(for: AppRoute.self) { route in
                     destination(for: route)
@@ -99,9 +98,29 @@ struct RootView: View {
                 onSaved: { _ in router.pop() },
                 onPaywall: { _ in router.go(to: .paywall(context: .spotCap)) }
             )
+        case .windows:
+            // The Windows tab root is also a routable destination — a deep link
+            // and `-screen windows` both resolve THROUGH here. Returning the
+            // placeholder left the real screen sitting underneath a pushed
+            // scaffold: FW-16 captured a screen titled "Windows" whose content
+            // read "Phase 3 scaffold". Reading the render is what caught it;
+            // the capture itself reported 4 of 4 distinct and exited 0.
+            windowsScreen
         default:
             ScaffoldPlaceholder(label: String(describing: route))
         }
+    }
+
+    /// One definition, two call sites — the tab root and the `.windows` route.
+    /// Duplicating it is how the two drift apart.
+    private var windowsScreen: some View {
+        WindowsView(
+            onSelect: { ranked in
+                router.go(to: .spotDetail(spotId: ranked.window.spotId, focusWindow: ranked.id))
+            },
+            onLoosenRule: { spotId in router.go(to: .ruleEditor(spotId: spotId)) },
+            onAddSpot: { router.go(to: .addSpot(prefill: nil)) }
+        )
     }
 }
 

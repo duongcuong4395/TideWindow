@@ -20,8 +20,14 @@ struct TideWindowApp: App {
                     .environment(dependencies)
 
             case .screen(let route, _):
+                // FIXTURE dependencies, not the live store. A screen launched
+                // for FW-16 has to RENDER ITS CONTENT — capturing the empty
+                // state of every screen would satisfy the gate's file count
+                // while showing none of the composition FW-18/FW-19 grade.
+                // The clock is fixed too, so `--baseline`/`--diff` compares
+                // pixels rather than the time of day.
                 RootView(initialRoute: route)
-                    .environment(dependencies)
+                    .environment(AppDependencies.fixture())
 
             case .unrecognised(let raw):
                 // MUST be loud. FW-GATE-16 captures whatever is on screen and

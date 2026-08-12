@@ -1,8 +1,8 @@
 # CHECKPOINT — Session State
-> LAST_UPDATED: 2026-08-11 21:05:00
+> LAST_UPDATED: 2026-08-11 22:40:00
 
 ## CURRENT_POSITION
-PHASE: 4 | TASK_ID: F-003 | TASK_NAME: Rule-Based Scoring & Ranked Verdict | STATUS: IN_PROGRESS (STEP 1-3 done; the Windows View is next — STEP 4)
+PHASE: 4 | TASK_ID: F-003 | TASK_NAME: Rule-Based Scoring & Ranked Verdict | STATUS: IN_PROGRESS (STEP 1-4 done, FW-16 PASSED; remaining edge ACs are STEP 5)
 
 ## F-002 STATE
 STEP 1 Domain ✅ — TideWindowDerivation (R-2.1.1) + TideInterpolation (Fritsch–Carlson,
@@ -60,9 +60,36 @@ STEP 3 ✅ — the rule seam + WindowsViewModel.
   not the answer, AC6 banner over a working list, R-2.5.1 per-spot 10-minute bypass limiter,
   AC1 near-miss CTA target, AC12 textual compass. 13 new tests.
 
-STEP 4-5 next: the ranked list View (composition already decided — Windows/A won the
-  Phase 3.5 prototype: unbroken ledger, full-width score rule, Tier 0 only), then the
-  remaining edge ACs. FW-13/14/16 are dispatched WITH that View — they grade a screen.
+STEP 4 ✅ — WindowsView + WindowRow, composition Windows/A. Wired into RootView (both the
+  tab root and the .windows route resolve to ONE builder). FW-16 PASSED: 4 renders captured
+  AND read, 7/7 verdicts in .claude/visual/windows/MANIFEST.md.
+
+  FIVE defects found by reading pixels, all of which passed every mechanical gate:
+    1. -screen Windows (capitalised) rendered UNKNOWN SCREEN and the capture reported
+       "4 of 4 distinct" and exited 0 — distinctness cannot tell content from an error page
+    2. .windows resolved to the Phase 3 placeholder, so the real screen sat underneath it
+    3. the fixture gave all 4 spots the same rule and station, so every track rendered
+       full-width — the gate would have passed on a render that could not show the one
+       property being graded
+    4. .background() painted a grey band floating in a white screen; the empty state also
+       floated to vertical centre against the vocabulary's top-alignment rule
+    5. AX5 truncated the time range to "09:42-..." — the END of every window, on the screen
+       whose whole job is the answer. Fixed with AnyLayout H->V at accessibility sizes.
+
+  FW-13 returned FALSE and was right: accent was filled on every .go row, three amber
+  masses on one screen, contradicting ux-behavior.md 15.4 ("the ONLY row whose bar is
+  filled in colorAccent") and the vocabulary's single-emphasis rule. Accent is now
+  position-1 only. Recorded as DV-02 in the vocabulary's new Decision Log.
+  FW-14 ok, with one documented deviation (DV-03): the score track does not route through
+  AppMotion.respecting, because that substitutes a 0.18s easeInOut and AC7 requires the bar
+  be SET instantly. A token's own named fallback beats the generic rule.
+
+  ⚠️ PROCESS: FW-13/14 are type:prompt. gate-run.sh reports them INCONCLUSIVE by design.
+  Under the standing no-subagent instruction they were applied by the main loop reading the
+  PNGs. Pixel basis obtained; reviewer INDEPENDENCE not. Dispatch @ui-reviewer to get it.
+
+STEP 5 next: the remaining edge ACs — AC3 boundary, AC5 permission, AC8 memory pressure,
+  AC9 outcome prompt, AC11 deep link. AC1/2/4/6/7/10/12 are covered.
 
 ## ACTIVE_CONTEXT_SLICES
 .claude/context/design-vocabulary.md — **the operative contract for every View from here on**
@@ -75,7 +102,7 @@ none
 
 ## LOOP BOUNDS
 MAX_TASK_ATTEMPTS 3 · MAX_GATE_RETRIES 2 · MAX_CONSECUTIVE_TASKS 8 · MAX_BUILD_FAILURES 3
-Consecutive tasks this run: 3 (F-003 STEP 3). Build failures: 1 (ISO8601DateFormatter is not
+Consecutive tasks this run: 4 (F-003 STEP 4). Build failures: 1 (ISO8601DateFormatter is not
 Sendable under strict concurrency — fixed with a DateFormatter rather than by asserting
 nonisolated(unsafe) over a guarantee the SDK declines to make). Test failures: 2, and BOTH
 were my test's arithmetic, not the parser — wrong epoch literal for 2026-08-11T12:00:00Z.
@@ -166,6 +193,14 @@ subagents and by compaction.
    FW-4 force-unwrap regex (false positive on `!x.isEmpty`, false negative on `)!`), and
    `security-scan.sh` scanning an unrelated app's binary from DerivedData.
 7. Simulator destinations **must include `OS=`** or they do not resolve on this machine.
+
+## GATE RESULTS — Phase 4, run 2026-08-11 22:40
+FW-1 ✅ · FW-3 ✅ **89% on Domain+ViewModel (1056/1182)** · FW-4 ✅ · FW-8 ✅ · FW-10 ✅
+FW-11 ✅ · FW-12 ✅ · **FW-16 ✅ windows** · plus 4 more = 12 passed, 0 failed.
+FW-13 · FW-14 ⊘ at the runner (type:prompt — a shell cannot decide them). Rubrics applied
+  by the main loop against the renders; verdicts in .claude/visual/windows/MANIFEST.md.
+  FW-13 returned false once and the fix is in this commit.
+**Phase 4 stays open — F-003 STEP 5 and F-004..F-010 remain.**
 
 ## GATE RESULTS — Phase 4, run 2026-08-11 20:15
 FW-1 ✅ · FW-3 ✅ **92% on Domain+ViewModel (705/762)** · FW-4 ✅ · FW-8 ✅ · FW-10 ✅

@@ -67,6 +67,18 @@ enum WindowStatus: String, Codable, Sendable {
 
 enum Verdict: String, Codable, Sendable {
     case go, marginal, skip
+
+    /// VoiceOver reads this. The visual encoding — weight, position and length
+    /// on a shared track — has no audible equivalent, so a row that announced
+    /// only its name and times would hide the answer from the users §19 is
+    /// written for.
+    var localizedDescription: String {
+        switch self {
+        case .go:       return String(localized: "verdict.go")
+        case .marginal: return String(localized: "verdict.marginal")
+        case .skip:     return String(localized: "verdict.skip")
+        }
+    }
 }
 
 enum WindowConfidence: String, Codable, Sendable {

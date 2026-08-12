@@ -86,3 +86,20 @@ extension View {
         font(AppFonts.title2).tracking(AppFonts.title2Tracking)
     }
 }
+
+/// Placeholder heights for skeleton rows.
+///
+/// A skeleton has no text to measure, so it needs a number — and a literal at
+/// the call site is exactly what FW-11 exists to stop. These are Dynamic-Type
+/// aware: `UIFont`'s preferred metrics move with the user's setting, so the
+/// skeleton keeps matching the content it stands in for instead of reflowing
+/// the moment real text arrives at AX3.
+enum AppFontMetrics {
+    static var headlineHeight: CGFloat {
+        UIFont.preferredFont(forTextStyle: .headline).lineHeight
+    }
+
+    static var footnoteHeight: CGFloat {
+        UIFont.preferredFont(forTextStyle: .footnote).lineHeight
+    }
+}

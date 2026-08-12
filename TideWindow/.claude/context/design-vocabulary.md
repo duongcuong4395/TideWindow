@@ -113,3 +113,14 @@ a source-only verdict is INCONCLUSIVE"). The reviewer's independence was not
 obtained; the pixel-based basis was. If an independent verdict is wanted, dispatch
 `@ui-reviewer` against `.claude/visual/phase-3.5/` with
 `.claude/gates/prompts/vocabulary-lock.md`.
+
+## Decision Log
+
+Appended by Phase 4 when this file and another document disagree, per the
+banner at the top: the disagreement is RECORDED, not reinterpreted.
+
+| # | Disagreement | Resolution | Date |
+|---|---|---|---|
+| DV-01 | `ux-behavior.md` §15.4 says the Windows rationale is "one line truncated". This file's Density section and rejection **R-7** say two lines, never one — R-7 was raised BY the Windows/A render, where a single line truncated "— data from 05:12" and deleted the staleness evidence the same row's confidence badge points at. | **This file wins**, as its banner specifies: two lines. `ux-behavior.md` predates the render. AP-05 (a numeral without its provenance) is the anti-pattern a one-line rationale walks into. Flagged for the PO to correct §15.4. | 2026-08-11 |
+| DV-02 | `ux-behavior.md` §15.4 says the top row is dominant "because it is the only row whose score bar is filled in `colorAccent`". The first Windows implementation filled accent for EVERY `.go` row. | **`ux-behavior.md` wins, and this file agrees with it** — the single-emphasis rule ("accent marks at most one control per screen") says the same thing from the other side. Three amber tracks were each legal alone and together spent the emphasis that makes the answer findable in ten seconds. Accent is now position-1 only; a second `.go` keeps its weight and its track length. Caught by FW-13 against the render, not by any grep. | 2026-08-11 |
+| DV-03 | The Motion section says "every spring passes through `AppMotion.respecting(_:reduceMotion:)`". `WindowRow`'s score track does not. | **Deviation accepted, narrowly.** `respecting` substitutes an `easeInOut` at `AppDuration.fast` — a shorter fill animation. E02-F02 AC7 and PRD §14's named fallback for `verdictReveal` both require the bar to be SET to its final width with no fill animation at all. The token's own specified fallback beats the generic one. Applies to `verdictReveal` only. | 2026-08-11 |

@@ -17,7 +17,26 @@ struct RankedWindow: Equatable, Sendable, Identifiable {
     let window: TideWindow
     let spotName: String
 
+    /// R-2.3.1: "Group visually by calendar day in the SPOT'S STATION time
+    /// zone, but the sort is global, not per-day."
+    ///
+    /// Carried on the row rather than read from the device at render time. A
+    /// user in California planning a spot in Maine would otherwise see windows
+    /// filed under the wrong day — and the day header is what tells them
+    /// whether a window is tomorrow morning or tonight.
+    let timeZoneIdentifier: String
+
     var id: UUID { window.id }
+
+    var timeZone: TimeZone {
+        TimeZone(identifier: timeZoneIdentifier) ?? .gmt
+    }
+
+    init(window: TideWindow, spotName: String, timeZoneIdentifier: String = "GMT") {
+        self.window = window
+        self.spotName = spotName
+        self.timeZoneIdentifier = timeZoneIdentifier
+    }
 }
 
 protocol RankingUseCase: Sendable {

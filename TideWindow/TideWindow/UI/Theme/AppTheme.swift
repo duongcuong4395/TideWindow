@@ -45,6 +45,13 @@ enum AppTheme {
     /// only filled region on the chart (AP-03).
     static let curveStroke: CGFloat = 1.5
 
+    /// The shared horizontal score track. 2pt, from the design vocabulary's
+    /// Density section — and the floor exists because R-2 rejected a 4pt x 52pt
+    /// VERTICAL gauge that rendered 82 and 74 as visually identical. A
+    /// horizontal track encodes score as LENGTH, where 2pt of thickness costs
+    /// nothing; a vertical one encodes it as height, where thinness destroys it.
+    static let scoreTrackHeight: CGFloat = 2
+
     /// Minimum interactive target on every control, including the scrub handle
     /// and the compass arc.
     static let minimumTapTarget: CGFloat = 44

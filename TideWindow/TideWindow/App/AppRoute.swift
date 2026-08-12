@@ -60,6 +60,15 @@ extension AppRoute {
         enum Detent: Equatable { case medium, large }
     }
 
+    /// The three tab roots. Navigating "to" one means showing that tab, never
+    /// stacking another copy of it on the tab it already is.
+    var isTabRoot: Bool {
+        switch self {
+        case .windows, .spots, .settings: return true
+        default: return false
+        }
+    }
+
     var presentation: Presentation {
         switch self {
         case .windows, .spots, .settings:

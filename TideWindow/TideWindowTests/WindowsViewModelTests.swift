@@ -43,6 +43,7 @@ struct WindowsViewModelTests {
             derivation: derivation,
             forecast: forecast,
             entitlement: MockEntitlementService(entitlement: .pro),
+            stationIndex: MockStationIndex(),
             clock: FixedClock(at: Self.epoch),
             fanOutBudget: budget
         )
@@ -133,6 +134,7 @@ struct WindowsViewModelTests {
             derivation: StubDerivation(),
             forecast: MockForecastRepository(),
             entitlement: MockEntitlementService(entitlement: .pro),
+            stationIndex: MockStationIndex(),
             clock: FixedClock(at: Self.epoch)
         )
 

@@ -30,12 +30,16 @@ final class AppDependencies {
 
     let spotRepository: any SpotRepository
     let ruleRepository: any RuleRepository
+    let tidePredictions: any TidePredictionRepository
+    let forecast: any ForecastRepository
 
     init(
         clock: any AppClock = SystemClock(),
         stationIndex: any StationIndex = BundledStationIndex(),
         spotRepository: any SpotRepository,
         ruleRepository: any RuleRepository,
+        tidePredictions: (any TidePredictionRepository)? = nil,
+        forecast: any ForecastRepository = MetNoForecastRepository(),
         entitlement: any EntitlementService = MockEntitlementService(entitlement: .pro),
         placeSearch: any PlaceSearchService = MapKitPlaceSearchService()
     ) {
@@ -43,6 +47,11 @@ final class AppDependencies {
         self.stationIndex = stationIndex
         self.spotRepository = spotRepository
         self.ruleRepository = ruleRepository
+        // The tide repository needs the station index for R-1.2.2's datum, so it
+        // cannot be a plain default argument — the index is a sibling property.
+        self.tidePredictions = tidePredictions
+            ?? CoOpsTidePredictionRepository(stationIndex: stationIndex)
+        self.forecast = forecast
         self.entitlement = entitlement
         self.placeSearch = placeSearch
     }
@@ -55,6 +64,18 @@ final class AppDependencies {
             ruleRepository: ruleRepository,
             entitlement: entitlement,
             placeSearch: placeSearch,
+            clock: clock
+        )
+    }
+
+    func makeWindowsViewModel() -> WindowsViewModel {
+        WindowsViewModel(
+            spotRepository: spotRepository,
+            ruleRepository: ruleRepository,
+            derivation: WindowDerivationService(predictions: tidePredictions, clock: clock),
+            forecast: forecast,
+            entitlement: entitlement,
+            stationIndex: stationIndex,
             clock: clock
         )
     }
@@ -80,6 +101,31 @@ final class AppDependencies {
         }
     }
 
+    #if DEBUG
+    /// A populated container for `-screen` launches (FW-16) and previews that
+    /// need content rather than an empty state. Deterministic throughout: fixed
+    /// clock, canned extremes, canned forecast — so a capture is comparable
+    /// against a baseline instead of drifting with the tide and the hour.
+    static func fixture(
+        at instant: Date = Date(timeIntervalSince1970: 1_786_000_000)
+    ) -> AppDependencies {
+        let spots = FixtureData.spots(from: instant)
+        let rules = FixtureData.rules(for: spots)
+        return AppDependencies(
+            clock: FixedClock(at: instant),
+            stationIndex: MockStationIndex(),
+            spotRepository: MockSpotRepository(spots: spots),
+            ruleRepository: MockRuleRepository(rules: rules),
+            tidePredictions: MockTidePredictionRepository(
+                extremes: MockTidePredictionRepository.oneDay(from: instant)
+            ),
+            forecast: MockForecastRepository(
+                samples: MockForecastRepository.calmDay(from: instant, hours: 48)
+            )
+        )
+    }
+    #endif
+
     /// Previews and visual-capture runs: deterministic clock so a rendered
     /// screen is identical across runs, which `ui-visual-capture.sh --baseline`
     /// / `--diff` depends on, and an in-memory repository so a capture can never
@@ -89,8 +135,11 @@ final class AppDependencies {
     ) -> AppDependencies {
         AppDependencies(
             clock: FixedClock(at: instant),
+            stationIndex: MockStationIndex(),
             spotRepository: MockSpotRepository(),
-            ruleRepository: MockRuleRepository()
+            ruleRepository: MockRuleRepository(),
+            tidePredictions: MockTidePredictionRepository(),
+            forecast: MockForecastRepository()
         )
     }
 }
