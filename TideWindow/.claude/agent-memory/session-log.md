@@ -344,3 +344,5 @@ State: ENDED | 19:34
 State: ENDED | 19:53
 State: ENDED | 20:06
 State: ENDED | 20:20
+
+⚠️  COMPACT_EVENT: 2026-08-13 20:20 — context compacted here
