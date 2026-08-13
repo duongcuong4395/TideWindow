@@ -643,3 +643,62 @@ container. The mock reimplements the identity rule rather than wrapping it, so
 testing only the mock would prove the test double behaves — which is not the
 thing that ships. Both are asked the same questions, including sub-second
 derivation drift.
+
+## AC12 RTL is VERIFIED — and the design is why nothing broke
+Closed 2026-08-12 with a real render, not an assertion.
+
+`ui-visual-capture.sh` has no RTL axis, so the capture was taken directly with
+`-AppleTextDirection YES -NSForceRightToLeftWritingDirection YES`. Evidence:
+`.claude/visual/windows-rtl/light-rtl.png` + its MANIFEST.
+
+All four AC12 clauses pass with NO code change:
+  · the score bar fills right-to-left (SwiftUI mirrors `ZStack(alignment:
+    .leading)`, so the encoding survives the flip)
+  · spot name and verdict lead from the right; the time range moves left
+  · the bearing is TEXT ("gust 9 kt from NW"), never a glyph
+  · monospaced times stay left-to-right inside a right-to-left row
+
+Worth recording WHY it passed rather than just that it did: the two things that
+usually break under RTL are a directional glyph and a hard-coded
+`.leading`/`.trailing` pair. AC12 itself forbids the first — and an unmirrored
+arrow under RTL points at the OPPOSITE compass bearing, which is a wrong answer,
+not a layout artefact. Building the compass as text
+(`WindowsViewModel.compass`) meant there was nothing to get wrong.
+
+NOT covered: Arabic STRINGS (no `ar` localization exists yet — Phase 6), and
+RTL at AX5. The LTR AX5 renders drove the `AnyLayout` fix; the RTL × AX5
+combination has not been seen.
+
+Framework gap left open deliberately: adding a 5th render to the capture matrix
+would disturb `--verify`'s "4 of 4" distinctness contract and its 7-verdict
+count. An opt-in `--rtl` mode writing to `.claude/visual/<Screen>-rtl/` is the
+right shape when a second screen needs it; one screen did not justify the risk
+late in a long run.
+
+## The ContextSlice advisory was crying wolf — 119 phantom "[REMOVED]" flags
+Found 2026-08-12. Present since the very first session (visible as deleted
+`prev/*.section` files in the opening `git status`) and ignored for days, which
+is the whole problem with alert fatigue.
+
+`.claude/context/.prd-snapshot/` is a DERIVED LOCAL CACHE:
+`scripts/lib/prd-slice-diff.sh` splits the PRD into per-section files and rolls
+`cur/ → prev/` on every PRD touch. **It was tracked in git** — 30 files.
+
+Two consequences:
+  · every roll churned 30 tracked files, so `git add -A` committed whatever
+    transient state happened to exist
+  · a checkout could restore a STALE `prev/`, after which the next diff reported
+    EVERY section as "[REMOVED]" — 30 at a time, and the unverified ledger grew
+    to 119 entries
+
+The advisory is meant to say "regenerate exactly this slice". Saying it about
+all 30 sections, session after session, means the one time it is right nobody
+reads it. It also produced actively WRONG guidance — "Section 14 → nfr-security"
+— the separate defect already logged above.
+
+Fixed by untracking it and adding it to `.gitignore`, exactly like DerivedData:
+the diff is only meaningful against the previous state of THIS working copy.
+
+Verified after the fix, including a negative control: first run rebuilds the
+baseline silently, second run says "no section content changed", and a real
+one-line edit to §8 was reported as exactly **1 section affected** — not 30.

@@ -1,8 +1,8 @@
 # CHECKPOINT — Session State
-> LAST_UPDATED: 2026-08-12 01:40:00
+> LAST_UPDATED: 2026-08-12 02:30:00
 
 ## CURRENT_POSITION
-PHASE: 4 | TASK_ID: F-003 | TASK_NAME: Rule-Based Scoring & Ranked Verdict | STATUS: 🔍 NEEDS_VERIFICATION (STEP 1-6 done; AC11 unblocked; AC12 RTL render unverified)
+PHASE: 4 | TASK_ID: F-003 | TASK_NAME: Rule-Based Scoring & Ranked Verdict | STATUS: 🔍 NEEDS_VERIFICATION (all 12 ACs covered; AC7/AC10 read in renders, not unit-tested)
 
 ## F-002 STATE
 STEP 1 Domain ✅ — TideWindowDerivation (R-2.1.1) + TideInterpolation (Fritsch–Carlson,
@@ -134,9 +134,22 @@ STEP 6 ✅ — window persistence, which unblocked AC11 AND is a hard prerequisi
   captures and never writes. All three outcomes verified distinct — PASS / FAIL (captured
   but unread) / INCONCLUSIVE (never captured).
 
-REMAINING on F-003 before DONE: AC12's RTL RENDER is unverified — the compass logic is
-  tested but ui-visual-capture.sh has no RTL axis, so "the score bar fills right to left"
-  has never been seen. AC7 and AC10 are implemented and read in renders, not unit-tested.
+STEP 7 ✅ — AC12 RTL VERIFIED against a real render (.claude/visual/windows-rtl/), taken
+  directly since the capture script has no RTL axis. All four clauses pass with NO code
+  change: the bar fills right-to-left, name/verdict lead from the right, the bearing is TEXT
+  not a glyph, and monospaced times stay LTR inside an RTL row. The reason it passed is worth
+  keeping: an unmirrored arrow under RTL points at the OPPOSITE bearing — a wrong answer, not
+  a layout artefact — and AC12 forbids the glyph, so there was nothing to get wrong.
+  Not covered: Arabic STRINGS (Phase 6) and RTL × AX5.
+
+  Also fixed the ContextSlice advisory, which had been crying wolf since session 1:
+  .claude/context/.prd-snapshot/ is a derived cache and was TRACKED IN GIT, so a checkout
+  could restore a stale prev/ and the next diff called every section "[REMOVED]" — 119 stale
+  flags at peak. Untracked + gitignored. Negative-controlled: a real one-line §8 edit now
+  reports exactly 1 section, not 30.
+
+REMAINING on F-003 before DONE: AC7 (reduce motion) and AC10 (scroll restore) are
+  implemented and READ IN RENDERS but not unit-tested. Both are View-state behaviours.
 
 NEXT: F-004 Live Activity (E03-F01) — now unblocked by window persistence.
 
@@ -151,7 +164,7 @@ none
 
 ## LOOP BOUNDS
 MAX_TASK_ATTEMPTS 3 · MAX_GATE_RETRIES 2 · MAX_CONSECUTIVE_TASKS 8 · MAX_BUILD_FAILURES 3
-Consecutive tasks this run: 6 (F-003 STEP 6). Build failures: 1 (ISO8601DateFormatter is not
+Consecutive tasks this run: 7 (F-003 STEP 7). Bound is 8 — F-004 is XL, so it starts fresh. Build failures: 1 (ISO8601DateFormatter is not
 Sendable under strict concurrency — fixed with a DateFormatter rather than by asserting
 nonisolated(unsafe) over a guarantee the SDK declines to make). Test failures: 2, and BOTH
 were my test's arithmetic, not the parser — wrong epoch literal for 2026-08-11T12:00:00Z.
