@@ -94,7 +94,7 @@ PHASE_ORDER: 1 → 2 → 2.5 → 3 → 3.5 → 4 → 5 → 6 → 7 → 8 → 9 �
 | F-002 | Tide Window Derivation (E02-F01) | P0 | M1 | 🔍 NEEDS_VERIFICATION | Domain/UseCases/{TideWindowDerivation,TideInterpolation,WindowDerivationService}.swift, Data/{Network/CoOpsRequest,Repositories/CoOpsTidePredictionRepository}.swift | context/features/e02-f01-tide-window-derivation.md | 2026-08-11 |
 | F-003 | Rule-Based Scoring & Ranked Verdict (E02-F02) | P0 | M1 | 🔍 NEEDS_VERIFICATION | - | context/features/e02-f02-rule-based-scoring-ranked-verdict.md | 2026-08-11 |
 | F-004 | Live Activity for the Armed Window (E03-F01) | P0 | M1 | 🔄 IN_PROGRESS (STEP 1-5) | - | context/features/e03-f01-live-activity-armed-window.md | - |
-| F-005 | Access Point Discovery (E01-F02) | P1 | M2 | ⏳ PENDING | - | context/features/e01-f02-access-point-discovery.md | - |
+| F-005 | Access Point Discovery (E01-F02) | P1 | M2 | 🔄 IN_PROGRESS (STEP 1-2: Overpass request + repository + mock, AC1/AC3/AC4/AC5 covered) | - | context/features/e01-f02-access-point-discovery.md | - |
 | F-006 | Window Detail & Tide Curve (E02-F03) | P1 | M2→M1 | 🔄 IN_PROGRESS (screen + curve + band built for F-004's CTA; scrubber polish and Tier 2 remain) | - | context/features/e02-f03-window-detail-tide-curve.md | - |
 | F-007 | Home & Lock Screen Widget (E03-F02) | P1 | M2 | ⏳ PENDING | - | context/features/e03-f02-home-lock-screen-widget.md | - |
 | F-008 | Custom Rule Editor (Pro) (E04-F01) | P1 | M2 | ⏳ PENDING | - | context/features/e04-f01-custom-rule-editor.md | - |

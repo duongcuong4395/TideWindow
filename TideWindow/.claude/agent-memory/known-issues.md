@@ -933,3 +933,65 @@ detected.
 Pattern: **a query whose filter excludes the state you are testing for is a
 guard that cannot fire.** Reading `armedWindow()` as "the window that was armed"
 rather than "windows currently in an armed state" is what made it look right.
+
+## E03-F01 AC12 needs a real Lock Screen — recorded as a MANUAL GATE
+2026-08-13. F-004 cannot be marked DONE without it.
+
+AC12 requires the Live Activity to mirror under RTL: the Lock Screen
+presentation swaps leading/trailing, the countdown uses the system's bidi and
+locale numerals, the Window Band fills right-to-left, and the compact Dynamic
+Island pair swaps sides.
+
+None of that is reachable from `ui-visual-capture.sh`. The Activity renders in
+the SYSTEM's process on a real Lock Screen or in the Dynamic Island — not inside
+the app, so `-screen <name>` cannot navigate to it and `simctl io screenshot`
+cannot photograph it. This is a different limitation from the app-side RTL check
+done for E02-F02 AC12, which WAS captured by forcing
+`-AppleTextDirection YES` on the app process.
+
+Options, in order of cost:
+  1. Xcode's Live Activity preview canvas (`#Preview(as: .content, using:)`)
+     with the RTL environment — a human reads it in Xcode.
+  2. A physical device with the system language set to Arabic.
+
+Recorded rather than claimed. Everything in the presentation that CAN be
+reasoned about statically was: the countdown is `Text(timerInterval:)` so the
+system owns bidi; the bearing is TEXT not an arrow glyph; the band uses a
+leading-aligned ZStack that SwiftUI mirrors. But none of that is evidence, and
+the whole point of FW-16 is that reasoning about a layout is not seeing it.
+
+## Overpass is the third API and the easiest to abuse by accident
+2026-08-13, F-005 STEP 1-2. Worth stating beside the other two.
+
+  · CO-OPS asks clients to space out load. Behavioural; enforced by a 250 ms
+    spacer actor.
+  · MET Norway REFUSES non-compliant requests with 403. Enforced by headers and
+    4-dp coordinates; a violation is loud and immediate.
+  · Overpass is VOLUNTEER-RUN and sheds load by QUEUING, not refusing. It will
+    not usually tell us we are wrong — it will get slower, for everyone.
+
+That last property makes the failure mode invisible from inside the app, which
+is why the discipline had to go somewhere observable:
+
+  · `out center`, never full geometry — a slipway drawn as a way has dozens of
+    nodes and the app renders ONE pin.
+  · A server-side `[timeout:25]` so Overpass can kill a runaway query rather
+    than us abandoning a long one.
+  · A 30 s client timeout, deliberately longer than the 4 s the other two get:
+    this is never on the critical path (ERR-OSM-001 degrades one section), and a
+    4 s timeout against a queuing instance would fail constantly and RETRY
+    constantly, which is precisely the load the policy asks us not to create.
+  · A 60 s backoff (AC3) armed by 429/504 **and** by the HTTP-200-with-a-remark
+    path — the same rate limit wearing a different hat.
+
+The 200-with-remark trap is the same shape as CO-OPS's HTTP-200-with-an-error-
+body: reading the status code alone turns AC3's ERROR state into AC1's EMPTY
+state, and tells the user "OpenStreetMap has nothing tagged near here" when the
+truth is "we were rate limited". That is a lie about the map, not a cosmetic
+mistake. My first implementation threw for it WITHOUT arming the backoff, so the
+app would have retried a load-shed instance immediately and forever.
+
+`StubURLProtocol` was written to make the backoff testable at all — the first
+version of that test asserted `rateLimitBackoff == 60`, which is true whether or
+not the backoff functions. Negative-controlled: removing the arming fails both
+tests, including the assertion that the second call issues NO request.

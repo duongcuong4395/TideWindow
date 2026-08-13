@@ -1,8 +1,8 @@
 # CHECKPOINT — Session State
-> LAST_UPDATED: 2026-08-13 09:55:00
+> LAST_UPDATED: 2026-08-13 10:45:00
 
 ## CURRENT_POSITION
-PHASE: 4 | TASK_ID: F-004 | TASK_NAME: Live Activity for the Armed Window | STATUS: IN_PROGRESS (STEP 1-6 done; AC1-AC11 covered, AC12 RTL render outstanding)
+PHASE: 4 | TASK_ID: F-005 | TASK_NAME: Access Point Discovery | STATUS: IN_PROGRESS (STEP 1-2: Overpass data layer)
 
 ## F-002 STATE
 STEP 1 Domain ✅ — TideWindowDerivation (R-2.1.1) + TideInterpolation (Fritsch–Carlson,
@@ -262,8 +262,30 @@ F-004 AC STATUS: AC1-AC11 covered. AC12 (RTL Live Activity render) NOT verified 
   Activity renders in the system's own process on a real Lock Screen, so the -screen capture
   harness cannot reach it. Needs a device or a widget preview; recorded, not claimed.
 
-NEXT: F-005 Access Point Discovery (P1/M2), or close out F-006's remaining scrubber polish
-  and Tier 2 content. F-004 cannot be marked DONE until AC12 has evidence.
+⛔ F-004 AC12 IS A MANUAL GATE. The Live Activity renders in the SYSTEM's process on a real
+  Lock Screen / Dynamic Island, so -screen cannot navigate to it and simctl cannot photograph
+  it. Needs Xcode's Live Activity preview canvas with an RTL environment, or a device set to
+  Arabic. Everything statically reasonable was done (system-owned countdown, textual bearing,
+  mirrored ZStack) — but reasoning about a layout is not seeing it, which is FW-16's point.
+  F-004 stays open on AC12 alone.
+
+## F-005 STATE (E01-F02 Access Point Discovery)
+STEP 1-2 ✅ — OverpassRequest + OverpassAccessPointRepository + mock. 15 new tests.
+  AC1 empty vs AC3 error kept DISTINCT — Overpass answers a rate-limited query with HTTP 200
+    and a "remark": reading the status alone shows "OpenStreetMap has nothing tagged near
+    here" when the truth is "we were rate limited". A lie about the map.
+  AC3 backoff 60 s, armed by 429/504 AND by the 200-with-remark path. My first version threw
+    for the remark WITHOUT arming it — the app would have retried a load-shed volunteer
+    instance immediately and forever.
+  AC4 sorts BEFORE capping at 20 — capping an unsorted list keeps whichever twenty Overpass
+    emitted first, which across 1.5 km is arbitrary.
+  AC5 attribution travels ON the datum (the entity already carried the field), so a View
+    cannot render a point without it.
+  Wrote StubURLProtocol so the backoff is TESTABLE — the first attempt asserted the constant,
+  which is true whether or not the backoff works. Negative-controlled.
+
+STEP 3-4 next: AccessPointSection on Spot Detail (§15.4 Tier 2, revealed on scroll) with the
+  empty/error/attribution states, then FW-16.
 
 ## ACTIVE_CONTEXT_SLICES
 .claude/context/design-vocabulary.md — **the operative contract for every View from here on**
@@ -276,7 +298,7 @@ none
 
 ## LOOP BOUNDS
 MAX_TASK_ATTEMPTS 3 · MAX_GATE_RETRIES 2 · MAX_CONSECUTIVE_TASKS 8 · MAX_BUILD_FAILURES 3
-Consecutive tasks this run: 2 (F-004 STEP 6). Build failures: 1 (ISO8601DateFormatter is not
+Consecutive tasks this run: 3 (F-005 STEP 1-2). Build failures: 1 (ISO8601DateFormatter is not
 Sendable under strict concurrency — fixed with a DateFormatter rather than by asserting
 nonisolated(unsafe) over a guarantee the SDK declines to make). Test failures: 2, and BOTH
 were my test's arithmetic, not the parser — wrong epoch literal for 2026-08-11T12:00:00Z.
