@@ -329,3 +329,5 @@ State: ENDED | 08:55
 [context-slice] TASK=F-006 SLICE=.claude/context/features/e02-f03-window-detail-tide-curve.md ACTION=read SLICE_LINES=      18 PRD_LINES=    1943
 State: ENDED | 18:45
 State: ENDED | 18:57
+
+⚠️  COMPACT_EVENT: 2026-08-13 18:57 — context compacted here
