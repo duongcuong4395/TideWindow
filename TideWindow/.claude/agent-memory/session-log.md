@@ -311,3 +311,5 @@ State: ENDED | 08:06
 [workflow-slice] PHASE=4 SLICE=docs/workflow/PHASE_4.md ACTION=reuse SLICE_LINES=158 MONOLITH_LINES=1932
 [context-slice] TASK=F-004 SLICE=.claude/context/features/e03-f01-live-activity-armed-window.md ACTION=read SLICE_LINES=      18 PRD_LINES=    1943
 State: ENDED | 08:19
+
+⚠️  COMPACT_EVENT: 2026-08-13 08:19 — context compacted here
