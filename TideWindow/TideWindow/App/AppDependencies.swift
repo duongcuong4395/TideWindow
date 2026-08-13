@@ -34,6 +34,8 @@ final class AppDependencies {
     let forecast: any ForecastRepository
     let outcomes: any OutcomeRepository
     let windows: any WindowRepository
+    let liveActivities: any LiveActivityCoordinating
+    let notifications: any NotificationScheduling
 
     init(
         clock: any AppClock = SystemClock(),
@@ -44,6 +46,8 @@ final class AppDependencies {
         forecast: any ForecastRepository = MetNoForecastRepository(),
         outcomes: any OutcomeRepository = MockOutcomeRepository(),
         windows: any WindowRepository = MockWindowRepository(),
+        liveActivities: any LiveActivityCoordinating = LiveActivityCoordinator(),
+        notifications: any NotificationScheduling = UserNotificationScheduler(),
         entitlement: any EntitlementService = MockEntitlementService(entitlement: .pro),
         placeSearch: any PlaceSearchService = MapKitPlaceSearchService()
     ) {
@@ -58,8 +62,18 @@ final class AppDependencies {
         self.forecast = forecast
         self.outcomes = outcomes
         self.windows = windows
+        self.liveActivities = liveActivities
+        self.notifications = notifications
         self.entitlement = entitlement
         self.placeSearch = placeSearch
+    }
+
+    func makeArmWindowViewModel() -> ArmWindowViewModel {
+        ArmWindowViewModel(
+            windows: windows, spots: spotRepository,
+            activities: liveActivities, notifications: notifications,
+            entitlement: entitlement, stationIndex: stationIndex, clock: clock
+        )
     }
 
     func makeOutcomeViewModel(windowId: UUID, scoreAtArm: Int) -> OutcomeViewModel {
@@ -137,7 +151,9 @@ final class AppDependencies {
             ),
             forecast: MockForecastRepository(
                 samples: MockForecastRepository.calmDay(from: instant, hours: 48)
-            )
+            ),
+            liveActivities: MockLiveActivityCoordinator(),
+            notifications: MockNotificationScheduler(authorized: true)
         )
     }
     #endif
@@ -155,7 +171,9 @@ final class AppDependencies {
             spotRepository: MockSpotRepository(),
             ruleRepository: MockRuleRepository(),
             tidePredictions: MockTidePredictionRepository(),
-            forecast: MockForecastRepository()
+            forecast: MockForecastRepository(),
+            liveActivities: MockLiveActivityCoordinator(),
+            notifications: MockNotificationScheduler()
         )
     }
 }

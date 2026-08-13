@@ -30,7 +30,10 @@ actor MockLiveActivityCoordinator: LiveActivityCoordinating {
 
     private(set) var events: [Event] = []
 
-    private(set) var started: [(windowId: UUID, spotName: String, activity: ActivityWindow)] = []
+    private(set) var started: [(
+        windowId: UUID, spotName: String, activity: ActivityWindow,
+        scoreAtArm: Int, datum: String
+    )] = []
     private(set) var ended: [(windowId: UUID, immediately: Bool)] = []
     private(set) var running: [UUID] = []
 
@@ -47,9 +50,12 @@ actor MockLiveActivityCoordinator: LiveActivityCoordinating {
     func setEnabled(_ value: Bool) { enabled = value }
     func setError(_ error: AppError?) { errorToThrow = error }
 
-    func start(windowId: UUID, spotName: String, activity: ActivityWindow) async throws {
+    func start(
+        windowId: UUID, spotName: String, activity: ActivityWindow,
+        scoreAtArm: Int, datum: String
+    ) async throws {
         if let errorToThrow { throw errorToThrow }
-        started.append((windowId, spotName, activity))
+        started.append((windowId, spotName, activity, scoreAtArm, datum))
         events.append(.started(windowId))
         running.append(windowId)
     }

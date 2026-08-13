@@ -1,8 +1,8 @@
 # CHECKPOINT — Session State
-> LAST_UPDATED: 2026-08-12 04:10:00
+> LAST_UPDATED: 2026-08-12 05:05:00
 
 ## CURRENT_POSITION
-PHASE: 4 | TASK_ID: F-004 | TASK_NAME: Live Activity for the Armed Window | STATUS: IN_PROGRESS (STEP 1-3 done: domain, data seams, arm flow ViewModel)
+PHASE: 4 | TASK_ID: F-004 | TASK_NAME: Live Activity for the Armed Window | STATUS: IN_PROGRESS (STEP 1-4 done: widget extension builds, installs and embeds)
 
 ## F-002 STATE
 STEP 1 Domain ✅ — TideWindowDerivation (R-2.1.1) + TideInterpolation (Fritsch–Carlson,
@@ -192,10 +192,31 @@ STEP 3 ✅ — ArmWindowViewModel. The four side effects and, critically, their 
   event log; negative-controlled by inverting the ViewModel. See known-issues for the general
   rule: an AC saying "before"/"then"/"at no instant" cannot be verified from end state.
 
-STEP 4-5 next: the WIDGET EXTENSION target — a project.yml change, NSSupportsLiveActivities,
-  and the real ActivityKit LiveActivityCoordinator — plus the Lock Screen and three Dynamic
-  Island presentations. That is where this stops being ordinary app code, and where the
-  disabled code signing (project.yml, "PHASE 9 MUST REVERSE") may first bite.
+STEP 4 ✅ — the widget extension. project.yml target (app-extension, embed: true), shared
+  TideWindowActivityAttributes compiled into BOTH targets, NSSupportsLiveActivities in the
+  app Info.plist, the real ActivityKit LiveActivityCoordinator, and the Lock Screen plus all
+  three Dynamic Island presentations.
+  Code signing being OFF did NOT bite — an app-extension builds and embeds unsigned for the
+  simulator. Phase 9 still has to reverse it for the archive.
+  HIG-03 shaped the presentations: no Button, no bordered label, no chevron — nothing that
+  RESEMBLES a control, since none is pressable. The whole presentation is the tap target and
+  it lands on tidewindow://window/{id}.
+  The band is TimelineView(.periodic), not withAnimation: the extension is not running
+  continuously, so an animation would freeze the moment the process suspends. AC7's
+  reduce-motion fallback (discrete steps) is therefore the DEFAULT and the 1 s cadence is the
+  enhancement.
+
+⚠️ TWO defects caught in this step, both logged:
+  1. BUILD SUCCEEDED on an app that could not INSTALL — the extension Info.plist lacked
+     CFBundleExecutable, and installd refuses the whole APP for it. Nothing in the compile
+     stage reads that key; the UI test launch is what caught it.
+  2. I hardcoded scoreAtArm: 0 and datum: "MLLW" into the Activity attributes. Zero is not a
+     frozen score, and Great Lakes stations publish LWD — a hardcoded datum puts a WRONG
+     datum next to a RIGHT height (AP-05). Protocol widened; both now plumbed and asserted.
+
+STEP 5 next: the in-app arm surface — the "Arm Window" CTA on Spot Detail with the AC5
+  pre-prompt sheet and the AC4 confirmationDialog — and FW-16 on it. NOTE: Spot Detail does
+  not exist yet (it is F-005's screen), so the arm UI needs that screen or a temporary host.
 
 ## ACTIVE_CONTEXT_SLICES
 .claude/context/design-vocabulary.md — **the operative contract for every View from here on**
@@ -208,7 +229,7 @@ none
 
 ## LOOP BOUNDS
 MAX_TASK_ATTEMPTS 3 · MAX_GATE_RETRIES 2 · MAX_CONSECUTIVE_TASKS 8 · MAX_BUILD_FAILURES 3
-Consecutive tasks this run: 2 (F-004 STEP 3). Build failures: 1 (ISO8601DateFormatter is not
+Consecutive tasks this run: 3 (F-004 STEP 4). Build failures: 1 (ISO8601DateFormatter is not
 Sendable under strict concurrency — fixed with a DateFormatter rather than by asserting
 nonisolated(unsafe) over a guarantee the SDK declines to make). Test failures: 2, and BOTH
 were my test's arithmetic, not the parser — wrong epoch literal for 2026-08-11T12:00:00Z.

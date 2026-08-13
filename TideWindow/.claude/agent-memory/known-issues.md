@@ -761,3 +761,118 @@ that the other assertions were never covering this.
 **General rule worth carrying:** if an AC says "before", "then", or "at no
 instant", a test that inspects only END STATE cannot verify it. Record the
 sequence.
+
+## "BUILD SUCCEEDED" on an app that cannot be INSTALLED
+Found 2026-08-12, F-004 STEP 4, adding the widget extension.
+
+My first `TideWindowWidget/Info.plist` omitted `CFBundleExecutable` and
+`CFBundlePackageType`. The extension compiled, the app compiled, the extension
+embedded, and `xcodebuild build` printed **BUILD SUCCEEDED**. Then:
+
+    App installation failed: Unable to Install "TideWindow"
+    Bundle .../PlugIns/TideWindowWidget.appex has missing or invalid
+    CFBundleExecutable in its Info.plist
+
+The whole APP is refused because of one key in an EXTENSION's plist. Nothing in
+the compile stage looks at it.
+
+Two things worth keeping:
+
+1. **A green build says nothing about installability.** The Phase 4 gate set is
+   compile-and-test shaped; what caught this was the UI test trying to launch
+   the app, and `gate-run.sh --phase 4` reporting FW-3 FAIL for a reason that
+   had nothing to do with coverage. Had the suite been unit-tests-only, this
+   would have shipped to the first device run.
+2. It is the same shape as the `.appex` bundle-id and the missing
+   `NSSupportsLiveActivities`: extension configuration fails at INSTALL or
+   RUNTIME, never at compile. The remaining ones on this feature — the App
+   Group, the entitlement — will land the same way.
+
+Fixed with both keys set from build settings (`$(EXECUTABLE_NAME)`,
+`$(PRODUCT_BUNDLE_PACKAGE_TYPE)`) rather than literals.
+
+## I hardcoded two values into the Live Activity and caught it before commit
+Found 2026-08-12, F-004 STEP 4.
+
+`LiveActivityCoordinator.start(...)` took only `windowId`, `spotName` and the
+computed `ActivityWindow`, so building `TideWindowActivityAttributes` I filled
+the two remaining fields with literals:
+
+    scoreAtArm: 0,
+    datum: "MLLW"
+
+Both are wrong in a way no test would have caught, because no test looked:
+
+  · `scoreAtArm: 0` — §22 and R-3.1.1 both rely on the score being FROZEN at arm
+    time. Zero is not frozen, it is absent, and the Lock Screen would have shown
+    a window the user armed at 82 as a 0.
+  · `datum: "MLLW"` — R-1.2.2 says the datum comes from the STATION, and Great
+    Lakes stations publish **LWD**. AP-05 treats a numeral without correct
+    provenance as worse than no numeral. The Live Activity displays a height, so
+    the rule applies there too — a hardcoded datum puts a WRONG datum next to a
+    RIGHT height.
+
+Fixed by widening the protocol to carry both, plumbing `scoreAtArm` from the
+window and `datum` from the station via `StationIndex` (the same pattern the
+Windows ledger already uses for the station time zone), and asserting both in
+`armDoesAllThree`.
+
+Pattern: **a placeholder that compiles is more dangerous than one that does
+not.** Both of these were plausible-looking constants in a struct literal, and
+the process boundary meant no existing test could see them.
+
+## Every screen this session has needed an AnyLayout H→V at accessibility sizes
+Pattern entry, after the third occurrence. 2026-08-12.
+
+  · Windows ledger — the time range truncated to "09:42–…", deleting the END of
+    every window. A window IS a span.
+  · Outcome prompt — every option truncated ("Better than sc…") on a
+    four-option question, plus the title pushed off the top and Skip clipped.
+  · Spot Detail — the readouts truncated to "… m…" and "… sc…", deleting the
+    height and the score, which are the two numbers that screen exists to show.
+
+Three different screens, three different `HStack`s, same failure: a horizontal
+row of two-to-three text columns is correct at every non-accessibility size and
+destroys content at AX5. `lineLimit(1)` on a value is ordinarily right and is
+exactly what does the damage.
+
+The fix each time was the same shape:
+
+    let layout = dynamicTypeSize.isAccessibilitySize
+        ? AnyLayout(VStackLayout(alignment: .leading, spacing: …))
+        : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: …))
+
+`AnyLayout` rather than two branches returning different trees, so the row keeps
+its identity across the switch and a Dynamic Type change re-lays-out instead of
+tearing down.
+
+**No mechanical gate catches this.** FW-11 checks tokens, FW-12 checks tap
+targets, FW-10 checks copy — every one of them passed on all three screens. Only
+the AX5 render caught it, every time. UX-6's ACCESSIBILITY_XXL row is the
+requirement; FW-16's AX5 capture is the only thing that enforces it.
+
+Worth doing at Phase 6: sweep every remaining `HStack` that pairs a value with a
+unit or a label and apply the switch pre-emptively, rather than finding each one
+a render at a time.
+
+## Opacity was the wrong lever — three renders to find it
+2026-08-12, Spot Detail (the Signature Moment).
+
+The vocabulary's binding test for this screen is "the Window Band must be the
+brightest element present", and it separately records that the prototype
+rendered "the band and the Arm CTA as two competing amber masses".
+
+I tried to satisfy the binding test by raising the band's fill opacity:
+0.30 → 0.55 → 0.85. Each step was defensible reasoning toward the stated goal.
+The third made it **worse in the precise way the vocabulary warned about**: at
+0.85 the band and the accent-filled CTA became the same solid amber — two
+competing masses, exactly the recorded failure.
+
+The lever was the HUE, not the opacity. The Arm CTA is now filled in
+`colorPrimary`; the accent belongs to the band alone on this screen. Filled, so
+UX-3 still holds. Recorded as DV-04.
+
+**Generalisable:** when a target is stated as a comparison ("X must be brighter
+than everything else"), pushing X is only one of two moves, and pushing X can
+converge on the failure state. The render is what distinguished them — the
+reasoning at each step read as sound.

@@ -57,6 +57,7 @@ struct ArmWindowViewModelTests {
             activities: activities,
             notifications: notifications,
             entitlement: MockEntitlementService(entitlement: entitlement),
+            stationIndex: MockStationIndex(),
             clock: FixedClock(at: Self.epoch)
         )
         return (sut, repository, activities, notifications)
@@ -76,6 +77,13 @@ struct ArmWindowViewModelTests {
         #expect(await activities.started.count == 1)
         #expect(await activities.started.first?.spotName == "Bodega Head")
         #expect(sut.liveActivityNotice == nil)
+
+        // R-1.2.2 / AP-05: the Lock Screen shows a height, so it must carry the
+        // datum — and from the STATION, never a hardcoded "MLLW". The first
+        // version of the coordinator hardcoded both this and scoreAtArm.
+        let started = try #require(await activities.started.first)
+        #expect(started.scoreAtArm == w.score, "frozen at arm time, not recomputed")
+        #expect(started.datum.isEmpty == false, "a height without its datum is AP-05")
     }
 
     /// R-3.1.1: the Activity's start comes from `ArmWindowUseCase`, so the 8 h

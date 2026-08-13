@@ -35,3 +35,4 @@ Unit: —%   Integration: —%   UI: —%
 - AddSpotViewModel
 - WindowsViewModel
 - ArmWindowViewModel
+- SpotDetailViewModel

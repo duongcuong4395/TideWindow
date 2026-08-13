@@ -88,10 +88,18 @@ protocol LiveActivityCoordinating: Sendable {
     /// Settings" — the app does not treat a user preference as an error it caused.
     var areActivitiesEnabled: Bool { get async }
 
+    /// - Parameters:
+    ///   - scoreAtArm: FROZEN at arm time. R-3.1.1 and §22 both depend on it not
+    ///     moving — a number that silently changed on the Lock Screen would
+    ///     undermine the decision the user already made on it.
+    ///   - datum: "MLLW", or "LWD" on the Great Lakes. R-1.2.2 and AP-05 forbid
+    ///     showing a height without its datum, and that rule does not stop at
+    ///     the app's process boundary — the Lock Screen shows a height.
     /// - Throws: `AppError.liveActivityUnavailable(reason:)` when the system
     ///   refuses the request. The caller keeps the window armed regardless.
     func start(
-        windowId: UUID, spotName: String, activity: ActivityWindow
+        windowId: UUID, spotName: String, activity: ActivityWindow,
+        scoreAtArm: Int, datum: String
     ) async throws
 
     /// R-3.1.2. `immediately` is the disarm path — no 15-minute tail, because

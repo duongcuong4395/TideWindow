@@ -44,6 +44,9 @@ final class ArmWindowViewModel {
     private let activities: any LiveActivityCoordinating
     private let notifications: any NotificationScheduling
     private let entitlement: any EntitlementService
+    /// Only for the station's DATUM, which R-1.2.2 says must accompany any
+    /// displayed height — and the Lock Screen displays one.
+    private let stationIndex: any StationIndex
     private let clock: any AppClock
 
     /// R-3.1.1 uses `UserSettings.armLeadMinutes`. No settings screen exists
@@ -62,6 +65,7 @@ final class ArmWindowViewModel {
         activities: any LiveActivityCoordinating,
         notifications: any NotificationScheduling,
         entitlement: any EntitlementService,
+        stationIndex: any StationIndex,
         clock: any AppClock = SystemClock(),
         armLeadMinutes: Int = 60
     ) {
@@ -70,6 +74,7 @@ final class ArmWindowViewModel {
         self.activities = activities
         self.notifications = notifications
         self.entitlement = entitlement
+        self.stationIndex = stationIndex
         self.clock = clock
         self.armLeadMinutes = armLeadMinutes
     }
@@ -196,7 +201,11 @@ final class ArmWindowViewModel {
         }
 
         do {
-            try await activities.start(windowId: window.id, spotName: name, activity: activity)
+            try await activities.start(
+                windowId: window.id, spotName: name, activity: activity,
+                // FROZEN at arm time, and the datum travels with the height.
+                scoreAtArm: window.score, datum: await datum(forSpot: window.spotId)
+            )
         } catch let error as AppError {
             liveActivityNotice = error
         } catch {
@@ -247,6 +256,17 @@ final class ArmWindowViewModel {
     }
 
     // MARK: - Helpers
+
+    /// R-1.2.2: never hardcoded. Great Lakes stations publish LWD, and an
+    /// "MLLW" literal would put a wrong datum next to a right height — which
+    /// AP-05 treats as worse than showing no height at all.
+    private func datum(forSpot spotId: UUID) async -> String {
+        guard let spot = try? await spots.fetch(id: spotId),
+              let stationId = spot.stationId,
+              let station = try? await stationIndex.station(id: stationId)
+        else { return "" }
+        return station.datum
+    }
 
     private func spotName(for spotId: UUID?) async -> String? {
         guard let spotId else { return nil }

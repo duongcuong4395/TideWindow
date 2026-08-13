@@ -96,6 +96,44 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         ENABLE_PREVIEWS: YES
+    dependencies:
+      # Embeds the extension in the app bundle. Without this the target builds
+      # and the Live Activity is simply absent at runtime — the failure is
+      # invisible until someone arms a window on a device.
+      - target: TideWindowWidget
+        embed: true
+
+  # ── Widget extension — the Live Activity (E03-F01) ──────────────────────
+  #
+  # A SEPARATE PROCESS with its own binary, so it compiles only what it needs:
+  # its own sources, the shared ActivityAttributes, and the asset catalog (the
+  # extension resolves colorAccent/colorWarning from its OWN bundle — a Color
+  # by name that is not in this target renders as a system default and the
+  # accent silently disappears from the Lock Screen).
+  #
+  # AC8 notes the extension is unaffected by an app memory warning precisely
+  # because of this boundary. The cost is that nothing here can reach AppTheme
+  # or any Domain type.
+  TideWindowWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: TideWindowWidget
+        excludes:
+          - "**/*.md"
+          - "**/.DS_Store"
+      # Compiled into BOTH targets. Self-contained by construction — Foundation
+      # and ActivityKit only.
+      - path: TideWindow/Activity/TideWindowActivityAttributes.swift
+      - path: TideWindow/Resources/Assets.xcassets
+    settings:
+      base:
+        INFOPLIST_FILE: TideWindowWidget/Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: com.CuongDD.TideWindow.Widget
+        PRODUCT_NAME: TideWindowWidget
+        SKIP_INSTALL: YES
+        # WidgetKit extensions are SwiftUI-only and have no UIKit entry point.
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
 
   TideWindowTests:
     type: bundle.unit-test
@@ -124,6 +162,7 @@ schemes:
     build:
       targets:
         TideWindow: all
+        TideWindowWidget: all
         TideWindowTests: [test]
         TideWindowUITests: [test]
     test:
