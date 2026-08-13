@@ -28,7 +28,15 @@ struct SecondaryButtonStyle: ButtonStyle {
             .padding(.vertical, Spacing.l)
             .surfaceTier(.raised)
             .opacity(isEnabled ? 1.0 : 0.38)
-            .scaleEffect(configuration.isPressed ? 0.98 : 1.0)
+            // AC7 (E03-F01): "no bounce or scale animation occurs anywhere in
+            // the arm flow" under reduce motion — and the same is right for
+            // every other button, so it is fixed at the style.
+            //
+            // `AppMotion.respecting` alone does NOT satisfy that: it swaps the
+            // animation CURVE and the scale still happens, just eased
+            // differently. A user who asked for no motion still got a moving
+            // button. The value itself has to stop changing.
+            .scaleEffect(reduceMotion ? 1.0 : (configuration.isPressed ? 0.98 : 1.0))
             .animation(
                 AppMotion.respecting(AppMotion.buttonPress, reduceMotion: reduceMotion),
                 value: configuration.isPressed

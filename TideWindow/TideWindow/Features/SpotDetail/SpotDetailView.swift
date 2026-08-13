@@ -83,6 +83,8 @@ struct SpotDetailView: View {
             curve(loaded)
             readouts(loaded)
             if let notice = arm?.liveActivityNotice { liveActivityNotice(notice) }
+            if let lead = arm?.clampedLeadMinutes { clampFootnote(lead) }
+            if arm?.invalidatedNotice != nil { invalidatedFootnote }
             // §15.4 says "pinned below the CURVE", and that is literal: directly
             // under the chart group, not floated to the bottom of the screen.
             //
@@ -249,6 +251,33 @@ struct SpotDetailView: View {
                     .frame(minHeight: AppTheme.minimumTapTarget)
             }
         }
+    }
+
+    /// AC3: "the app shows a `.footnote` 'Live Activity starts 5 hours before
+    /// the window'". FIVE — the actual lead after R-3.1.1's eight-hour cap, not
+    /// the three the user configured. Telling them the setting would be telling
+    /// them they have less warning than they do.
+    private func clampFootnote(_ leadMinutes: Int) -> some View {
+        Text(
+            String(
+                format: String(localized: "spot_detail.activity_start.format"),
+                Duration.seconds(leadMinutes * 60)
+                    .formatted(.units(allowed: [.hours, .minutes], width: .wide))
+            )
+        )
+        .font(AppFonts.footnote)
+        .foregroundStyle(AppColors.textSecondary)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// AC9. Not an `errorShake` and not a `.error` haptic: the user did not
+    /// cause this, and their rule edit succeeded. It is a consequence they are
+    /// entitled to know about, not a failure.
+    private var invalidatedFootnote: some View {
+        Text(String(localized: "arm.invalidated"))
+            .font(AppFonts.footnote)
+            .foregroundStyle(AppColors.warning)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private func armButton(_ loaded: SpotDetailContent) -> some View {

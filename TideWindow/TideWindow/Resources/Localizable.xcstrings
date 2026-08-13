@@ -1453,6 +1453,18 @@
           }
         }
       }
+    },
+    "arm.invalidated": {
+      "extractionState": "manual",
+      "comment": "E03-F01 AC9. The armed window stopped deriving after a rule change; the Activity was ended. The user is told rather than left with a countdown that silently vanished.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your armed window changed with the new rule, so it was disarmed. Pick another when you're ready."
+          }
+        }
+      }
     }
   }
 }

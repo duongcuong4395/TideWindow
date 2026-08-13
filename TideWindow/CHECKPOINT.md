@@ -1,8 +1,8 @@
 # CHECKPOINT — Session State
-> LAST_UPDATED: 2026-08-13 09:00:00
+> LAST_UPDATED: 2026-08-13 09:55:00
 
 ## CURRENT_POSITION
-PHASE: 4 | TASK_ID: F-004 | TASK_NAME: Live Activity for the Armed Window | STATUS: IN_PROGRESS (STEP 1-5 done: Spot Detail built, FW-16 PASSED, arm CTA hosted)
+PHASE: 4 | TASK_ID: F-004 | TASK_NAME: Live Activity for the Armed Window | STATUS: IN_PROGRESS (STEP 1-6 done; AC1-AC11 covered, AC12 RTL render outstanding)
 
 ## F-002 STATE
 STEP 1 Domain ✅ — TideWindowDerivation (R-2.1.1) + TideInterpolation (Fritsch–Carlson,
@@ -246,9 +246,24 @@ STEP 5 ✅ — Spot Detail, which HOSTS the arm CTA. Built after asking: §15.4 
        THIRD screen this session needing an AnyLayout H→V at accessibility sizes — logged as
        a pattern, with a Phase 6 sweep recommended.
 
-STEP 6 next: F-004's remaining ACs now that the CTA is hosted — AC3's footnote, AC7's in-app
-  reduce-motion confirmation, AC9's rule-edit disarm — then F-004 closes. F-006 keeps the
-  tide-curve scrubber polish and Tier 2 content.
+STEP 6 ✅ — F-004's remaining ACs.
+  AC3: the clamp footnote reports the ACTUAL lead after the 8 h cap (2 h from a 3 h request
+    on a 6 h window), not the configured one. Shown only when the cap actually bit.
+  AC7: fixed a defect that affected EVERY BUTTON IN THE APP — see known-issues.
+    AppMotion.respecting only swaps the animation CURVE; the scaleEffect value still changed,
+    so reduce-motion users were still getting a moving button. Now the VALUE is gated.
+  AC9: disarmIfInvalidated() ends the Activity, cancels the lead and tells the user when a
+    voided window is detected — and deliberately does NOT auto-re-arm onto another window.
+    My first version guarded on armedWindow()?.status == .voided, which CANNOT FIRE because
+    that query filters to .armed/.running by definition. Negative-controlled.
+  244 tests in 31 suites. Coverage 82%.
+
+F-004 AC STATUS: AC1-AC11 covered. AC12 (RTL Live Activity render) NOT verified — the
+  Activity renders in the system's own process on a real Lock Screen, so the -screen capture
+  harness cannot reach it. Needs a device or a widget preview; recorded, not claimed.
+
+NEXT: F-005 Access Point Discovery (P1/M2), or close out F-006's remaining scrubber polish
+  and Tier 2 content. F-004 cannot be marked DONE until AC12 has evidence.
 
 ## ACTIVE_CONTEXT_SLICES
 .claude/context/design-vocabulary.md — **the operative contract for every View from here on**
@@ -261,7 +276,7 @@ none
 
 ## LOOP BOUNDS
 MAX_TASK_ATTEMPTS 3 · MAX_GATE_RETRIES 2 · MAX_CONSECUTIVE_TASKS 8 · MAX_BUILD_FAILURES 3
-Consecutive tasks this run: 1 (F-004 STEP 5) — new run after a sandbox outage. Build failures: 1 (ISO8601DateFormatter is not
+Consecutive tasks this run: 2 (F-004 STEP 6). Build failures: 1 (ISO8601DateFormatter is not
 Sendable under strict concurrency — fixed with a DateFormatter rather than by asserting
 nonisolated(unsafe) over a guarantee the SDK declines to make). Test failures: 2, and BOTH
 were my test's arithmetic, not the parser — wrong epoch literal for 2026-08-11T12:00:00Z.

@@ -876,3 +876,60 @@ UX-3 still holds. Recorded as DV-04.
 than everything else"), pushing X is only one of two moves, and pushing X can
 converge on the failure state. The render is what distinguished them — the
 reasoning at each step read as sound.
+
+## `AppMotion.respecting` does not stop a scale — it only changes its curve
+Found 2026-08-13, F-004 STEP 6, while implementing AC7. App-wide.
+
+`PrimaryButtonStyle` and `SecondaryButtonStyle` both did:
+
+    .scaleEffect(configuration.isPressed ? 0.98 : 1.0)
+    .animation(AppMotion.respecting(AppMotion.buttonPress, reduceMotion: reduceMotion),
+               value: configuration.isPressed)
+
+That LOOKS like it honours reduce motion, and it is exactly the pattern
+`swift-patterns.md` Pattern 7 prescribes. But `respecting` returns an
+`easeInOut(duration: AppDuration.fast)` when reduce motion is on — it swaps the
+CURVE. The `scaleEffect` value still changes from 1.0 to 0.98, so **the button
+still moves**; it just eases differently.
+
+E03-F01 AC7 is explicit: "no bounce or scale animation occurs anywhere in the
+arm flow". A user who asked for no motion was getting motion on every button in
+the app, and the code read as compliant.
+
+Fixed at the styles, not at the call site, because it is wrong everywhere:
+
+    .scaleEffect(reduceMotion ? 1.0 : (configuration.isPressed ? 0.98 : 1.0))
+
+**Same shape as DV-03** (the score track, where `respecting`'s substitute
+animation contradicted §14's named fallback for `verdictReveal`). The general
+lesson is worth stating once: *`respecting` decides HOW something animates, never
+WHETHER it animates.* Any AC phrased as "no X occurs" needs the VALUE gated, not
+the animation.
+
+Worth a Phase 6 sweep: every `scaleEffect`/`offset`/`rotationEffect` whose only
+reduce-motion handling is `AppMotion.respecting`.
+
+## A guard that could not fire: `armedWindow()` never returns a voided window
+Found 2026-08-13, F-004 STEP 6, before it was tested.
+
+AC9 requires that when a rule edit voids the armed window, the app disarms it,
+ends the Activity and tells the user. My first implementation:
+
+    guard let armed = try? await windows.armedWindow(),
+          armed.status == .voided else { return }
+
+`WindowRepository.armedWindow()` filters to `.armed` / `.running` **by
+definition**. A `.voided` window is precisely the one it can never return, so
+the guard was unreachable and `disarmIfInvalidated()` was a no-op that compiled,
+read correctly, and did nothing.
+
+Fixed by looking the window up by the id the view model actually armed, which is
+state it already holds. Negative-controlled: restoring the `armedWindow()`
+version fails four assertions in "A voided armed window is disarmed and the user
+is told", and a dedicated test now pins the trap explicitly — it asserts that
+`armedWindow()` returns nil in that state AND that the invalidation is still
+detected.
+
+Pattern: **a query whose filter excludes the state you are testing for is a
+guard that cannot fire.** Reading `armedWindow()` as "the window that was armed"
+rather than "windows currently in an armed state" is what made it look right.

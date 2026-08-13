@@ -34,6 +34,18 @@ final class ArmWindowViewModel {
     /// this and the arm did not fail.
     private(set) var liveActivityNotice: AppError?
 
+    /// AC3: set when R-3.1.1's eight-hour cap moved the Activity's start later
+    /// than the user's lead time asked for. Carries the ACTUAL lead in minutes,
+    /// so the footnote can state what the user will really get rather than what
+    /// they configured.
+    private(set) var clampedLeadMinutes: Int?
+
+    /// AC9: the armed window stopped deriving — a rule edit changed the spans it
+    /// was computed from, so §9.2 voids it. The Activity is ended and the user
+    /// is TOLD, because a countdown vanishing from the Lock Screen with no
+    /// explanation is indistinguishable from the app losing their commitment.
+    private(set) var invalidatedNotice: AppError?
+
     private(set) var isArming = false
     private(set) var armedWindowId: UUID?
 
@@ -180,6 +192,12 @@ final class ArmWindowViewModel {
         )
         let name = await spotName(for: window.spotId) ?? ""
 
+        // AC3. Only when the cap actually bit — otherwise the footnote would
+        // restate the setting the user already chose, which is noise.
+        clampedLeadMinutes = activity.wasClampedByEightHourCap
+            ? ArmWindowUseCase.actualLeadMinutes(activity, window: window)
+            : nil
+
         // 1. The STORE first. If the app dies after this, the window is armed
         //    and the next launch reconciles — whereas an Activity started
         //    against an unarmed window is a countdown for something the app has
@@ -225,6 +243,43 @@ final class ArmWindowViewModel {
         await notifications.cancelLead()
         try? await windows.setStatus(.scored, forWindow: window.id)
         if armedWindowId == window.id { armedWindowId = nil }
+    }
+
+    // MARK: - AC9 invalidation
+
+    /// AC9: "the armed window is re-derived, and because its identity may no
+    /// longer exist the app disarms it with `AppError.dataInvalidated(reason:)`,
+    /// ends the Activity `.immediate`, and surfaces the new top window
+    /// highlighted but **not** auto-armed."
+    ///
+    /// Called after anything that re-derives windows for a spot — today that is
+    /// a refresh; at F-008 it will also be the Rule Editor's save. The
+    /// `voided` status is written by `WindowRepository.upsert` when a committed
+    /// window stops deriving, so this reads a fact rather than recomputing one.
+    ///
+    /// NOT auto-re-arming is the point. The user committed to a specific window;
+    /// silently moving that commitment to a different one would be the app
+    /// making the decision it exists to help them make.
+    func disarmIfInvalidated() async {
+        // Looked up by the id THIS view model armed, not via `armedWindow()`.
+        //
+        // `armedWindow()` filters to `.armed`/`.running` by definition, so a
+        // window that has just been VOIDED is exactly the one it will never
+        // return — the first version of this method guarded on
+        // `armedWindow()?.status == .voided`, a condition that could not fire.
+        guard let windowId = armedWindowId,
+              let window = try? await windows.window(id: windowId),
+              window.status == .voided
+        else { return }
+
+        await activities.end(windowId: windowId, immediately: true)
+        await notifications.cancelLead()
+        armedWindowId = nil
+        invalidatedNotice = .dataInvalidated(reason: "predictions changed")
+    }
+
+    func dismissInvalidatedNotice() {
+        invalidatedNotice = nil
     }
 
     // MARK: - AC10 reconciliation
@@ -280,6 +335,10 @@ final class ArmWindowViewModel {
 
     func dismissPrompt() {
         prompt = nil
+    }
+
+    func dismissClampNotice() {
+        clampedLeadMinutes = nil
     }
 
     func dismissLiveActivityNotice() {

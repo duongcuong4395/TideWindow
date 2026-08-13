@@ -340,3 +340,137 @@ struct ArmWindowViewModelTests {
         #expect(sut.armedWindowId == armed.id)
     }
 }
+
+// MARK: - AC3 clamp footnote · AC7 reduce motion · AC9 invalidation
+
+@MainActor
+@Suite("Arm flow, remaining ACs — E03-F01 AC3 · AC7 · AC9")
+struct ArmRemainingACTests {
+
+    private static let epoch = Date(timeIntervalSince1970: 1_786_000_000)
+
+    private let spot = Spot(
+        id: UUID(uuid: (0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0xA1)), name: "Bodega Head",
+        latitude: 38.3, longitude: -123.05, status: .active,
+        createdAt: epoch, updatedAt: epoch, sortIndex: 0, stationId: "9414290"
+    )
+
+    private func makeSUT(
+        windows: [TideWindow],
+        activities: MockLiveActivityCoordinator = MockLiveActivityCoordinator()
+    ) -> (ArmWindowViewModel, MockWindowRepository, MockLiveActivityCoordinator, MockNotificationScheduler) {
+        let repository = MockWindowRepository(windows: windows)
+        let notifications = MockNotificationScheduler(authorized: true)
+        let sut = ArmWindowViewModel(
+            windows: repository, spots: MockSpotRepository(spots: [spot]),
+            activities: activities, notifications: notifications,
+            entitlement: MockEntitlementService(entitlement: .pro),
+            stationIndex: MockStationIndex(), clock: FixedClock(at: Self.epoch)
+        )
+        return (sut, repository, activities, notifications)
+    }
+
+    private func window(lastsHours: Double, status: WindowStatus = .scored) -> TideWindow {
+        let start = Self.epoch.addingTimeInterval(3 * 3600)
+        return TideWindow(
+            id: UUID(), spotId: spot.id, startAt: start,
+            endAt: start.addingTimeInterval(lastsHours * 3600),
+            midHeightMeters: 1, score: 82, verdict: .go, confidence: .full,
+            status: status, tideFactor: 1, windFactor: 1, conditionFactor: 1,
+            rationale: "", scoredAt: Self.epoch
+        )
+    }
+
+    // MARK: - AC3
+
+    /// "The app shows a `.footnote` 'Live Activity starts 5 hours before the
+    /// window'" — the ACTUAL lead after the cap, which is NOT the configured one.
+    ///
+    /// AC3's own numbers: a 6 h window with `armLeadMinutes = 180` is a 9 h
+    /// request, the cap trims it to 8 h, so 2 h of lead survives out of the 3 h
+    /// asked for. Reporting 180 would tell the user they have an hour less
+    /// warning than they do.
+    @Test("A clamped arm reports the real lead, not the configured one")
+    func clampReportsActualLead() async throws {
+        let w = window(lastsHours: 6)
+        let repository = MockWindowRepository(windows: [w])
+        let sut = ArmWindowViewModel(
+            windows: repository, spots: MockSpotRepository(spots: [spot]),
+            activities: MockLiveActivityCoordinator(),
+            notifications: MockNotificationScheduler(authorized: true),
+            entitlement: MockEntitlementService(entitlement: .pro),
+            stationIndex: MockStationIndex(), clock: FixedClock(at: Self.epoch),
+            armLeadMinutes: 180
+        )
+
+        await sut.arm(windowId: w.id)
+
+        #expect(sut.clampedLeadMinutes == 120, "8 h cap − 6 h window = 2 h, not the 3 h requested")
+        #expect(sut.clampedLeadMinutes != 180)
+    }
+
+    @Test("An unclamped arm shows no footnote at all")
+    func unclampedShowsNoFootnote() async throws {
+        let w = window(lastsHours: 2)
+        let (sut, _, _, _) = makeSUT(windows: [w])
+
+        await sut.arm(windowId: w.id)
+
+        #expect(sut.clampedLeadMinutes == nil, "restating the user's own setting is noise")
+    }
+
+    // MARK: - AC9
+
+    /// "The armed window is re-derived, and because its identity may no longer
+    /// exist the app disarms it, ends the Activity `.immediate`, and surfaces
+    /// the new top window highlighted but NOT auto-armed."
+    @Test("A voided armed window is disarmed and the user is told")
+    func voidedWindowIsDisarmed() async throws {
+        let w = window(lastsHours: 2)
+        let (sut, repository, activities, notifications) = makeSUT(windows: [w])
+        await sut.arm(windowId: w.id)
+
+        // What WindowRepository.upsert does when a committed window stops
+        // deriving (§9.2).
+        try await repository.setStatus(.voided, forWindow: w.id)
+        await sut.disarmIfInvalidated()
+
+        #expect(sut.invalidatedNotice == .dataInvalidated(reason: "predictions changed"))
+        #expect(await activities.ended.last?.immediately == true)
+        #expect(await notifications.pendingRequestCount() == 0)
+        #expect(sut.armedWindowId == nil, "AC9: NOT auto-re-armed onto another window")
+    }
+
+    /// The guard must not fire on a healthy armed window — an over-eager
+    /// invalidation would disarm the user on every refresh.
+    @Test("A still-armed window is left alone")
+    func healthyArmedWindowSurvives() async throws {
+        let w = window(lastsHours: 2)
+        let (sut, _, activities, _) = makeSUT(windows: [w])
+        await sut.arm(windowId: w.id)
+        let endedAfterArm = await activities.ended.count
+
+        await sut.disarmIfInvalidated()
+
+        #expect(sut.invalidatedNotice == nil)
+        #expect(await activities.ended.count == endedAfterArm)
+        #expect(sut.armedWindowId == w.id)
+    }
+
+    /// The first version of this method guarded on `armedWindow()?.status ==
+    /// .voided`. `armedWindow()` filters to `.armed`/`.running` BY DEFINITION,
+    /// so a voided window is precisely what it never returns — the condition
+    /// could not fire. This test exists to keep the lookup on the tracked id.
+    @Test("Invalidation is detected even though armedWindow() excludes voided")
+    func voidedIsNotVisibleThroughArmedWindow() async throws {
+        let w = window(lastsHours: 2)
+        let (sut, repository, _, _) = makeSUT(windows: [w])
+        await sut.arm(windowId: w.id)
+        try await repository.setStatus(.voided, forWindow: w.id)
+
+        #expect(try await repository.armedWindow() == nil, "the trap: it looks like nothing is armed")
+
+        await sut.disarmIfInvalidated()
+        #expect(sut.invalidatedNotice != nil, "and yet the invalidation must still be found")
+    }
+}
