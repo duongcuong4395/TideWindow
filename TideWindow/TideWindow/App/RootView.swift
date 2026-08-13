@@ -129,6 +129,16 @@ struct RootView: View {
                 onWorseThanScored: { router.dismissSheet() }
             )
 
+        case .spotDetail(let spotId, let focusWindow):
+            SpotDetailView(
+                spotId: spotId,
+                focusWindow: focusWindow,
+                // AC11: set by the deep-link resolver when the linked window had
+                // already ended, so the screen can say so.
+                windowHasPassed: linkedWindowHasPassed,
+                onPaywall: { router.go(to: .paywall(context: .liveActivity)) }
+            )
+
         case .windows:
             // The Windows tab root is also a routable destination — a deep link
             // and `-screen windows` both resolve THROUGH here. Returning the

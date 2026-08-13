@@ -488,11 +488,12 @@
     },
     "error.validation.failed": {
       "extractionState": "manual",
+      "comment": "GENERIC validation failure. Must stay feature-agnostic: it renders for ANY validationFailed(field:reason:), from Spot Detail to the deep-link parser. It previously carried the Rule Editor's gust-cutoff copy, which told users on unrelated screens to fix a threshold they had never seen.",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enter a gust cutoff above the comfort limit."
+            "value": "Something in that request didn't look right. Try again."
           }
         }
       }
@@ -1192,6 +1193,266 @@
         }
       },
       "comment": "The ONLY notification this app sends (R-3.2.1). 1: spot name. No coordinate, ever (§21)."
+    },
+    "spot_detail.arm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arm Window"
+          }
+        }
+      }
+    },
+    "spot_detail.arm.first_time": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puts a countdown on your Lock Screen."
+          }
+        }
+      },
+      "comment": "§5.6 one-time caption on the first GO. Dismissed permanently after the first arm."
+    },
+    "spot_detail.armed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Armed"
+          }
+        }
+      }
+    },
+    "spot_detail.disarm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disarm"
+          }
+        }
+      }
+    },
+    "spot_detail.window_passed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That window has passed"
+          }
+        }
+      },
+      "comment": "E02-F02 AC11: shown when a deep link named a window that had already ended."
+    },
+    "spot_detail.station.format": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@ · %3$@ · %4$@"
+          }
+        }
+      },
+      "comment": "Station provenance, inline. 1: station name, 2: id, 3: datum, 4: distance. R-1.2.2/AP-05."
+    },
+    "spot_detail.readout.height": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ m"
+          }
+        }
+      }
+    },
+    "spot_detail.readout.gust": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gust %d kt"
+          }
+        }
+      }
+    },
+    "spot_detail.readout.score": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d"
+          }
+        }
+      }
+    },
+    "spot_detail.label.score": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "score"
+          }
+        }
+      }
+    },
+    "spot_detail.empty.headline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No window to show"
+          }
+        }
+      }
+    },
+    "spot_detail.empty.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This spot has no scored window in your horizon yet."
+          }
+        }
+      }
+    },
+    "spot_detail.activity_start.format": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live Activity starts %@ before the window"
+          }
+        }
+      },
+      "comment": "E03-F01 AC3. The duration is the ACTUAL lead after the 8-hour cap, not the configured one."
+    },
+    "arm.preprompt.headline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One alert, only for this window"
+          }
+        }
+      }
+    },
+    "arm.preprompt.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TideWindow will notify you %d minutes before the window opens. That's the only notification it ever sends."
+          }
+        }
+      },
+      "comment": "E03-F01 AC5, verbatim. 1: the user's armLeadMinutes."
+    },
+    "arm.preprompt.allow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow"
+          }
+        }
+      }
+    },
+    "arm.preprompt.not_now": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        }
+      }
+    },
+    "arm.replace.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace armed window?"
+          }
+        }
+      }
+    },
+    "arm.replace.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace armed window"
+          }
+        }
+      }
+    },
+    "arm.replace.keep": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep %@"
+          }
+        }
+      },
+      "comment": "E03-F01 AC4. 1: the currently armed spot's name."
+    },
+    "arm.live_activity_unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live Activities are off, so there's no Lock Screen countdown. The alert still works."
+          }
+        }
+      }
+    },
+    "arm.open_settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Settings"
+          }
+        }
+      }
+    },
+    "error.rule.gust_cutoff": {
+      "extractionState": "manual",
+      "comment": "E04-F01 AC2, verbatim. Shown ONLY by the Rule Editor when gustCutoffKnots <= gustComfortKnots.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a gust cutoff above the comfort limit."
+          }
+        }
+      }
     }
   }
 }

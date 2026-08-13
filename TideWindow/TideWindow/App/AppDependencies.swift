@@ -68,6 +68,13 @@ final class AppDependencies {
         self.placeSearch = placeSearch
     }
 
+    func makeSpotDetailViewModel() -> SpotDetailViewModel {
+        SpotDetailViewModel(
+            spots: spotRepository, windows: windows, stationIndex: stationIndex,
+            predictions: tidePredictions, forecast: forecast, clock: clock
+        )
+    }
+
     func makeArmWindowViewModel() -> ArmWindowViewModel {
         ArmWindowViewModel(
             windows: windows, spots: spotRepository,
@@ -151,6 +158,9 @@ final class AppDependencies {
             ),
             forecast: MockForecastRepository(
                 samples: MockForecastRepository.calmDay(from: instant, hours: 48)
+            ),
+            windows: MockWindowRepository(
+                windows: FixtureData.windows(for: spots, from: instant)
             ),
             liveActivities: MockLiveActivityCoordinator(),
             notifications: MockNotificationScheduler(authorized: true)

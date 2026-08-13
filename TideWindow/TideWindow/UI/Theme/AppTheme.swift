@@ -45,6 +45,37 @@ enum AppTheme {
     /// only filled region on the chart (AP-03).
     static let curveStroke: CGFloat = 1.5
 
+    /// The Window Band's fill, drawn UNDER the tide curve.
+    ///
+    /// Raised twice against renders, not guessed. At 0.30 and again at 0.55 the
+    /// solid-accent
+    /// Arm CTA was still plainly the most saturated thing on screen, which
+    /// INVERTS the vocabulary's binding test for this screen ("the Window Band
+    /// must be the brightest element present").
+    ///
+    /// 0.85 makes the band a solid accent MASS rather than a tint. The 1.5pt
+    /// stroke survives it because the stroke is `colorPrimary` — teal on amber
+    /// is a hue contrast, not a tone contrast, so R-4's "swamps the stroke"
+    /// failure does not return with opacity. R-4 was about the band's SHAPE (a
+    /// full-height column), which is fixed separately in TideCurveCanvas.
+    ///
+    /// Not opaque: the band's top edge is the water surface and the 1.5pt
+    /// `colorPrimary` stroke has to stay legible along it. Rejection R-4 was an
+    /// opaque full-height column that "swamps the 1.5pt stroke and stops reading
+    /// as water level" — the stroke surviving the fill is the whole fix.
+    static let bandFillOpacity: Double = 0.85
+
+    /// The published extremes marked on the curve (§5.4 teaching moment).
+    static let extremeMarkerRadius: CGFloat = 3
+
+    /// The scrub rule. Faint by design: it marks a position, it is not content.
+    static let scrubRuleOpacity: Double = 0.5
+
+    /// The chart's height. The vocabulary's binding test for this screen is that
+    /// the Window Band is the brightest element present, and a chart shorter
+    /// than this loses to the readouts and the CTA beneath it.
+    static let curveHeight: CGFloat = 220
+
     /// The shared horizontal score track. 2pt, from the design vocabulary's
     /// Density section — and the floor exists because R-2 rejected a 4pt x 52pt
     /// VERTICAL gauge that rendered 82 and 74 as visually identical. A

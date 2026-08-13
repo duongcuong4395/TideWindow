@@ -22,10 +22,15 @@ enum FixtureData {
     /// to stay inside the free-tier cap the paywall screens assume.
     static func spots(from instant: Date) -> [Spot] {
         [
-            spot("Bodega Head North Jetty", 38.3033, -123.0553, instant, index: 0),
-            spot("Drakes Estero", 38.0388, -122.9300, instant, index: 1),
-            spot("Tomales Bay Flats", 38.1400, -122.8800, instant, index: 2),
-            spot("Lawson's Landing", 38.2286, -122.9631, instant, index: 3),
+            // Each bound to the station that is GENUINELY nearest, from the
+            // bundled CO-OPS snapshot, all within R-1.1.1's 40 km radius. The
+            // first version bound every spot to San Francisco — up to 76 km —
+            // which `StationBindingUseCaseImpl` would never produce, so Spot
+            // Detail rendered a binding the app forbids.
+            spot("Bodega Head North Jetty", 38.3033, -123.0553, instant, index: 0, station: "9415625"),
+            spot("Drakes Estero", 38.0388, -122.9300, instant, index: 1, station: "9415020"),
+            spot("Tomales Bay Flats", 38.1400, -122.8800, instant, index: 2, station: "9415320"),
+            spot("Lawson's Landing", 38.2286, -122.9631, instant, index: 3, station: "9415469"),
         ]
     }
 
@@ -62,9 +67,46 @@ enum FixtureData {
         return rule
     }
 
+    /// Scored windows for the fixture spots.
+    ///
+    /// Without these, launching `-screen spotDetail` directly showed the empty
+    /// state: windows are only written to the store by the Windows refresh, and
+    /// a `-screen` launch goes straight to the target screen. A fixture that
+    /// only populates one screen's dependencies makes every OTHER screen
+    /// uncapturable — which is how a gate ends up grading an empty state.
+    static func windows(for spots: [Spot], from instant: Date) -> [TideWindow] {
+        spots.enumerated().flatMap { index, spot in
+            (0..<2).map { offset in
+                // Staggered so the curve has the window somewhere other than
+                // dead centre, and so two spots do not coincide exactly.
+                let start = instant.addingTimeInterval(
+                    Double(index) * 3600 + Double(offset) * 11 * 3600 + 2 * 3600
+                )
+                return TideWindow(
+                    id: UUID(uuid: (
+                        0xF2, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x00,
+                        0x80, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        UInt8(index), UInt8(offset)
+                    )),
+                    spotId: spot.id,
+                    startAt: start,
+                    endAt: start.addingTimeInterval(2 * 3600 + 24 * 60),
+                    midHeightMeters: 1.2 - Double(index) * 0.2,
+                    score: [82, 74, 55, 41][index % 4],
+                    verdict: index == 0 ? .go : (index < 3 ? .marginal : .skip),
+                    confidence: .full,
+                    status: .scored,
+                    tideFactor: 1, windFactor: 0.8, conditionFactor: 1,
+                    rationale: "Falling tide, gust 9 kt from NW",
+                    scoredAt: instant
+                )
+            }
+        }
+    }
+
     private static func spot(
         _ name: String, _ latitude: Double, _ longitude: Double,
-        _ instant: Date, index: Int
+        _ instant: Date, index: Int, station: String
     ) -> Spot {
         Spot(
             // Deterministic ids: a fixture that reshuffles between runs makes
@@ -78,7 +120,7 @@ enum FixtureData {
             status: .active,
             createdAt: instant, updatedAt: instant,
             sortIndex: index,
-            stationId: "9414290"
+            stationId: station
         )
     }
 }

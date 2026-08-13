@@ -1,8 +1,8 @@
 # CHECKPOINT — Session State
-> LAST_UPDATED: 2026-08-12 05:05:00
+> LAST_UPDATED: 2026-08-13 09:00:00
 
 ## CURRENT_POSITION
-PHASE: 4 | TASK_ID: F-004 | TASK_NAME: Live Activity for the Armed Window | STATUS: IN_PROGRESS (STEP 1-4 done: widget extension builds, installs and embeds)
+PHASE: 4 | TASK_ID: F-004 | TASK_NAME: Live Activity for the Armed Window | STATUS: IN_PROGRESS (STEP 1-5 done: Spot Detail built, FW-16 PASSED, arm CTA hosted)
 
 ## F-002 STATE
 STEP 1 Domain ✅ — TideWindowDerivation (R-2.1.1) + TideInterpolation (Fritsch–Carlson,
@@ -214,9 +214,41 @@ STEP 4 ✅ — the widget extension. project.yml target (app-extension, embed: t
      frozen score, and Great Lakes stations publish LWD — a hardcoded datum puts a WRONG
      datum next to a RIGHT height (AP-05). Protocol widened; both now plumbed and asserted.
 
-STEP 5 next: the in-app arm surface — the "Arm Window" CTA on Spot Detail with the AC5
-  pre-prompt sheet and the AC4 confirmationDialog — and FW-16 on it. NOTE: Spot Detail does
-  not exist yet (it is F-005's screen), so the arm UI needs that screen or a temporary host.
+STEP 5 ✅ — Spot Detail, which HOSTS the arm CTA. Built after asking: §15.4 puts the CTA on
+  Spot Detail, which the PRD assigns to F-006 (P1/M2) while F-004 is P0/M1 — a P0 depending on
+  a P1 screen. User chose to build Spot Detail now. (I had earlier said Spot Detail was F-005;
+  it is F-006. F-005 is Access Point Discovery.)
+  SpotDetailViewModel + TideCurveCanvas + SpotDetailView + ArmPrompts (AC4 dialog, AC5
+  pre-prompt sheet). WindowRepository gained windows(forSpot:) so the screen shows the NEXT
+  window when no window is focused — the ordinary path in from the Spots list.
+  FW-16 PASSED for spotDetail: 4 renders captured AND read, 7/7 verdicts.
+
+  Rejection R-4 FIXED: the Window Band is clipped UNDER the curve, so its top edge is the
+  water surface, instead of the full-height column both prototypes drew.
+
+  ⚠️ THREE RENDERS to satisfy the binding test, and the middle one was a REGRESSION.
+  The vocabulary requires the band to be the brightest element present. I raised the band's
+  opacity 0.30 → 0.55 → 0.85; at 0.85 the band and the accent-filled CTA became the SAME
+  solid amber — literally the "two competing amber masses" the vocabulary already recorded
+  against this prototype. Opacity was the wrong lever. The Arm CTA is now filled in
+  colorPrimary: still a filled primary action (UX-3), but the accent belongs to the band.
+  Recorded as DV-04.
+
+  ⚠️ FOUR defects the renders caught, none visible to a gate:
+    1. AppError.validationFailed rendered the RULE EDITOR's copy — "Enter a gust cutoff above
+       the comfort limit." — for ANY validation failure anywhere in the app. Split into a
+       generic string and a rule-specific one.
+    2. The fixture bound every spot to a station up to 76 km away, beyond R-1.1.1's 40 km
+       limit — a binding the app itself would refuse to create. Now bound to the real nearest
+       stations (all within 6.3 km), from the bundled CO-OPS snapshot.
+    3. The -screen fixture id did not match FixtureData, so the screen rendered an error.
+    4. AX5 truncated the readouts to "… m…" and "… sc…", deleting the height and the score.
+       THIRD screen this session needing an AnyLayout H→V at accessibility sizes — logged as
+       a pattern, with a Phase 6 sweep recommended.
+
+STEP 6 next: F-004's remaining ACs now that the CTA is hosted — AC3's footnote, AC7's in-app
+  reduce-motion confirmation, AC9's rule-edit disarm — then F-004 closes. F-006 keeps the
+  tide-curve scrubber polish and Tier 2 content.
 
 ## ACTIVE_CONTEXT_SLICES
 .claude/context/design-vocabulary.md — **the operative contract for every View from here on**
@@ -229,7 +261,7 @@ none
 
 ## LOOP BOUNDS
 MAX_TASK_ATTEMPTS 3 · MAX_GATE_RETRIES 2 · MAX_CONSECUTIVE_TASKS 8 · MAX_BUILD_FAILURES 3
-Consecutive tasks this run: 3 (F-004 STEP 4). Build failures: 1 (ISO8601DateFormatter is not
+Consecutive tasks this run: 1 (F-004 STEP 5) — new run after a sandbox outage. Build failures: 1 (ISO8601DateFormatter is not
 Sendable under strict concurrency — fixed with a DateFormatter rather than by asserting
 nonisolated(unsafe) over a guarantee the SDK declines to make). Test failures: 2, and BOTH
 were my test's arithmetic, not the parser — wrong epoch literal for 2026-08-11T12:00:00Z.

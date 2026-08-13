@@ -62,6 +62,13 @@ actor MockWindowRepository: WindowRepository {
         return windows[id]
     }
 
+    func windows(forSpot spotId: UUID) async throws -> [TideWindow] {
+        if let errorToThrow { throw errorToThrow }
+        return windows.values
+            .filter { $0.spotId == spotId }
+            .sorted { $0.startAt < $1.startAt }
+    }
+
     func armedWindow() async throws -> TideWindow? {
         if let errorToThrow { throw errorToThrow }
         return windows.values.first { $0.status == .armed || $0.status == .running }

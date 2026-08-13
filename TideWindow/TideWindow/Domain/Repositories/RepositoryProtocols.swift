@@ -156,6 +156,14 @@ protocol WindowRepository: Sendable {
 
     func window(id: UUID) async throws -> TideWindow?
 
+    /// Every stored window for a spot, soonest first.
+    ///
+    /// Spot Detail opens WITHOUT a focused window whenever it is reached from
+    /// the Spots list rather than from a ranked row or a deep link, and showing
+    /// nothing in that case would make the screen look broken on the most
+    /// ordinary path into it.
+    func windows(forSpot spotId: UUID) async throws -> [TideWindow]
+
     /// The single armed or running window, if any. R-3.1.1 allows exactly one.
     func armedWindow() async throws -> TideWindow?
 

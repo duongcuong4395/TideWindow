@@ -81,6 +81,15 @@ actor SwiftDataWindowRepository: WindowRepository {
         return try modelContext.fetch(descriptor).first?.domain
     }
 
+    func windows(forSpot spotId: UUID) async throws -> [TideWindow] {
+        try modelContext.fetch(
+            FetchDescriptor<PersistedTideWindow>(
+                predicate: #Predicate { $0.spotId == spotId },
+                sortBy: [SortDescriptor(\.startAt)]
+            )
+        ).map(\.domain)
+    }
+
     func armedWindow() async throws -> TideWindow? {
         let armed = WindowStatus.armed.rawValue
         let running = WindowStatus.running.rawValue

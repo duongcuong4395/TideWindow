@@ -125,8 +125,17 @@ enum ScreenIdentifier: String, CaseIterable {
     /// initialiser is failable, and a force-unwrap here would be a real one
     /// (FW-4), not a stylistic preference. `UUID(uuid:)` cannot fail.
     /// These spell 0000…00A1 and 0000…00B2.
+    /// MUST match `FixtureData.spots(from:)`'s first spot, byte for byte.
+    ///
+    /// It did not, and `-screen spotDetail` rendered an error state: the fetch
+    /// threw, and the screen showed a generic failure. A fixture id that names
+    /// nothing produces a screen that cannot be judged — the same defect class
+    /// as the Windows fixture that gave every spot the same rule.
     private static let fixtureSpotId = UUID(
-        uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xA1)
+        uuid: (
+            0xF1, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x00,
+            0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+        )
     )
     private static let fixtureWindowId = UUID(
         uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xB2)

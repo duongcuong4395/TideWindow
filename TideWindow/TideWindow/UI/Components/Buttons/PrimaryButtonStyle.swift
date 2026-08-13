@@ -12,6 +12,18 @@
 import SwiftUI
 
 struct PrimaryButtonStyle: ButtonStyle {
+
+    /// The fill. Defaults to `colorAccent`, which is what §13.1 specifies.
+    ///
+    /// Overridable because on Spot Detail the accent is SPENT: the Window Band
+    /// is a solid accent mass and the vocabulary's binding test for that screen
+    /// is that the band must be the brightest element present. An accent-filled
+    /// CTA there reproduces the exact failure recorded against the Phase 3.5
+    /// prototype — "the band and the Arm CTA as two competing amber masses".
+    ///
+    /// The button stays FILLED, so UX-3's "primary actions use filled button
+    /// style" still holds; only the hue moves. See DV-04.
+    var fill: Color = AppColors.accent
     /// A custom `ButtonStyle` does NOT get a disabled appearance for free —
     /// `.disabled(true)` blocks the tap and changes nothing visually. Caught by
     /// reading the FW-16 capture of Add Spot step 1, where "Next" was correctly
@@ -34,7 +46,7 @@ struct PrimaryButtonStyle: ButtonStyle {
             .foregroundStyle(AppColors.textPrimary)
             .frame(maxWidth: .infinity, minHeight: AppTheme.minimumTapTarget)
             .padding(.vertical, Spacing.l)
-            .background(AppColors.accent)
+            .background(fill)
             .clipShape(.rect(cornerRadius: AppTheme.Radius.button))
             // 0.98, not 0.96: an instrument acknowledges, it does not deform.
             .scaleEffect(configuration.isPressed ? 0.98 : 1.0)

@@ -49,6 +49,11 @@ final class ArmWindowViewModel {
     private let stationIndex: any StationIndex
     private let clock: any AppClock
 
+    /// The PRD's stated default for `UserSettings.armLeadMinutes`. Exposed so
+    /// AC5's pre-prompt copy — "notify you [N] minutes before" — can state the
+    /// real number rather than a second literal that could drift from it.
+    static let defaultLeadMinutes = 60
+
     /// R-3.1.1 uses `UserSettings.armLeadMinutes`. No settings screen exists
     /// yet, so this carries the PRD's stated default (60) as a parameter rather
     /// than a literal at the call site — the settings feature wires the real
@@ -67,7 +72,7 @@ final class ArmWindowViewModel {
         entitlement: any EntitlementService,
         stationIndex: any StationIndex,
         clock: any AppClock = SystemClock(),
-        armLeadMinutes: Int = 60
+        armLeadMinutes: Int = ArmWindowViewModel.defaultLeadMinutes
     ) {
         self.windows = windows
         self.spots = spots

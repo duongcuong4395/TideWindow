@@ -64,7 +64,16 @@ actor MockStationIndex: StationIndex {
         station("9414806", "Sausalito", 37.8467, -122.4783, .subordinate),
         station("9414906", "Point Bonita, Bonita Cove", 37.8183, -122.5280, .subordinate),
         station("9414819", "Sausalito, Corps of Engineers Dock", 37.8650, -122.4783, .subordinate),
-        station("9415020", "Point Reyes", 37.9967, -122.9767, .harmonic),
+        station("9415020", "Point Reyes", 37.9942, -122.9736, .subordinate),
+        // The stations the FIXTURE spots genuinely bind to. Real ids and real
+        // coordinates from the bundled CO-OPS snapshot, each within R-1.1.1's
+        // 40 km radius of its spot — the fixture previously bound every spot to
+        // San Francisco at up to 76 km, a binding `StationBindingUseCaseImpl`
+        // would refuse to create, so the rendered screen showed an impossible
+        // state.
+        station("9415320", "Reynolds, Tomales Bay", 38.1467, -122.8830, .subordinate),
+        station("9415469", "Tomales Bay entrance", 38.2283, -122.9770, .subordinate),
+        station("9415625", "Bodega Harbor entrance", 38.3083, -123.0550, .subordinate),
     ]
 
     /// A single station placed far offshore, for exercising ERR-GEO-001.
