@@ -1,8 +1,8 @@
 # CHECKPOINT — Session State
-> LAST_UPDATED: 2026-08-12 02:30:00
+> LAST_UPDATED: 2026-08-12 03:20:00
 
 ## CURRENT_POSITION
-PHASE: 4 | TASK_ID: F-003 | TASK_NAME: Rule-Based Scoring & Ranked Verdict | STATUS: 🔍 NEEDS_VERIFICATION (all 12 ACs covered; AC7/AC10 read in renders, not unit-tested)
+PHASE: 4 | TASK_ID: F-004 | TASK_NAME: Live Activity for the Armed Window | STATUS: IN_PROGRESS (STEP 1-2 done: domain + data seams)
 
 ## F-002 STATE
 STEP 1 Domain ✅ — TideWindowDerivation (R-2.1.1) + TideInterpolation (Fritsch–Carlson,
@@ -151,7 +151,31 @@ STEP 7 ✅ — AC12 RTL VERIFIED against a real render (.claude/visual/windows-r
 REMAINING on F-003 before DONE: AC7 (reduce motion) and AC10 (scroll restore) are
   implemented and READ IN RENDERS but not unit-tested. Both are View-state behaviours.
 
-NEXT: F-004 Live Activity (E03-F01) — now unblocked by window persistence.
+## F-004 STATE (E03-F01 Live Activity)
+STEP 1 ✅ — ArmWindowUseCase. R-3.1.1's arithmetic and preconditions as PURE functions:
+  activityStart = max(now, startAt − lead), clamped to endAt − 8 h (HIG-01), staleDate =
+  endAt + 15 min. Kept out of ActivityKit entirely, because ActivityKit is unavailable in a
+  unit test process — every assertion about the 8 h cap would otherwise be INCONCLUSIVE
+  forever, and the cap is the thing the SYSTEM rejects a request over.
+  Two deliberate design calls, both tested:
+    · `areActivitiesEnabled` is NOT a precondition. AC6 requires the window to arm anyway —
+      the lead notification is what the user depends on, and refusing over a preference
+      would take it away.
+    · `actualLeadMinutes` is DERIVED from the clamped start, not read back from settings.
+      AC3's footnote says "5 hours", not the 3 the user configured.
+STEP 2 ✅ — LiveActivityCoordinating + NotificationScheduling protocols, mocks, and the real
+  UserNotificationScheduler. The notification protocol is deliberately NARROW: its only
+  scheduling method is scheduleLeadOnly, and scheduling REPLACES under one shared identifier,
+  so R-3.2.1's post-condition (at most 1 pending request, ever) holds by construction.
+  16 new tests. 224 total in 29 suites.
+
+⚠️ I wrote a test that could not fail and caught it before committing — see known-issues.
+  The replacement reads the protocol declaration and counts scheduling requirements, and was
+  negative-controlled TWICE (the first control broke the build, which proves nothing).
+
+STEP 3-5 next: ArmWindowViewModel + the pre-prompt sheet (AC5), then the WIDGET EXTENSION
+  target — a project.yml change — plus the Lock Screen and three Dynamic Island
+  presentations. The extension is where this stops being ordinary app code.
 
 ## ACTIVE_CONTEXT_SLICES
 .claude/context/design-vocabulary.md — **the operative contract for every View from here on**
@@ -164,7 +188,7 @@ none
 
 ## LOOP BOUNDS
 MAX_TASK_ATTEMPTS 3 · MAX_GATE_RETRIES 2 · MAX_CONSECUTIVE_TASKS 8 · MAX_BUILD_FAILURES 3
-Consecutive tasks this run: 7 (F-003 STEP 7). Bound is 8 — F-004 is XL, so it starts fresh. Build failures: 1 (ISO8601DateFormatter is not
+Consecutive tasks this run: 1 (F-004 STEP 1-2) — counter reset on the new /go invocation. Build failures: 1 (ISO8601DateFormatter is not
 Sendable under strict concurrency — fixed with a DateFormatter rather than by asserting
 nonisolated(unsafe) over a guarantee the SDK declines to make). Test failures: 2, and BOTH
 were my test's arithmetic, not the parser — wrong epoch literal for 2026-08-11T12:00:00Z.

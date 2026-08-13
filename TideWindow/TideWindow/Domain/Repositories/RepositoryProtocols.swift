@@ -73,6 +73,63 @@ protocol RuleRepository: Sendable {
     func delete(forSpot spotId: UUID) async throws
 }
 
+// MARK: - Live Activity and notifications
+
+/// ActivityKit, behind a protocol.
+///
+/// The framework is unavailable in a unit test, unusable in the simulator
+/// without entitlements, and refuses requests outright when the user has
+/// switched Live Activities off — so every arm-flow test would be INCONCLUSIVE
+/// against the real thing. R-3.1.1's arithmetic lives in `ArmWindowUseCase` and
+/// this seam covers only the parts that genuinely need the system.
+protocol LiveActivityCoordinating: Sendable {
+    /// AC6: FALSE is not a failure. The window still arms, the lead notification
+    /// still schedules, and the user sees an informational row with "Open
+    /// Settings" — the app does not treat a user preference as an error it caused.
+    var areActivitiesEnabled: Bool { get async }
+
+    /// - Throws: `AppError.liveActivityUnavailable(reason:)` when the system
+    ///   refuses the request. The caller keeps the window armed regardless.
+    func start(
+        windowId: UUID, spotName: String, activity: ActivityWindow
+    ) async throws
+
+    /// R-3.1.2. `immediately` is the disarm path — no 15-minute tail, because
+    /// the user has said they are not going.
+    func end(windowId: UUID, immediately: Bool) async
+
+    /// AC10: on launch, reconcile running Activities against the store. An
+    /// Activity whose window no longer exists is ended `.immediate` — otherwise
+    /// a force-quit leaves a countdown on the Lock Screen for a window the app
+    /// has forgotten.
+    func runningActivityWindowIds() async -> [UUID]
+}
+
+/// R-3.2.1. EXACTLY ONE notification category exists in this app: `WINDOW_LEAD`.
+///
+/// The protocol has no `schedule(anything:)` — the only method it exposes is the
+/// one notification the PRD permits. §7.2 calls any additional notification type
+/// a P0 defect rather than a feature request, and AP-06 explains why: the user
+/// is being asked to trust an alert enough to drive 40 minutes on it, and one
+/// unrequested notification permanently reclassifies this app's alerts as noise.
+/// A narrow protocol is how that survives a future contributor.
+protocol NotificationScheduling: Sendable {
+    /// Requested ONLY at the first arm, never at launch, and only after the
+    /// pre-prompt sheet (AC5).
+    func requestAuthorization() async -> Bool
+    var isAuthorized: Bool { get async }
+
+    /// Fires at `startAt − armLeadMinutes`. Scheduling one cancels any previous
+    /// one, so the post-condition — at most ONE pending request, ever — holds by
+    /// construction rather than by discipline.
+    func scheduleLeadOnly(
+        windowId: UUID, spotName: String, fireAt: Date
+    ) async throws
+
+    func cancelLead() async
+    func pendingRequestCount() async -> Int
+}
+
 // MARK: - Windows
 
 /// Derived windows that must outlive the refresh that produced them.

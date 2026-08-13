@@ -34,3 +34,4 @@ enum ViewState<T> {
 Unit: —%   Integration: —%   UI: —%
 - AddSpotViewModel
 - WindowsViewModel
+- ArmWindowViewModel

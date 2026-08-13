@@ -702,3 +702,33 @@ the diff is only meaningful against the previous state of THIS working copy.
 Verified after the fix, including a negative control: first run rebuilds the
 baseline silently, second run says "no section content changed", and a real
 one-line edit to §8 was reported as exactly **1 section affected** — not 30.
+
+## I wrote a test that could not fail, and caught it before committing
+Found 2026-08-12, F-004 STEP 1-2. Recorded because it is the exact defect this
+project keeps finding in the framework, produced by me.
+
+R-3.2.1 permits exactly ONE notification category, and §7.2 calls a second one a
+P0 defect. My first attempt to pin that was:
+
+    let permitted = Set(["requestAuthorization", "isAuthorized",
+                         "scheduleLeadOnly", "cancelLead", "pendingRequestCount"])
+    #expect(permitted.filter { $0.hasPrefix("schedule") } == ["scheduleLeadOnly"])
+
+That compares a literal I wrote to itself. Widening the protocol could never
+make it fail — it was decoration with an assertion's syntax, and it would have
+sat there looking like coverage of a P0 guardrail.
+
+Replaced with a test that reads the PROTOCOL DECLARATION out of
+`RepositoryProtocols.swift` (located relative to `#filePath`, so it does not
+depend on the runner's working directory) and counts `func schedule…`
+requirements.
+
+**Negative-controlled twice**, because the first control was invalid: adding a
+bare requirement broke every conformer, so the suite failed to COMPILE and the
+test never ran — a compile error is not evidence the test detects anything.
+Re-run with a default implementation in an extension so everything still
+compiled: the test then failed with `(schedulingFuncs.count → 2) == 1`, which is
+the real thing being detected.
+
+Lesson worth keeping: **a negative control that breaks the build proves nothing
+about the assertion.** Make the injected defect compile.

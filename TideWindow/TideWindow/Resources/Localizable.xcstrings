@@ -1169,6 +1169,29 @@
           }
         }
       }
+    },
+    "notification.lead.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your window opens soon"
+          }
+        }
+      }
+    },
+    "notification.lead.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ — the window you armed is coming up."
+          }
+        }
+      },
+      "comment": "The ONLY notification this app sends (R-3.2.1). 1: spot name. No coordinate, ever (§21)."
     }
   }
 }
