@@ -1,8 +1,8 @@
 # CHECKPOINT — Session State
-> LAST_UPDATED: 2026-08-13 10:45:00
+> LAST_UPDATED: 2026-08-13 11:40:00
 
 ## CURRENT_POSITION
-PHASE: 4 | TASK_ID: F-005 | TASK_NAME: Access Point Discovery | STATUS: IN_PROGRESS (STEP 1-2: Overpass data layer)
+PHASE: 4 | TASK_ID: F-005 | TASK_NAME: Access Point Discovery | STATUS: 🔍 NEEDS_VERIFICATION (all 5 ACs implemented; FW-16 PASSED on spotDetail)
 
 ## F-002 STATE
 STEP 1 Domain ✅ — TideWindowDerivation (R-2.1.1) + TideInterpolation (Fritsch–Carlson,
@@ -284,8 +284,29 @@ STEP 1-2 ✅ — OverpassRequest + OverpassAccessPointRepository + mock. 15 new 
   Wrote StubURLProtocol so the backoff is TESTABLE — the first attempt asserted the constant,
   which is true whether or not the backoff works. Negative-controlled.
 
-STEP 3-4 next: AccessPointSection on Spot Detail (§15.4 Tier 2, revealed on scroll) with the
-  empty/error/attribution states, then FW-16.
+STEP 3-4 ✅ — AccessPointsViewModel + AccessPointSection, wired into Spot Detail below the
+  Arm CTA. It fills the space §15.4 reserved for Tier 2, which the previous capture showed
+  deliberately empty.
+  Its OWN view model, not more state on SpotDetailViewModel: ERR-OSM-001 says a failure
+  degrades ONE SECTION, and folding it in would put a volunteer-run third-party service on
+  the path of the tide curve.
+  AC1 empty / AC3 error+Retry / AC4 capped footnote / AC5 attribution OUTSIDE the state
+  switch so it renders in all three states. Idempotent load — Overpass is not re-asked on
+  every render (R-4.2.2 refreshes on a 90-day cadence).
+  7 new tests. 266 total in 33 suites. Coverage 82%.
+  FW-16 PASSED on spotDetail with the section present — FIRST pass on that screen with NO
+  defects found, and the five fixes from the previous pass all hold.
+
+⚠️ AC5 IS NOT VISUALLY VERIFIED. Four fixture access points push the ODbL line below the
+  fold in all four renders. Structurally guaranteed (outside the switch) and asserted at the
+  data level, but not seen. Close with a scrolled or empty-state capture at Phase 6.
+
+⚠️ PROCESS: my habitual `rm -rf .claude/visual/<screen>` before capturing DEFEATS the
+  MANIFEST.superseded.md preservation added in v26.7 — the safety net had nothing to catch.
+  The prior verdict survived only because it was committed. Dropping the rm.
+
+NEXT: F-006's remaining scrubber polish and Tier 2 factor breakdown, or F-007+ down the list.
+  F-004 still blocked on AC12 (manual gate). F-005 needs the AC5 capture.
 
 ## ACTIVE_CONTEXT_SLICES
 .claude/context/design-vocabulary.md — **the operative contract for every View from here on**
@@ -298,7 +319,7 @@ none
 
 ## LOOP BOUNDS
 MAX_TASK_ATTEMPTS 3 · MAX_GATE_RETRIES 2 · MAX_CONSECUTIVE_TASKS 8 · MAX_BUILD_FAILURES 3
-Consecutive tasks this run: 3 (F-005 STEP 1-2). Build failures: 1 (ISO8601DateFormatter is not
+Consecutive tasks this run: 2 (F-005 STEP 3-4). Build failures: 1 (ISO8601DateFormatter is not
 Sendable under strict concurrency — fixed with a DateFormatter rather than by asserting
 nonisolated(unsafe) over a guarantee the SDK declines to make). Test failures: 2, and BOTH
 were my test's arithmetic, not the parser — wrong epoch literal for 2026-08-11T12:00:00Z.

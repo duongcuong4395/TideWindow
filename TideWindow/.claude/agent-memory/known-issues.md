@@ -995,3 +995,40 @@ app would have retried a load-shed instance immediately and forever.
 version of that test asserted `rateLimitBackoff == 60`, which is true whether or
 not the backoff functions. Negative-controlled: removing the arming fails both
 tests, including the assertion that the second call issues NO request.
+
+## My own `rm -rf` defeats the MANIFEST preservation I built
+2026-08-13, F-005 STEP 3-4. Process, not code.
+
+v26.7 added: a capture that would overwrite a COMPLETED verdict copies it to
+`MANIFEST.superseded.md` first, so nothing is lost silently. It works — it fired
+correctly earlier in this session.
+
+Then I ran `rm -rf .claude/visual/spotDetail && ui-visual-capture.sh …` out of
+habit, which deletes the manifest BEFORE the capture can preserve it. The safety
+net had nothing to catch. The prior verdict survived only because it had been
+committed (6367bf1).
+
+The `rm -rf` was never necessary: the capture overwrites the PNGs anyway and now
+handles the manifest correctly. Dropping it.
+
+Worth recording because it is the same shape as the gate defects logged above,
+with me as the cause: **a safety mechanism only helps if the workflow around it
+does not route past it.**
+
+## AC5 attribution is below the fold in every spotDetail capture
+2026-08-13. Recorded so it is not mistaken for verified.
+
+E01-F02 AC5 requires "© OpenStreetMap contributors, ODbL" to render as a
+`.caption2` footer in the loaded, empty AND error states. The fixture supplies
+four access points, which pushes that line past the bottom of all four renders.
+
+Established: the line sits OUTSIDE the state switch in `AccessPointSection`, so
+it cannot be skipped by a state; and `AccessPointsViewModelTests` asserts every
+loaded point carries the attribution string.
+
+Not established: that it is on screen. A structural argument plus a data-level
+test is not a render, and this project's whole FW-16 premise is that the two are
+different facts.
+
+Close it with a scrolled capture, or one with the section in its empty state —
+Phase 6, alongside the RTL sweep and the `AnyLayout` sweep.

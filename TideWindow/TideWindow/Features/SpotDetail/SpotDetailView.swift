@@ -96,6 +96,14 @@ struct SpotDetailView: View {
             // lower area for the Tier 2 content (factor breakdown, access
             // points) that §15.4 reveals on scroll.
             armButton(loaded)
+
+            // §15.4 Tier 2, revealed on scroll. Its own view model, so an
+            // Overpass outage degrades THIS SECTION and nothing above it
+            // (ERR-OSM-001) — the tide curve does not depend on a
+            // volunteer-run third-party service.
+            AccessPointSection(spot: loaded.spot)
+                .padding(.top, AppTheme.sectionGap)
+
             Spacer(minLength: 0)
         }
         .padding(Spacing.l)

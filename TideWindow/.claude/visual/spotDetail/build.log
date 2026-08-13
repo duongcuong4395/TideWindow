@@ -25,17 +25,125 @@ GatherProvisioningInputs
 
 CreateBuildDescription
 
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/usr/bin/actool --version --output-format xml1
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/usr/bin/xcstringstool compile --dry-run --output-directory /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Resources/Localizable.xcstrings
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/usr/bin/actool --print-asset-tag-combinations --output-format xml1 /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Resources/Assets.xcassets
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 49ab97aff72b7782ed34c08c7b50303c
+Build description path: /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/XCBuildData/49ab97aff72b7782ed34c08c7b50303c.xcbuilddata
 ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/SDKStatCaches.noindex/iphonesimulator26.2-23C57-7d00a8b37fbd7999ea79df8ebc024bf0.sdkstatcache
     cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow.xcodeproj
     /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -o /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/SDKStatCaches.noindex/iphonesimulator26.2-23C57-7d00a8b37fbd7999ea79df8ebc024bf0.sdkstatcache
+
+WriteAuxiliaryFile /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/Objects-normal/x86_64/TideWindow.LinkFileList (in target 'TideWindow' from project 'TideWindow')
+    cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
+    write-file /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/Objects-normal/x86_64/TideWindow.LinkFileList
+
+WriteAuxiliaryFile /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/Objects-normal/x86_64/TideWindow.SwiftConstValuesFileList (in target 'TideWindow' from project 'TideWindow')
+    cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
+    write-file /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/Objects-normal/x86_64/TideWindow.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/Objects-normal/x86_64/TideWindow.SwiftFileList (in target 'TideWindow' from project 'TideWindow')
+    cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
+    write-file /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/Objects-normal/x86_64/TideWindow.SwiftFileList
+
+ProcessInfoPlistFile /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator/TideWindowWidget.appex/Info.plist /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindowWidget/Info.plist (in target 'TideWindowWidget' from project 'TideWindow')
+    cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
+    builtin-infoPlistUtility /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindowWidget/Info.plist -producttype com.apple.product-type.app-extension -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindowWidget.build/assetcatalog_generated_info.plist -o /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator/TideWindowWidget.appex/Info.plist
+
+WriteAuxiliaryFile /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/Objects-normal/x86_64/TideWindow-OutputFileMap.json (in target 'TideWindow' from project 'TideWindow')
+    cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
+    write-file /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/Objects-normal/x86_64/TideWindow-OutputFileMap.json
 
 SwiftDriver TideWindow normal x86_64 com.apple.xcode.tools.swift.compiler (in target 'TideWindow' from project 'TideWindow')
     cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
     builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name TideWindow -Onone -enforce-exclusivity\=checked @/Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/Objects-normal/x86_64/TideWindow.SwiftFileList -DDEBUG -enable-upcoming-feature ExistentialAny -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -target x86_64-apple-ios17.0-simulator -g -module-cache-path /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -profile-coverage-mapping -profile-generate -enable-testing -index-store-path /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 6 -I /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator -F /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator -c -j12 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/SDKStatCaches.noindex/iphonesimulator26.2-23C57-7d00a8b37fbd7999ea79df8ebc024bf0.sdkstatcache -output-file-map /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/Objects-normal/x86_64/TideWindow-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/ModuleCache.noindex -sdk-module-cache-path /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/Objects-normal/x86_64/TideWindow.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/Objects-normal/x86_64/TideWindow_const_extract_protocols.json -Xcc -iquote -Xcc /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/TideWindow-generated-files.hmap -Xcc -I/Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/TideWindow-own-target-headers.hmap -Xcc -I/Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/TideWindow-all-target-headers.hmap -Xcc -iquote -Xcc /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/TideWindow-project-headers.hmap -Xcc -I/Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/DerivedSources-normal/x86_64 -Xcc -I/Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/DerivedSources/x86_64 -Xcc -I/Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/Objects-normal/x86_64/TideWindow-Swift.h -working-directory /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow -experimental-emit-module-separately -disable-cmo
 
-SwiftEmitModule normal x86_64 Emitting\ module\ for\ TideWindow (in target 'TideWindow' from project 'TideWindow')
+CompileXCStrings /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/ /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Resources/Localizable.xcstrings (in target 'TideWindow' from project 'TideWindow')
+    cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcstringstool compile --output-directory /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Resources/Localizable.xcstrings
 
+CopyStringsFile /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator/TideWindow.app/en.lproj/Localizable.strings /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/en.lproj/Localizable.strings (in target 'TideWindow' from project 'TideWindow')
+    cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
+    builtin-copyStrings --validate --outputencoding binary --outfilename Localizable.strings --outdir /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator/TideWindow.app/en.lproj -- /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/en.lproj/Localizable.strings
+/Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/en.lproj/Localizable.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'TideWindow' from project 'TideWindow')
+
+SwiftCompile normal x86_64 Compiling\ AppDependencies.swift /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/App/AppDependencies.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftCompile normal x86_64 /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/App/AppDependencies.swift (in target 'TideWindow' from project 'TideWindow')
+    cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
+    
+
+SwiftCompile normal x86_64 Compiling\ AccessPointsViewModel.swift /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Features/AccessPoints/AccessPointsViewModel.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftCompile normal x86_64 /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Features/AccessPoints/AccessPointsViewModel.swift (in target 'TideWindow' from project 'TideWindow')
+    cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
+    
+
+SwiftEmitModule normal x86_64 Emitting\ module\ for\ TideWindow (in target 'TideWindow' from project 'TideWindow')
 EmitSwiftModule normal x86_64 (in target 'TideWindow' from project 'TideWindow')
+    cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
+    
+
+SwiftCompile normal x86_64 Compiling\ SecondaryButtonStyle.swift /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/UI/Components/Buttons/SecondaryButtonStyle.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftCompile normal x86_64 /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/UI/Components/Buttons/SecondaryButtonStyle.swift (in target 'TideWindow' from project 'TideWindow')
+    cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
+    
+
+SwiftCompile normal x86_64 Compiling\ DomainTypes.swift /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Domain/Entities/DomainTypes.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftCompile normal x86_64 /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Domain/Entities/DomainTypes.swift (in target 'TideWindow' from project 'TideWindow')
+    cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
+    
+
+SwiftCompile normal x86_64 Compiling\ MockAccessPointRepository.swift /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Data/Repositories/MockAccessPointRepository.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftCompile normal x86_64 /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Data/Repositories/MockAccessPointRepository.swift (in target 'TideWindow' from project 'TideWindow')
+    cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
+    
+
+SwiftCompile normal x86_64 Compiling\ OverpassRequest.swift /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Data/Network/OverpassRequest.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftCompile normal x86_64 /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Data/Network/OverpassRequest.swift (in target 'TideWindow' from project 'TideWindow')
+    cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
+    
+
+SwiftCompile normal x86_64 Compiling\ ArmWindowViewModel.swift /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Features/Arm/ArmWindowViewModel.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftCompile normal x86_64 /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Features/Arm/ArmWindowViewModel.swift (in target 'TideWindow' from project 'TideWindow')
+    cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
+    
+
+SwiftCompile normal x86_64 Compiling\ PrimaryButtonStyle.swift /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/UI/Components/Buttons/PrimaryButtonStyle.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftCompile normal x86_64 /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/UI/Components/Buttons/PrimaryButtonStyle.swift (in target 'TideWindow' from project 'TideWindow')
+    cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
+    
+
+SwiftCompile normal x86_64 Compiling\ OverpassAccessPointRepository.swift /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Data/Repositories/OverpassAccessPointRepository.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftCompile normal x86_64 /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Data/Repositories/OverpassAccessPointRepository.swift (in target 'TideWindow' from project 'TideWindow')
+    cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
+    
+
+SwiftCompile normal x86_64 Compiling\ AccessPointSection.swift /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Features/AccessPoints/AccessPointSection.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftCompile normal x86_64 /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Features/AccessPoints/AccessPointSection.swift (in target 'TideWindow' from project 'TideWindow')
+    cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
+    
+
+SwiftCompile normal x86_64 Compiling\ FixtureData.swift /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Data/Repositories/FixtureData.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftCompile normal x86_64 /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Data/Repositories/FixtureData.swift (in target 'TideWindow' from project 'TideWindow')
     cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
     
 
@@ -45,12 +153,124 @@ SwiftCompile normal x86_64 /Users/macbook/Documents/Apps/IOS/TideWindow/TideWind
     cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
     
 
-SwiftDriverJobDiscovery normal x86_64 Compiling SpotDetailView.swift (in target 'TideWindow' from project 'TideWindow')
+SwiftDriverJobDiscovery normal x86_64 Compiling OverpassRequest.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftDriverJobDiscovery normal x86_64 Compiling MockAccessPointRepository.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftDriverJobDiscovery normal x86_64 Compiling SecondaryButtonStyle.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftDriverJobDiscovery normal x86_64 Compiling AccessPointsViewModel.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftDriverJobDiscovery normal x86_64 Compiling PrimaryButtonStyle.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftCompile normal x86_64 Compiling\ WindowsViewModel.swift /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Features/Windows/WindowsViewModel.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftCompile normal x86_64 /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Features/Windows/WindowsViewModel.swift (in target 'TideWindow' from project 'TideWindow')
+    cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
+    
+
+SwiftCompile normal x86_64 Compiling\ AddSpotViewModel.swift /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Features/AddSpot/AddSpotViewModel.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftCompile normal x86_64 /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Features/AddSpot/AddSpotViewModel.swift (in target 'TideWindow' from project 'TideWindow')
+    cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
+    
+
+SwiftCompile normal x86_64 Compiling\ AddSpotView.swift /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Features/AddSpot/AddSpotView.swift (in target 'TideWindow' from project 'TideWindow')
+SwiftCompile normal x86_64 /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Features/AddSpot/AddSpotView.swift (in target 'TideWindow' from project 'TideWindow')
+    cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
+    
+
+SwiftCompile normal x86_64 Compiling\ ViewState.swift /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Core/State/ViewState.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftCompile normal x86_64 /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Core/State/ViewState.swift (in target 'TideWindow' from project 'TideWindow')
+    cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
+    
+
+SwiftCompile normal x86_64 Compiling\ WindowsView.swift /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Features/Windows/WindowsView.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftCompile normal x86_64 /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Features/Windows/WindowsView.swift (in target 'TideWindow' from project 'TideWindow')
+    cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
+    
+
+SwiftDriverJobDiscovery normal x86_64 Compiling DomainTypes.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftCompile normal x86_64 Compiling\ DomainEntities.swift /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Domain/Entities/DomainEntities.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftCompile normal x86_64 /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Domain/Entities/DomainEntities.swift (in target 'TideWindow' from project 'TideWindow')
+    cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
+    
+
+SwiftDriverJobDiscovery normal x86_64 Compiling AppDependencies.swift (in target 'TideWindow' from project 'TideWindow')
 
 SwiftCompile normal x86_64 Compiling\ RootView.swift /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/App/RootView.swift (in target 'TideWindow' from project 'TideWindow')
+
 SwiftCompile normal x86_64 /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/App/RootView.swift (in target 'TideWindow' from project 'TideWindow')
     cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
     
+
+SwiftDriverJobDiscovery normal x86_64 Compiling ViewState.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftCompile normal x86_64 Compiling\ TideWindowApp.swift /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/App/TideWindowApp.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftCompile normal x86_64 /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/App/TideWindowApp.swift (in target 'TideWindow' from project 'TideWindow')
+    cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
+    
+
+SwiftDriverJobDiscovery normal x86_64 Compiling OverpassAccessPointRepository.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftCompile normal x86_64 Compiling\ TideSkeletonView.swift /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/UI/Components/States/TideSkeletonView.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftCompile normal x86_64 /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/UI/Components/States/TideSkeletonView.swift (in target 'TideWindow' from project 'TideWindow')
+    cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
+    
+
+SwiftDriverJobDiscovery normal x86_64 Compiling AccessPointSection.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftCompile normal x86_64 Compiling\ EmptyStateView.swift /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/UI/Components/States/EmptyStateView.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftCompile normal x86_64 /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/UI/Components/States/EmptyStateView.swift (in target 'TideWindow' from project 'TideWindow')
+    cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
+    
+
+SwiftDriverJobDiscovery normal x86_64 Compiling ArmWindowViewModel.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftCompile normal x86_64 Compiling\ ArmPrompts.swift /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Features/Arm/ArmPrompts.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftCompile normal x86_64 /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Features/Arm/ArmPrompts.swift (in target 'TideWindow' from project 'TideWindow')
+    cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
+    
+
+SwiftDriverJobDiscovery normal x86_64 Compiling WindowsViewModel.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftCompile normal x86_64 Compiling\ SpotDetailViewModel.swift /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Features/SpotDetail/SpotDetailViewModel.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftCompile normal x86_64 /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/Features/SpotDetail/SpotDetailViewModel.swift (in target 'TideWindow' from project 'TideWindow')
+    cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
+    
+
+SwiftDriverJobDiscovery normal x86_64 Compiling FixtureData.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftCompile normal x86_64 Compiling\ ErrorStateView.swift /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/UI/Components/States/ErrorStateView.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftCompile normal x86_64 /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/UI/Components/States/ErrorStateView.swift (in target 'TideWindow' from project 'TideWindow')
+    cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
+    
+
+SwiftDriverJobDiscovery normal x86_64 Compiling TideSkeletonView.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftDriverJobDiscovery normal x86_64 Compiling TideWindowApp.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftDriverJobDiscovery normal x86_64 Compiling EmptyStateView.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftDriverJobDiscovery normal x86_64 Compiling AddSpotViewModel.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftDriverJobDiscovery normal x86_64 Compiling DomainEntities.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftDriverJobDiscovery normal x86_64 Compiling WindowsView.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftDriverJobDiscovery normal x86_64 Compiling SpotDetailView.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftDriverJobDiscovery normal x86_64 Compiling RootView.swift (in target 'TideWindow' from project 'TideWindow')
 
 SwiftDriverJobDiscovery normal x86_64 Emitting module for TideWindow (in target 'TideWindow' from project 'TideWindow')
 
@@ -58,19 +278,29 @@ SwiftDriver\ Compilation\ Requirements TideWindow normal x86_64 com.apple.xcode.
     cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
     builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name TideWindow -Onone -enforce-exclusivity\=checked @/Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/Objects-normal/x86_64/TideWindow.SwiftFileList -DDEBUG -enable-upcoming-feature ExistentialAny -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -target x86_64-apple-ios17.0-simulator -g -module-cache-path /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -profile-coverage-mapping -profile-generate -enable-testing -index-store-path /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 6 -I /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator -F /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator -c -j12 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/SDKStatCaches.noindex/iphonesimulator26.2-23C57-7d00a8b37fbd7999ea79df8ebc024bf0.sdkstatcache -output-file-map /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/Objects-normal/x86_64/TideWindow-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/ModuleCache.noindex -sdk-module-cache-path /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/Objects-normal/x86_64/TideWindow.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/Objects-normal/x86_64/TideWindow_const_extract_protocols.json -Xcc -iquote -Xcc /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/TideWindow-generated-files.hmap -Xcc -I/Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/TideWindow-own-target-headers.hmap -Xcc -I/Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/TideWindow-all-target-headers.hmap -Xcc -iquote -Xcc /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/TideWindow-project-headers.hmap -Xcc -I/Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/DerivedSources-normal/x86_64 -Xcc -I/Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/DerivedSources/x86_64 -Xcc -I/Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/Objects-normal/x86_64/TideWindow-Swift.h -working-directory /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow -experimental-emit-module-separately -disable-cmo
 
-Copy /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator/TideWindow.swiftmodule/Project/x86_64-apple-ios-simulator.swiftsourceinfo /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/Objects-normal/x86_64/TideWindow.swiftsourceinfo (in target 'TideWindow' from project 'TideWindow')
-    cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
-    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/Objects-normal/x86_64/TideWindow.swiftsourceinfo /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator/TideWindow.swiftmodule/Project/x86_64-apple-ios-simulator.swiftsourceinfo
-
 Copy /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator/TideWindow.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/Objects-normal/x86_64/TideWindow.swiftmodule (in target 'TideWindow' from project 'TideWindow')
     cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
     builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/Objects-normal/x86_64/TideWindow.swiftmodule /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator/TideWindow.swiftmodule/x86_64-apple-ios-simulator.swiftmodule
+
+Copy /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator/TideWindow.swiftmodule/x86_64-apple-ios-simulator.swiftdoc /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/Objects-normal/x86_64/TideWindow.swiftdoc (in target 'TideWindow' from project 'TideWindow')
+    cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/Objects-normal/x86_64/TideWindow.swiftdoc /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator/TideWindow.swiftmodule/x86_64-apple-ios-simulator.swiftdoc
 
 Copy /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator/TideWindow.swiftmodule/x86_64-apple-ios-simulator.abi.json /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/Objects-normal/x86_64/TideWindow.abi.json (in target 'TideWindow' from project 'TideWindow')
     cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
     builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/Objects-normal/x86_64/TideWindow.abi.json /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator/TideWindow.swiftmodule/x86_64-apple-ios-simulator.abi.json
 
-SwiftDriverJobDiscovery normal x86_64 Compiling RootView.swift (in target 'TideWindow' from project 'TideWindow')
+Copy /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator/TideWindow.swiftmodule/Project/x86_64-apple-ios-simulator.swiftsourceinfo /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/Objects-normal/x86_64/TideWindow.swiftsourceinfo (in target 'TideWindow' from project 'TideWindow')
+    cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/Objects-normal/x86_64/TideWindow.swiftsourceinfo /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator/TideWindow.swiftmodule/Project/x86_64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriverJobDiscovery normal x86_64 Compiling ArmPrompts.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftDriverJobDiscovery normal x86_64 Compiling ErrorStateView.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftDriverJobDiscovery normal x86_64 Compiling SpotDetailViewModel.swift (in target 'TideWindow' from project 'TideWindow')
+
+SwiftDriverJobDiscovery normal x86_64 Compiling AddSpotView.swift (in target 'TideWindow' from project 'TideWindow')
 
 SwiftDriver\ Compilation TideWindow normal x86_64 com.apple.xcode.tools.swift.compiler (in target 'TideWindow' from project 'TideWindow')
     cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
@@ -89,6 +319,10 @@ Ld /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.deriv
     cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
     /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target x86_64-apple-ios17.0-simulator -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -O0 -L/Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator -F/Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -debug_variant -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/TideWindow-DebugDylibPath-normal-x86_64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/TideWindow-DebugDylibInstallName-normal-x86_64.txt -Xlinker -filelist -Xlinker /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/TideWindow-ExecutorLinkFileList-normal-x86_64.txt /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator/TideWindow.app/TideWindow.debug.dylib -o /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator/TideWindow.app/TideWindow
 
+ProcessInfoPlistFile /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator/TideWindow.app/Info.plist /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/App/Info.plist (in target 'TideWindow' from project 'TideWindow')
+    cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
+    builtin-infoPlistUtility /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/TideWindow/App/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator/TideWindow.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/assetcatalog_generated_info.plist -scanforprivacyfile /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator/TideWindow.app/PlugIns/TideWindowWidget.appex -o /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator/TideWindow.app/Info.plist
+
 CopySwiftLibs /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator/TideWindow.app (in target 'TideWindow' from project 'TideWindow')
     cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
     builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator/TideWindow.app/TideWindow.debug.dylib --scan-folder /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator/TideWindow.app/Frameworks --scan-folder /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator/TideWindow.app/PlugIns --scan-folder /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator/TideWindow.app/SystemExtensions --scan-folder /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator/TideWindow.app/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator/TideWindow.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os --back-deploy-swift-span
@@ -97,8 +331,8 @@ Ignoring --strip-bitcode because --sign was not passed
 ExtractAppIntentsMetadata (in target 'TideWindow' from project 'TideWindow')
     cd /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow
     /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name TideWindow --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk --xcode-version 17C529 --platform-family iOS --deployment-target 17.0 --bundle-identifier com.CuongDD.TideWindow --output /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator/TideWindow.app --target-triple x86_64-apple-ios17.0-simulator --binary-file /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Products/Debug-iphonesimulator/TideWindow.app/TideWindow --dependency-file /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/Objects-normal/x86_64/TideWindow_dependency_info.dat --stringsdata-file /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/Objects-normal/x86_64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/Objects-normal/x86_64/TideWindow.SwiftFileList --metadata-file-list /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/TideWindow.DependencyMetadataFileList --static-metadata-file-list /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/TideWindow.DependencyStaticMetadataFileList --swift-const-vals-list /Users/macbook/Documents/Apps/IOS/TideWindow/TideWindow/.claude/visual/.derived/Build/Intermediates.noindex/TideWindow.build/Debug-iphonesimulator/TideWindow.build/Objects-normal/x86_64/TideWindow.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
-2026-08-13 18:53:25.862 appintentsmetadataprocessor[20217:70225] Starting appintentsmetadataprocessor export
-2026-08-13 18:53:25.865 appintentsmetadataprocessor[20217:70225] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+2026-08-13 20:12:08.537 appintentsmetadataprocessor[49318:276861] Starting appintentsmetadataprocessor export
+2026-08-13 20:12:08.540 appintentsmetadataprocessor[49318:276861] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
 
 ** BUILD SUCCEEDED **
 

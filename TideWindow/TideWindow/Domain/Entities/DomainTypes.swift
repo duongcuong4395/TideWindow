@@ -96,6 +96,25 @@ enum WindowConfidence: String, Codable, Sendable {
 
 enum AccessKind: String, Codable, Sendable {
     case parking, slipway, pier, footpath
+
+    var localizedDescription: String {
+        switch self {
+        case .parking:  return String(localized: "access.kind.parking")
+        case .slipway:  return String(localized: "access.kind.slipway")
+        case .pier:     return String(localized: "access.kind.pier")
+        case .footpath: return String(localized: "access.kind.footpath")
+        }
+    }
+
+    /// SF Symbols, named explicitly rather than chosen at render time.
+    var symbolName: String {
+        switch self {
+        case .parking:  return "parkingsign"
+        case .slipway:  return "arrow.down.right.and.arrow.up.left"
+        case .pier:     return "road.lanes"
+        case .footpath: return "figure.walk"
+        }
+    }
 }
 
 // MARK: - Outcome

@@ -104,6 +104,31 @@ enum FixtureData {
         }
     }
 
+    /// Real OSM-shaped access points for the capture fixture.
+    ///
+    /// Named and unnamed deliberately mixed: an unnamed element falls back to
+    /// its KIND in the row, and a fixture with every element named would never
+    /// render that branch.
+    static func accessPoints(for spots: [Spot], from instant: Date) -> [AccessPoint] {
+        guard let spot = spots.first else { return [] }
+        let rows: [(AccessKind, String?, Double)] = [
+            (.parking, "Bodega Head Trailhead Lot", 180),
+            (.slipway, "Spud Point Marina Ramp", 540),
+            (.pier, nil, 890),
+            (.footpath, "Bird Walk Coastal Access", 1240),
+        ]
+        return rows.enumerated().map { index, row in
+            AccessPoint(
+                id: "node/\(9_000 + index)",
+                kind: row.0, name: row.1,
+                latitude: spot.latitude, longitude: spot.longitude,
+                distanceMeters: row.2,
+                attribution: OverpassRequest.attribution,
+                fetchedAt: instant
+            )
+        }
+    }
+
     private static func spot(
         _ name: String, _ latitude: Double, _ longitude: Double,
         _ instant: Date, index: Int, station: String

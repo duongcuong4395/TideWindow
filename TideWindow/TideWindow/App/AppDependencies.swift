@@ -34,6 +34,7 @@ final class AppDependencies {
     let forecast: any ForecastRepository
     let outcomes: any OutcomeRepository
     let windows: any WindowRepository
+    let accessPoints: any AccessPointRepository
     let liveActivities: any LiveActivityCoordinating
     let notifications: any NotificationScheduling
 
@@ -46,6 +47,7 @@ final class AppDependencies {
         forecast: any ForecastRepository = MetNoForecastRepository(),
         outcomes: any OutcomeRepository = MockOutcomeRepository(),
         windows: any WindowRepository = MockWindowRepository(),
+        accessPoints: any AccessPointRepository = OverpassAccessPointRepository(),
         liveActivities: any LiveActivityCoordinating = LiveActivityCoordinator(),
         notifications: any NotificationScheduling = UserNotificationScheduler(),
         entitlement: any EntitlementService = MockEntitlementService(entitlement: .pro),
@@ -62,6 +64,7 @@ final class AppDependencies {
         self.forecast = forecast
         self.outcomes = outcomes
         self.windows = windows
+        self.accessPoints = accessPoints
         self.liveActivities = liveActivities
         self.notifications = notifications
         self.entitlement = entitlement
@@ -162,6 +165,9 @@ final class AppDependencies {
             windows: MockWindowRepository(
                 windows: FixtureData.windows(for: spots, from: instant)
             ),
+            accessPoints: MockAccessPointRepository(
+                points: FixtureData.accessPoints(for: spots, from: instant)
+            ),
             liveActivities: MockLiveActivityCoordinator(),
             notifications: MockNotificationScheduler(authorized: true)
         )
@@ -182,6 +188,7 @@ final class AppDependencies {
             ruleRepository: MockRuleRepository(),
             tidePredictions: MockTidePredictionRepository(),
             forecast: MockForecastRepository(),
+            accessPoints: MockAccessPointRepository(),
             liveActivities: MockLiveActivityCoordinator(),
             notifications: MockNotificationScheduler()
         )
