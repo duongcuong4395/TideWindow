@@ -13,6 +13,23 @@
 import Foundation
 
 actor MockLiveActivityCoordinator: LiveActivityCoordinating {
+
+    /// ONE interleaved log, not two separate ones.
+    ///
+    /// AC4 is an ORDERING requirement — "A's Activity is ended `.immediate`
+    /// **before** B's is requested" — and separate `started`/`ended` arrays
+    /// cannot express it. With two logs, `start(B); end(A)` produces exactly the
+    /// same final arrays and the same running set as the correct order, so an
+    /// assertion built on them passes for the sequence that puts two countdowns
+    /// on the Lock Screen at once. That was a real hole in the first version of
+    /// these tests.
+    enum Event: Equatable {
+        case started(UUID)
+        case ended(UUID, immediately: Bool)
+    }
+
+    private(set) var events: [Event] = []
+
     private(set) var started: [(windowId: UUID, spotName: String, activity: ActivityWindow)] = []
     private(set) var ended: [(windowId: UUID, immediately: Bool)] = []
     private(set) var running: [UUID] = []
@@ -33,11 +50,13 @@ actor MockLiveActivityCoordinator: LiveActivityCoordinating {
     func start(windowId: UUID, spotName: String, activity: ActivityWindow) async throws {
         if let errorToThrow { throw errorToThrow }
         started.append((windowId, spotName, activity))
+        events.append(.started(windowId))
         running.append(windowId)
     }
 
     func end(windowId: UUID, immediately: Bool) async {
         ended.append((windowId, immediately))
+        events.append(.ended(windowId, immediately: immediately))
         running.removeAll { $0 == windowId }
     }
 

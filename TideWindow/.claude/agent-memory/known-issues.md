@@ -732,3 +732,32 @@ the real thing being detected.
 
 Lesson worth keeping: **a negative control that breaks the build proves nothing
 about the assertion.** Make the injected defect compile.
+
+## An ORDERING acceptance criterion needs an INTERLEAVED log, not two arrays
+Found 2026-08-12, F-004 STEP 3. Second time this session I wrote a test whose
+own comment overclaimed what it verified — worth a pattern entry rather than
+another one-off note.
+
+E03-F01 AC4: "on confirm A's Activity is ended `.immediate` **before** B's is
+requested, so at no instant do two Activities exist."
+
+The first mock recorded two separate logs, `started` and `ended`, and the test
+asserted on both plus the final running set. Every one of those assertions
+passes for the WRONG order too:
+
+    correct:  end(A) → start(B)   ended=[A]  started=[B]  running=[B]
+    wrong:    start(B) → end(A)   ended=[A]  started=[B]  running=[B]
+
+Identical. The defect the AC exists to prevent — two countdowns on the Lock
+Screen at the same instant — lives entirely in the interval between the two
+calls, and two separate arrays cannot represent an interval.
+
+Fixed by giving the mock ONE interleaved `events: [Event]` log and asserting the
+exact sequence. Negative-controlled by inverting the ViewModel to start B before
+ending A: the test fails on the sequence comparison, and every other assertion
+in the same test still passes — which is the clearest possible demonstration
+that the other assertions were never covering this.
+
+**General rule worth carrying:** if an AC says "before", "then", or "at no
+instant", a test that inspects only END STATE cannot verify it. Record the
+sequence.

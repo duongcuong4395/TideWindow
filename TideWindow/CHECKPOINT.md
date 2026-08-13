@@ -1,8 +1,8 @@
 # CHECKPOINT — Session State
-> LAST_UPDATED: 2026-08-12 03:20:00
+> LAST_UPDATED: 2026-08-12 04:10:00
 
 ## CURRENT_POSITION
-PHASE: 4 | TASK_ID: F-004 | TASK_NAME: Live Activity for the Armed Window | STATUS: IN_PROGRESS (STEP 1-2 done: domain + data seams)
+PHASE: 4 | TASK_ID: F-004 | TASK_NAME: Live Activity for the Armed Window | STATUS: IN_PROGRESS (STEP 1-3 done: domain, data seams, arm flow ViewModel)
 
 ## F-002 STATE
 STEP 1 Domain ✅ — TideWindowDerivation (R-2.1.1) + TideInterpolation (Fritsch–Carlson,
@@ -173,9 +173,29 @@ STEP 2 ✅ — LiveActivityCoordinating + NotificationScheduling protocols, mock
   The replacement reads the protocol declaration and counts scheduling requirements, and was
   negative-controlled TWICE (the first control broke the build, which proves nothing).
 
-STEP 3-5 next: ArmWindowViewModel + the pre-prompt sheet (AC5), then the WIDGET EXTENSION
-  target — a project.yml change — plus the Lock Screen and three Dynamic Island
-  presentations. The extension is where this stops being ordinary app code.
+STEP 3 ✅ — ArmWindowViewModel. The four side effects and, critically, their ORDER.
+  AC4 replace: the old Activity ends .immediate BEFORE the new one is requested.
+  AC5 permission: the app's own pre-prompt precedes the system prompt; "Not now" never
+    spends the one-shot system prompt; a denial still arms AND still starts the Activity;
+    never re-prompts.
+  AC6: Live Activities disabled is NOT a failed arm — the window arms, the lead notification
+    schedules, and the user gets an informational notice with no error haptic.
+  AC10: reconcileOnLaunch ends Activities whose window is gone or no longer committed, and
+    LEAVES a genuinely armed one alone (an overzealous reconcile would disarm on every launch).
+  Store is written BEFORE the Activity is requested: a crash between them leaves an armed
+  window the next launch reconciles, rather than a countdown for a window with no record.
+  15 new tests. 239 total in 30 suites. Coverage 90%.
+
+⚠️ MY AC4 TEST DID NOT TEST ORDERING — caught and fixed before commit. Two separate
+  started/ended arrays produce IDENTICAL results for end(A)→start(B) and start(B)→end(A),
+  and the defect lives entirely in the interval between them. Mock now keeps ONE interleaved
+  event log; negative-controlled by inverting the ViewModel. See known-issues for the general
+  rule: an AC saying "before"/"then"/"at no instant" cannot be verified from end state.
+
+STEP 4-5 next: the WIDGET EXTENSION target — a project.yml change, NSSupportsLiveActivities,
+  and the real ActivityKit LiveActivityCoordinator — plus the Lock Screen and three Dynamic
+  Island presentations. That is where this stops being ordinary app code, and where the
+  disabled code signing (project.yml, "PHASE 9 MUST REVERSE") may first bite.
 
 ## ACTIVE_CONTEXT_SLICES
 .claude/context/design-vocabulary.md — **the operative contract for every View from here on**
@@ -188,7 +208,7 @@ none
 
 ## LOOP BOUNDS
 MAX_TASK_ATTEMPTS 3 · MAX_GATE_RETRIES 2 · MAX_CONSECUTIVE_TASKS 8 · MAX_BUILD_FAILURES 3
-Consecutive tasks this run: 1 (F-004 STEP 1-2) — counter reset on the new /go invocation. Build failures: 1 (ISO8601DateFormatter is not
+Consecutive tasks this run: 2 (F-004 STEP 3). Build failures: 1 (ISO8601DateFormatter is not
 Sendable under strict concurrency — fixed with a DateFormatter rather than by asserting
 nonisolated(unsafe) over a guarantee the SDK declines to make). Test failures: 2, and BOTH
 were my test's arithmetic, not the parser — wrong epoch literal for 2026-08-11T12:00:00Z.

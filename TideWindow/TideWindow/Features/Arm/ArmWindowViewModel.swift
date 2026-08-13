@@ -1,0 +1,263 @@
+//
+//  ArmWindowViewModel.swift
+//  TideWindow
+//
+//  E03-F01 — the arm flow. AC4 (replace) · AC5 (permission) · AC6 (degraded
+//  Activity) · AC10 (reconcile on launch).
+//
+//  Zero SwiftUI imports. The arithmetic is in `ArmWindowUseCase`; this
+//  coordinates the four side effects around it and, critically, their ORDER.
+//
+
+import Foundation
+import Observation
+
+@Observable
+@MainActor
+final class ArmWindowViewModel {
+
+    /// What the View must present. One enum rather than four booleans, because
+    /// these are mutually exclusive and a bool-per-case admits states like
+    /// "paywall and pre-prompt at once".
+    enum Prompt: Equatable {
+        /// AC4: "Replace armed window" / "Keep [spot A]".
+        case replaceArmed(existingSpotName: String, incoming: UUID)
+        /// AC5: shown BEFORE the system prompt, never instead of it.
+        case notificationPrePrompt(incoming: UUID)
+        case paywall
+    }
+
+    private(set) var prompt: Prompt?
+
+    /// AC6: an informational row, not an error. Rendered once, with "Open
+    /// Settings", and explicitly WITHOUT `errorShake` — the user did not cause
+    /// this and the arm did not fail.
+    private(set) var liveActivityNotice: AppError?
+
+    private(set) var isArming = false
+    private(set) var armedWindowId: UUID?
+
+    // MARK: - Dependencies
+
+    private let windows: any WindowRepository
+    private let spots: any SpotRepository
+    private let activities: any LiveActivityCoordinating
+    private let notifications: any NotificationScheduling
+    private let entitlement: any EntitlementService
+    private let clock: any AppClock
+
+    /// R-3.1.1 uses `UserSettings.armLeadMinutes`. No settings screen exists
+    /// yet, so this carries the PRD's stated default (60) as a parameter rather
+    /// than a literal at the call site — the settings feature wires the real
+    /// value in without touching this type.
+    private let armLeadMinutes: Int
+
+    /// AC5: "the app never re-prompts". Once the system prompt has been shown,
+    /// a denial is final for the lifetime of the install.
+    private var hasRequestedNotificationPermission = false
+
+    init(
+        windows: any WindowRepository,
+        spots: any SpotRepository,
+        activities: any LiveActivityCoordinating,
+        notifications: any NotificationScheduling,
+        entitlement: any EntitlementService,
+        clock: any AppClock = SystemClock(),
+        armLeadMinutes: Int = 60
+    ) {
+        self.windows = windows
+        self.spots = spots
+        self.activities = activities
+        self.notifications = notifications
+        self.entitlement = entitlement
+        self.clock = clock
+        self.armLeadMinutes = armLeadMinutes
+    }
+
+    // MARK: - Arming
+
+    /// The entry point behind "Arm Window".
+    ///
+    /// Returns without arming when a prompt is required — the View presents it
+    /// and calls back into `confirmReplace` / `proceedAfterPrePrompt`.
+    func arm(windowId: UUID) async {
+        guard isArming == false else { return }
+        isArming = true
+        defer { isArming = false }
+
+        guard let window = try? await windows.window(id: windowId) else { return }
+
+        let current = await entitlement.current()
+        let existingArmed = try? await windows.armedWindow()
+        let existingName = await spotName(for: existingArmed?.spotId)
+
+        let refusal = ArmWindowUseCase.refusal(
+            armingInto: window, entitlement: current,
+            existingArmed: existingArmed, existingArmedSpotName: existingName,
+            now: clock.now
+        )
+
+        switch refusal {
+        case .notEntitled:
+            prompt = .paywall
+            return
+        case .alreadyArmed(let spotName):
+            // AC4: never silently replace. The user chose the first window too.
+            prompt = .replaceArmed(existingSpotName: spotName, incoming: windowId)
+            return
+        case .windowAlreadyEnded:
+            return
+        case nil:
+            break
+        }
+
+        // AC5: the pre-prompt comes BEFORE the system prompt, and only once.
+        if await notifications.isAuthorized == false, hasRequestedNotificationPermission == false {
+            prompt = .notificationPrePrompt(incoming: windowId)
+            return
+        }
+
+        await commitArm(window)
+    }
+
+    /// AC4: "on confirm A's Activity is ended `.immediate` **before** B's is
+    /// requested, so at no instant do two Activities exist."
+    ///
+    /// The ORDER is the acceptance criterion. Requesting B first and ending A
+    /// after would satisfy every other assertion in this file and still put two
+    /// countdowns on the Lock Screen at once.
+    func confirmReplace(incoming windowId: UUID) async {
+        prompt = nil
+        guard isArming == false else { return }
+        isArming = true
+        defer { isArming = false }
+
+        if let existing = try? await windows.armedWindow() {
+            await disarm(existing, immediately: true)
+        }
+
+        guard let window = try? await windows.window(id: windowId) else { return }
+        await commitArm(window)
+    }
+
+    /// AC5: "only 'Allow' triggers the system prompt; a denial still arms the
+    /// window and still starts the Live Activity."
+    ///
+    /// - Parameter allow: false when the user chose "Not now" — the system
+    ///   prompt is never shown, and the arm proceeds regardless.
+    func proceedAfterPrePrompt(incoming windowId: UUID, allow: Bool) async {
+        prompt = nil
+
+        if allow {
+            hasRequestedNotificationPermission = true
+            _ = await notifications.requestAuthorization()
+        }
+
+        guard isArming == false else { return }
+        isArming = true
+        defer { isArming = false }
+
+        guard let window = try? await windows.window(id: windowId) else { return }
+        await commitArm(window)
+    }
+
+    // MARK: - Commit
+
+    /// The four side effects, in the order the ACs require.
+    private func commitArm(_ window: TideWindow) async {
+        let activity = ArmWindowUseCase.activityWindow(
+            for: window, armLeadMinutes: armLeadMinutes, now: clock.now
+        )
+        let name = await spotName(for: window.spotId) ?? ""
+
+        // 1. The STORE first. If the app dies after this, the window is armed
+        //    and the next launch reconciles — whereas an Activity started
+        //    against an unarmed window is a countdown for something the app has
+        //    no record of.
+        try? await windows.setStatus(.armed, forWindow: window.id)
+        armedWindowId = window.id
+
+        // 2. The lead notification. AC6: this happens even when Live Activities
+        //    are unavailable, because it is the part the user actually relies on.
+        if await notifications.isAuthorized {
+            let fireAt = window.startAt.addingTimeInterval(-Double(armLeadMinutes) * 60)
+            try? await notifications.scheduleLeadOnly(
+                windowId: window.id, spotName: name, fireAt: fireAt
+            )
+        }
+
+        // 3. The Activity, which is allowed to fail.
+        liveActivityNotice = nil
+        guard await activities.areActivitiesEnabled else {
+            // AC6: NOT a failed arm. An informational notice with "Open
+            // Settings", no error haptic, no shake.
+            liveActivityNotice = .liveActivityUnavailable(reason: "disabled")
+            return
+        }
+
+        do {
+            try await activities.start(windowId: window.id, spotName: name, activity: activity)
+        } catch let error as AppError {
+            liveActivityNotice = error
+        } catch {
+            liveActivityNotice = .liveActivityUnavailable(reason: "request failed")
+        }
+    }
+
+    // MARK: - Disarm
+
+    func disarm(_ window: TideWindow, immediately: Bool = true) async {
+        await activities.end(windowId: window.id, immediately: immediately)
+        await notifications.cancelLead()
+        try? await windows.setStatus(.scored, forWindow: window.id)
+        if armedWindowId == window.id { armedWindowId = nil }
+    }
+
+    // MARK: - AC10 reconciliation
+
+    /// "On next launch the app reconciles `Activity.activities` against the
+    /// store, and any Activity whose window no longer exists is ended
+    /// `.immediate`."
+    ///
+    /// A force-quit leaves the system rendering an Activity the app has no
+    /// record of — a countdown for a window that may have been voided by a rule
+    /// edit or purged. Reconciling on launch is the only chance to catch it.
+    func reconcileOnLaunch() async {
+        let running = await activities.runningActivityWindowIds()
+        armedWindowId = (try? await windows.armedWindow())?.id
+
+        for windowId in running {
+            let window = try? await windows.window(id: windowId)
+
+            let isOrphan = window == nil
+            let isNoLongerCommitted = window.map {
+                $0.status != .armed && $0.status != .running
+            } ?? false
+
+            if isOrphan || isNoLongerCommitted {
+                await activities.end(windowId: windowId, immediately: true)
+                if window == nil {
+                    // Nothing to say to the user: the window is gone, and so is
+                    // the Activity. Telling them about a window they can no
+                    // longer act on is noise.
+                    AppLogger.ui.info("Ended an orphaned Live Activity on launch")
+                }
+            }
+        }
+    }
+
+    // MARK: - Helpers
+
+    private func spotName(for spotId: UUID?) async -> String? {
+        guard let spotId else { return nil }
+        return try? await spots.fetch(id: spotId).name
+    }
+
+    func dismissPrompt() {
+        prompt = nil
+    }
+
+    func dismissLiveActivityNotice() {
+        liveActivityNotice = nil
+    }
+}
