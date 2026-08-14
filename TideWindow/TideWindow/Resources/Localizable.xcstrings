@@ -1660,6 +1660,222 @@
         }
       }
     },
+    "provenance.checked": {
+      "comment": "E01-F01 AC6.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last checked"
+          }
+        }
+      }
+    },
+    "provenance.checked.bundled": {
+      "comment": "Shown when a station came from the bundled snapshot and was never refreshed (lastMetadataFetch == .distantPast). Formatting that date renders '1 Jan 1', which reads as corruption on the screen whose job is trustworthiness.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bundled with this version"
+          }
+        }
+      }
+    },
+    "provenance.checked.footer": {
+      "comment": "Explains why an old 'last checked' is not a stale prediction — the two are different things.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tide predictions are computed from this station's published constituents and do not need a network connection."
+          }
+        }
+      }
+    },
+    "provenance.datum": {
+      "comment": "The vertical reference.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datum"
+          }
+        }
+      }
+    },
+    "provenance.datum.footer.format": {
+      "comment": "R-1.2.2: the datum follows the STATION and is never hardcoded — a Great Lakes station reads LWD, not MLLW.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every height in this app is measured above %@ at this station. A height means nothing without knowing which zero it is above."
+          }
+        }
+      }
+    },
+    "provenance.id": {
+      "comment": "CO-OPS 7-character id.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Station ID"
+          }
+        }
+      }
+    },
+    "provenance.missing.body": {
+      "comment": "Actionable: says what to do, not just what failed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This station isn't in the bundled list. Rebinding the spot picks a station that is."
+          }
+        }
+      }
+    },
+    "provenance.missing.headline": {
+      "comment": "The station id does not resolve in the bundled index.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Station not found"
+          }
+        }
+      }
+    },
+    "provenance.section.datum": {
+      "comment": "R-1.2.2 section.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datum"
+          }
+        }
+      }
+    },
+    "provenance.section.freshness": {
+      "comment": "When the station metadata was last checked.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freshness"
+          }
+        }
+      }
+    },
+    "provenance.section.station": {
+      "comment": "Provenance section.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Station"
+          }
+        }
+      }
+    },
+    "provenance.station": {
+      "comment": "Station name row.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        }
+      }
+    },
+    "provenance.title": {
+      "comment": "§12.2 Provenance. Named for what the user wants to know, not for the data model.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where this comes from"
+          }
+        }
+      }
+    },
+    "provenance.type": {
+      "comment": "Harmonic vs subordinate.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type"
+          }
+        }
+      }
+    },
+    "provenance.type.harmonic": {
+      "comment": "A station with its own harmonic constituents.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harmonic"
+          }
+        }
+      }
+    },
+    "provenance.type.harmonic.footer": {
+      "comment": "Explains why the curve is smooth here — provenance the user can act on.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This station has its own measurements, so heights are predicted continuously."
+          }
+        }
+      }
+    },
+    "provenance.type.subordinate": {
+      "comment": "A station whose heights are offsets from a reference station.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subordinate"
+          }
+        }
+      }
+    },
+    "provenance.type.subordinate.footer": {
+      "comment": "A subordinate station's coarser curve is a property of the DATA, not a bug in the app.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This station's heights are offsets from a nearby reference station, so its curve is coarser."
+          }
+        }
+      }
+    },
     "rule_editor.arc.a11y.any": {
       "comment": "AC5 VoiceOver value when the rule sets no wind direction preference. Must not announce a bearing the user never chose.",
       "extractionState": "manual",
@@ -2699,13 +2915,74 @@
         }
       }
     },
-    "station_picker.empty.headline": {
+    "station_picker.empty.body": {
+      "comment": "Empty index — distinct from out-of-range.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No NOAA station within 40 km"
+            "value": "The bundled station list looks empty. Reinstalling restores it."
+          }
+        }
+      }
+    },
+    "station_picker.empty.headline": {
+      "comment": "Station index returned nothing at all.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No stations found"
+          }
+        }
+      }
+    },
+    "station_picker.index_checked.format": {
+      "comment": "E01-F01 AC6: the bundled index can be stale. Binding still works; this says when it was last checked rather than implying it is current.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Station list last checked %@"
+          }
+        }
+      }
+    },
+    "station_picker.move_pin": {
+      "comment": "E01-F01 AC3: the primary action. Retrying cannot change a distance.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move the pin"
+          }
+        }
+      }
+    },
+    "station_picker.out_of_range.body": {
+      "comment": "E01-F01 AC3 body. Says WHERE the app works, so the user can act instead of guessing.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TideWindow covers the US coast and the Great Lakes. Move the pin closer to a NOAA station."
+          }
+        }
+      }
+    },
+    "station_picker.title": {
+      "comment": "§12.2 Station Picker.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Station"
           }
         }
       }

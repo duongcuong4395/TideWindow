@@ -49,6 +49,13 @@ struct StationCandidate: Equatable, Sendable, Identifiable {
     let distanceMeters: Double
 
     var id: String { station.id }
+
+    /// R-1.1.1's bound, asked of a candidate rather than recomputed by every
+    /// caller. `<=` is deliberate and AC3 makes it a boundary case: exactly
+    /// 40,000 m BINDS, 40,001 m does not.
+    var isWithinBindingRange: Bool {
+        distanceMeters <= StationBindingUseCaseImpl.maximumBindingDistanceMeters
+    }
 }
 
 // MARK: - Use case

@@ -153,3 +153,32 @@ struct AppRouteCoverageTests {
         )
     }
 }
+
+@Suite("Station provenance freshness")
+struct StationFreshnessTests {
+
+    private func station(fetched: Date) -> Station {
+        Station(
+            id: "9414290", name: "SAN FRANCISCO (Golden Gate)",
+            latitude: 37.8063, longitude: -122.4659,
+            stationType: .harmonic, datum: "MLLW",
+            timeZoneIdentifier: "America/Los_Angeles",
+            lastMetadataFetch: fetched
+        )
+    }
+
+    /// `BundledStationIndex` sets `.distantPast` because a bundled record was
+    /// never fetched. Formatting it renders "1 Jan 1 at 07:06", which the
+    /// Provenance capture showed verbatim — a nonsense date on the one screen
+    /// whose entire job is making the data trustworthy.
+    @Test("A bundled station is recognised rather than date-formatted")
+    func bundledStationIsRecognised() {
+        #expect(station(fetched: .distantPast).isFromBundledSnapshot)
+    }
+
+    @Test("A genuinely refreshed station is not treated as bundled")
+    func refreshedStationIsNotBundled() {
+        #expect(station(fetched: Date(timeIntervalSince1970: 1_786_000_000)).isFromBundledSnapshot == false)
+        #expect(station(fetched: Date(timeIntervalSince1970: 1)).isFromBundledSnapshot == false)
+    }
+}

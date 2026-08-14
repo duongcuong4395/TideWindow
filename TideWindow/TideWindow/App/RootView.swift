@@ -189,6 +189,12 @@ struct RootView: View {
             // now fails on that shape rather than leaving it to a screenshot.
             PaywallView(context: context)
 
+        case .provenance(let stationId):
+            ProvenanceView(stationId: stationId)
+
+        case .stationPicker(let spotId):
+            StationPickerView(spotId: spotId, onMovePin: { router.pop() })
+
         case .spots:
             spotsScreen
 
@@ -300,8 +306,6 @@ extension RootView {
     static let unresolvedRoutes: Set<String> = [
         "accessPoints",   // AccessPointSection exists, but only inside Spot Detail
         "onboarding",     // E01-F01
-        "provenance",     // F-010
-        "stationPicker",  // E01-F01
     ]
 }
 

@@ -453,3 +453,5 @@ State: ENDED | 19:46
 State: ENDED | 20:24
 
 ⚠️  COMPACT_EVENT: 2026-08-14 20:24 — context compacted here
+2026-08-14T13:24:40Z [notification] agent_completed subagent finished. ui-reviewer finished
+State: ENDED | 20:35

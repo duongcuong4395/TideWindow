@@ -84,6 +84,10 @@ final class AppDependencies {
         )
     }
 
+    func makeStationPickerViewModel(spotId: UUID) -> StationPickerViewModel {
+        StationPickerViewModel(spotId: spotId, spots: spotRepository, stationIndex: stationIndex)
+    }
+
     func makeSpotsViewModel() -> SpotsViewModel {
         SpotsViewModel(spots: spotRepository, entitlements: entitlement)
     }

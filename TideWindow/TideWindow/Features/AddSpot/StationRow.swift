@@ -21,33 +21,57 @@ struct StationRow: View {
     let unitSystem: UnitSystem
     let onSelect: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         Button(action: onSelect) {
-            HStack(alignment: .firstTextBaseline, spacing: Spacing.m) {
+            // Three columns do not fit at AX5. The first AX5 capture of this
+            // row showed the station NAME hyphen-broken to "Bode-ga H…" and,
+            // worse, the station ID split across two lines as "94156" / "25" —
+            // an identifier broken mid-number, on the row whose whole job is
+            // letting the user identify a station. Stacking gives each element
+            // the full width.
+            let layout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.s))
+                : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.m))
+
+            layout {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
                     Text(candidate.station.name)
                         .font(isSelected ? AppFonts.headline : AppFonts.subheadline)
                         .foregroundStyle(AppColors.textPrimary)
-                        .lineLimit(2)
+                        // No 2-line cap at accessibility sizes: a truncated
+                        // name identifies nothing, and this row exists to
+                        // identify.
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                        .fixedSize(horizontal: false, vertical: true)
 
                     // Provenance inline, not behind a tap: station id and type
                     // are what the user is being asked to trust.
                     Text(secondaryLine)
                         .font(AppFonts.numeric(AppFonts.footnote))
                         .foregroundStyle(AppColors.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
-                Spacer(minLength: Spacing.s)
+                if dynamicTypeSize.isAccessibilitySize == false {
+                    Spacer(minLength: Spacing.s)
+                }
 
-                Text(formattedDistance)
-                    .font(AppFonts.numeric(AppFonts.subheadline))
-                    .foregroundStyle(AppColors.textSecondary)
+                HStack(spacing: Spacing.s) {
+                    Text(formattedDistance)
+                        .font(AppFonts.numeric(AppFonts.subheadline))
+                        .foregroundStyle(AppColors.textSecondary)
+                        // A distance that wraps between number and unit reads
+                        // as two facts.
+                        .fixedSize(horizontal: true, vertical: false)
 
-                // The selection cue: a symbol, at the app's single symbol
-                // weight. Not a tint, not a filled row background.
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .font(.body.weight(AppFonts.symbolWeight))
-                    .foregroundStyle(isSelected ? AppColors.textPrimary : AppColors.border)
+                    // The selection cue: a symbol, at the app's single symbol
+                    // weight. Not a tint, not a filled row background.
+                    Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                        .font(.body.weight(AppFonts.symbolWeight))
+                        .foregroundStyle(isSelected ? AppColors.textPrimary : AppColors.border)
+                }
             }
             .padding(.vertical, Spacing.m)
             .frame(minHeight: AppTheme.rowHeight, alignment: .center)
@@ -66,7 +90,10 @@ struct StationRow: View {
         let kind = candidate.station.stationType == .harmonic
             ? String(localized: "station.type.harmonic")
             : String(localized: "station.type.subordinate")
-        return "\(candidate.station.id) · \(kind)"
+        // A non-breaking space after the id: SwiftUI broke "9415625 ·
+        // subordinate" as "94156" / "25 ·" at AX5, splitting the identifier
+        // itself. The id is one token and must wrap as one.
+        return "\(candidate.station.id)\u{00A0}· \(kind)"
     }
 
     private var formattedDistance: String {

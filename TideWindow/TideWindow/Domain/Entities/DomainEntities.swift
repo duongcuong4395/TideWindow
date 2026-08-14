@@ -51,6 +51,18 @@ struct Station: Identifiable, Equatable, Sendable {
     var lastMetadataFetch: Date
 
     var supportsContinuousPredictions: Bool { stationType == .harmonic }
+
+    /// Whether this station came straight from the bundled snapshot and has
+    /// never been refreshed from CO-OPS.
+    ///
+    /// `BundledStationIndex` sets `.distantPast` deliberately — a bundled
+    /// record was never "fetched" — and formatting that date renders
+    /// "1 Jan 1 at 07:06", which the Provenance capture showed verbatim. A
+    /// nonsense date is worse than no date: it looks like corruption on the
+    /// one screen whose entire job is making the data trustworthy.
+    var isFromBundledSnapshot: Bool {
+        lastMetadataFetch < Date(timeIntervalSince1970: 0)
+    }
 }
 
 /// One published high or low. Heights are canonically metres above the datum.
