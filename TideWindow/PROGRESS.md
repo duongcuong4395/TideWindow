@@ -133,7 +133,7 @@ PHASE_ORDER: 1 → 2 → 2.5 → 3 → 3.5 → 4 → 5 → 6 → 7 → 8 → 9 �
 ## PHASE 6 TASKS — UI Polish v4.3
 | Task ID | Name | Status | Context | Files | Updated |
 |---------|------|--------|---------|-------|---------|
-| 6.0 | emotion-audit | ⏳ PENDING | context/design-system.md | - | - |
+| 6.0 | emotion-audit | ✅ DONE 2026-08-14 — 8 of 10 pass; Q1/Q3 remedies rejected as AP-03/AP-04 violations; Spots stagger added; anti-patterns now tested. AP-05's MeasurementText OPEN for 6.1 | context/design-system.md | - | - |
 | 6.1 | ui-consistency-audit | ⏳ PENDING | context/design-system.md | - | - |
 | 6.2 | dark-mode-verify | ⏳ PENDING | context/design-system.md | - | - |
 | 6.3 | accessibility-audit | ⏳ PENDING | context/nfr-security.md | - | - |
