@@ -373,3 +373,5 @@ State: ENDED | 09:15
 [defect] "cloud under 100%" presented a non-constraint as a user threshold.
 [context-slice] TASK=F-007 SLICE=context/features/e03-f02-home-lock-screen-widget.md ACTION=read SLICE_LINES=$(wc -l < .claude/context/features/e03-f02-home-lock-screen-widget.md) PRD_LINES=$(wc -l < docs/PRD.md 2>/dev/null || echo 0)
 State: ENDED | 09:42
+
+⚠️  COMPACT_EVENT: 2026-08-14 09:42 — context compacted here
