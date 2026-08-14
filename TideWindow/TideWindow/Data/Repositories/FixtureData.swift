@@ -58,6 +58,18 @@ enum FixtureData {
         )
     }
 
+    /// Varied so the ranked list has a real spread to compare, and so the
+    /// breakdown shows a partial row rather than three full marks.
+    static let windFactors: [Double] = [0.80, 0.55, 0.20, 0.05]
+
+    /// The scoring engine's own weights, so the fixture cannot drift from the
+    /// arithmetic the app performs.
+    static func score(tide: Double, wind: Double, condition: Double) -> Int {
+        Int((100 * (ScoringUseCaseImpl.tideWeight * tide
+            + ScoringUseCaseImpl.windWeight * wind
+            + ScoringUseCaseImpl.conditionWeight * condition)).rounded())
+    }
+
     private static func tightenedEbb() -> WindowRule {
         var rule = RulePresets.lastOfTheEbb()
         rule.gustComfortKnots = 4
@@ -92,11 +104,22 @@ enum FixtureData {
                     startAt: start,
                     endAt: start.addingTimeInterval(2 * 3600 + 24 * 60),
                     midHeightMeters: 1.2 - Double(index) * 0.2,
-                    score: [82, 74, 55, 41][index % 4],
+                    // DERIVED from the factors, never hand-written beside them.
+                    //
+                    // The first version set score: [82, 74, 55, 41] alongside
+                    // fixed factors of 1 / 0.8 / 1 — which the Factor Breakdown
+                    // rendered as "50 + 24 + 20 pts" under a total of "82 of
+                    // 100". The parts did not sum to the whole, on the one
+                    // screen whose entire purpose is that the score can be
+                    // taken apart and checked (§5.6, RK-14). A fixture that
+                    // contradicts itself looks exactly like a product defect.
+                    score: Self.score(tide: 1, wind: Self.windFactors[index % 4], condition: 1),
                     verdict: index == 0 ? .go : (index < 3 ? .marginal : .skip),
                     confidence: .full,
                     status: .scored,
-                    tideFactor: 1, windFactor: 0.8, conditionFactor: 1,
+                    tideFactor: 1,
+                    windFactor: Self.windFactors[index % 4],
+                    conditionFactor: 1,
                     rationale: "Falling tide, gust 9 kt from NW",
                     scoredAt: instant
                 )

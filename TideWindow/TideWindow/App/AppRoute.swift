@@ -137,8 +137,15 @@ enum ScreenIdentifier: String, CaseIterable {
             0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
         )
     )
+    /// MUST match a window `FixtureData.windows(for:from:)` actually produces.
+    /// A fixture id that names nothing renders the "this window is gone" state,
+    /// which is a real screen but not the one being captured — the same trap
+    /// `fixtureSpotId` fell into.
     private static let fixtureWindowId = UUID(
-        uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xB2)
+        uuid: (
+            0xF2, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x00,
+            0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+        )
     )
     private static let fixtureStationId = "9414290"   // SAN FRANCISCO (Golden Gate) — real, and the nearest to the PRD AC2 pin
 

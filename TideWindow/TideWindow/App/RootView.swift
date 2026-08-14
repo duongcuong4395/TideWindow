@@ -10,6 +10,7 @@
 import SwiftUI
 
 struct RootView: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(AppDependencies.self) private var dependencies
     @State private var router = AppRouter()
     @State private var queuedDeepLink: AppRoute?
@@ -49,7 +50,7 @@ struct RootView: View {
         // capture itself reported success. Same shape as the v26.1 F-02 bug.
         .sheet(item: $router.presentedSheet) { route in
             destination(for: route)
-                .presentationDetents(detents(for: route))
+                .adaptiveDetents(detents(for: route), dynamicTypeSize: dynamicTypeSize)
         }
         .fullScreenCover(item: $router.presentedCover) { route in
             destination(for: route)
@@ -136,7 +137,18 @@ struct RootView: View {
                 // AC11: set by the deep-link resolver when the linked window had
                 // already ended, so the screen can say so.
                 windowHasPassed: linkedWindowHasPassed,
-                onPaywall: { router.go(to: .paywall(context: .liveActivity)) }
+                onPaywall: { router.go(to: .paywall(context: .liveActivity)) },
+                onEditRule: { spotId in router.go(to: .ruleEditor(spotId: spotId)) }
+            )
+
+        case .factorBreakdown(let windowId):
+            // §12 lists this as a real route, so it must RESOLVE to the sheet.
+            // It previously fell through to the scaffold placeholder, which
+            // made the breakdown reachable only by tapping the score on Spot
+            // Detail — the same defect `.windows` had.
+            FactorBreakdownLoader(
+                windowId: windowId,
+                onEditRule: { spotId in router.go(to: .ruleEditor(spotId: spotId)) }
             )
 
         case .windows:

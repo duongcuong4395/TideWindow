@@ -27,9 +27,11 @@ struct SpotDetailView: View {
     let focusWindow: UUID?
     let windowHasPassed: Bool
     let onPaywall: () -> Void
+    let onEditRule: (UUID) -> Void
 
     @State private var viewModel: SpotDetailViewModel?
     @State private var arm: ArmWindowViewModel?
+    @State private var showsFactorBreakdown = false
 
     var body: some View {
         content
@@ -108,6 +110,16 @@ struct SpotDetailView: View {
         }
         .padding(Spacing.l)
         .armPrompts(arm: arm, onPaywall: onPaywall)
+        .sheet(isPresented: $showsFactorBreakdown) {
+            FactorBreakdownView(
+                window: loaded.window,
+                rule: loaded.rule,
+                onEditRule: {
+                    showsFactorBreakdown = false
+                    onEditRule(loaded.spot.id)
+                }
+            )
+        }
     }
 
     /// Wrapped in a ScrollView for two reasons, both seen in renders: §15.4
@@ -208,11 +220,23 @@ struct SpotDetailView: View {
                     caption: nil
                 )
             }
-            readoutColumn(
-                value: "\(loaded.window.score)",
-                unit: String(localized: "spot_detail.label.score"),
-                caption: loaded.window.verdict.localizedDescription
-            )
+            // §5.6: "No score is ever shown without that breakdown one tap
+            // away." The score readout IS the affordance — a separate "why?"
+            // link would make the breakdown feel like an appendix rather than
+            // part of the number.
+            Button {
+                HapticFeedback.impact(.light)
+                showsFactorBreakdown = true
+            } label: {
+                readoutColumn(
+                    value: "\(loaded.window.score)",
+                    unit: String(localized: "spot_detail.label.score"),
+                    caption: loaded.window.verdict.localizedDescription
+                )
+            }
+            .buttonStyle(.plain)
+            .frame(minHeight: AppTheme.minimumTapTarget)
+            .accessibilityHint(String(localized: "spot_detail.score.hint"))
         }
     }
 

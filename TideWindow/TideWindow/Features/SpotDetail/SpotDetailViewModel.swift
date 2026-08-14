@@ -25,6 +25,10 @@ struct SpotDetailContent: Equatable, Sendable {
     let spot: Spot
     let station: Station?
     let window: TideWindow
+    /// The rule the window was scored against. The factor breakdown restates
+    /// the user's OWN thresholds (§0.5.4) — without it the sheet could only
+    /// show arithmetic, not the rule that produced it.
+    let rule: WindowRule
     let curve: [CurvePoint]
     /// The two published extremes bracketing the window. §5.4 teaching moment:
     /// the curve always shows them labelled, so the user can see the derivation
@@ -60,6 +64,7 @@ final class SpotDetailViewModel {
 
     private let spots: any SpotRepository
     private let windows: any WindowRepository
+    private let rules: any RuleRepository
     private let stationIndex: any StationIndex
     private let predictions: any TidePredictionRepository
     private let forecast: any ForecastRepository
@@ -68,6 +73,7 @@ final class SpotDetailViewModel {
     init(
         spots: any SpotRepository,
         windows: any WindowRepository,
+        rules: any RuleRepository,
         stationIndex: any StationIndex,
         predictions: any TidePredictionRepository,
         forecast: any ForecastRepository,
@@ -75,6 +81,7 @@ final class SpotDetailViewModel {
     ) {
         self.spots = spots
         self.windows = windows
+        self.rules = rules
         self.stationIndex = stationIndex
         self.predictions = predictions
         self.forecast = forecast
@@ -113,6 +120,7 @@ final class SpotDetailViewModel {
             state = .loaded(
                 SpotDetailContent(
                     spot: spot, station: station, window: window,
+                    rule: (try? await rules.rule(forSpot: spotId)) ?? RulePresets.fallback,
                     curve: Self.curve(from: extremes),
                     bracketing: Self.bracketing(window, in: extremes),
                     samples: samples

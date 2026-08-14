@@ -73,7 +73,8 @@ final class AppDependencies {
 
     func makeSpotDetailViewModel() -> SpotDetailViewModel {
         SpotDetailViewModel(
-            spots: spotRepository, windows: windows, stationIndex: stationIndex,
+            spots: spotRepository, windows: windows, rules: ruleRepository,
+            stationIndex: stationIndex,
             predictions: tidePredictions, forecast: forecast, clock: clock
         )
     }

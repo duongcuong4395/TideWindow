@@ -1599,6 +1599,132 @@
           }
         }
       }
+    },
+    "factors.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How this scored"
+          }
+        }
+      }
+    },
+    "factors.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your rule, applied. The weights are fixed; the thresholds are yours."
+          }
+        }
+      },
+      "comment": "§5.6: the score is decomposable and the weights are stated openly, so the user can challenge it (RK-14)."
+    },
+    "factors.tide": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tide"
+          }
+        }
+      }
+    },
+    "factors.wind": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wind"
+          }
+        }
+      }
+    },
+    "factors.condition": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light & cloud"
+          }
+        }
+      }
+    },
+    "factors.points.format": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$d of %2$d pts"
+          }
+        }
+      },
+      "comment": "Contribution in POINTS, not a percentage — §5.6 says each factor's contribution in points."
+    },
+    "factors.total.format": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d of 100"
+          }
+        }
+      }
+    },
+    "factors.partial": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wind and conditions are missing, so only the tide term scored. The weights are NOT rebalanced — a tide-only window cannot outrank a fully scored one."
+          }
+        }
+      },
+      "comment": "R-2.2.3, explained rather than merely flagged."
+    },
+    "factors.stale.format": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wind data from %@"
+          }
+        }
+      },
+      "comment": "R-2.5.2. The exact fetch time, so the user can judge the number rather than only distrust it."
+    },
+    "factors.edit_rule": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit this rule"
+          }
+        }
+      }
+    },
+    "spot_detail.score.hint": {
+      "extractionState": "manual",
+      "comment": "§5.6: the score is tappable and opens the factor breakdown.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows how this score was calculated"
+          }
+        }
+      }
     }
   }
 }

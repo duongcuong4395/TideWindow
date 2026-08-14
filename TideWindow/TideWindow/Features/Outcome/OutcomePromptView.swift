@@ -17,6 +17,7 @@ import SwiftUI
 
 struct OutcomePromptView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.dismiss) private var dismiss
 
     @State var viewModel: OutcomeViewModel
@@ -48,7 +49,7 @@ struct OutcomePromptView: View {
         // contradict, the auto-selection is gone: the ScrollView above is what
         // actually guarantees nothing is unreachable, and that IS visible in the
         // render.
-        .presentationDetents([.medium, .large])
+        .adaptiveDetents([.medium, .large], dynamicTypeSize: dynamicTypeSize)
         .background(AppColors.background)
         .presentationDragIndicator(.visible)
         // NOT .interactiveDismissDisabled. AC9 requires the drag to dismiss

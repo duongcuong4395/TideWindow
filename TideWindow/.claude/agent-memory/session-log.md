@@ -354,3 +354,22 @@ State: ENDED | 08:56
 State: ENDED | 09:15
 
 ⚠️  COMPACT_EVENT: 2026-08-14 09:15 — context compacted here
+2026-08-14T02:15:31Z [notification] agent_completed subagent finished. ui-reviewer finished
+
+## 2026-08-14 — F-006 complete (factor breakdown)
+[gate] FW-1 PASS · FW-3 PASS · FW-16 PASS (factorBreakdown, 4 renders read) · conformance 60/0
+[gate] FW-13 ok:true — "Edit this rule" is the only control on the sheet and reads as
+       subordinate to the "94 of 100" readout, which is correct for a screen whose job is
+       reading. No destructive actions. Cognitive load: one total + three rows.
+[gate] FW-14 ok:true — design-vocabulary.md's Motion section assigns content loading its
+       motion class (TideSkeletonView + skeletonShimmer) and does NOT animate the
+       skeleton→content swap. An instant swap is the vocabulary's answer; a cross-fade
+       would be motion that exists only because motion was available, which the rubric
+       scores false. No untokenised animation was added.
+[defect] `.factorBreakdown` route resolved to the Phase 3 scaffold — same class as `.windows`.
+[defect] FixtureData's hand-written score contradicted its own factors (82 vs 50+24+20).
+[defect] AX5 sheet opened at .medium; three fixes changed nothing because RootView +
+         the AppRoute table apply the detent from OUTSIDE and outrank the content.
+[defect] "cloud under 100%" presented a non-constraint as a user threshold.
+[context-slice] TASK=F-007 SLICE=context/features/e03-f02-home-lock-screen-widget.md ACTION=read SLICE_LINES=$(wc -l < .claude/context/features/e03-f02-home-lock-screen-widget.md) PRD_LINES=$(wc -l < docs/PRD.md 2>/dev/null || echo 0)
+State: ENDED | 09:42

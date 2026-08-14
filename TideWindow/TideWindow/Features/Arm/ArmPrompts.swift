@@ -92,6 +92,7 @@ struct NotificationPrePromptSheet: View {
     let onNotNow: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -128,7 +129,7 @@ struct NotificationPrePromptSheet: View {
         // Both detents, and a ScrollView: the outcome prompt taught this lesson
         // at AX5, where a fixed sheet pushed its own headline off the top and
         // clipped the decline affordance off the bottom.
-        .presentationDetents([.medium, .large])
+        .adaptiveDetents([.medium, .large], dynamicTypeSize: dynamicTypeSize)
         .presentationDragIndicator(.visible)
         .background(AppColors.background)
     }
