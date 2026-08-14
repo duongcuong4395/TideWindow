@@ -48,6 +48,16 @@ enum AppColors {
     /// "the thing to act on". Do not use it for decoration.
     static let accent = Color("colorAccent")
 
+    /// Ink for anything sitting ON the accent fill.
+    ///
+    /// DARK in both appearances, deliberately. `colorAccent` is a deep amber in
+    /// light mode and a LIGHT amber in dark mode, so a label that follows the
+    /// appearance (`textPrimary`) lands near-white on light amber and measures
+    /// **1.75:1** — below WCAG AA's 3.0 for large text, on the app's purchase
+    /// button. Found by computing the pair by hand; `contrast-check.sh` did not
+    /// cover it, which is now fixed too.
+    static let onAccent = Color("colorOnAccent")
+
     // MARK: - Restricted signal colours
 
     /// System feedback ONLY — save confirmed, sync complete.

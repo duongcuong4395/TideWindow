@@ -26,6 +26,7 @@ final class AppDependencies {
 
     let stationIndex: any StationIndex
     let entitlement: any EntitlementService
+    let purchases: any PurchaseService
     let placeSearch: any PlaceSearchService
 
     let spotRepository: any SpotRepository
@@ -51,6 +52,7 @@ final class AppDependencies {
         liveActivities: any LiveActivityCoordinating = LiveActivityCoordinator(),
         notifications: any NotificationScheduling = UserNotificationScheduler(),
         entitlement: any EntitlementService = MockEntitlementService(entitlement: .pro),
+        purchases: any PurchaseService = MockPurchaseService(),
         placeSearch: any PlaceSearchService = MapKitPlaceSearchService()
     ) {
         self.clock = clock
@@ -68,6 +70,7 @@ final class AppDependencies {
         self.liveActivities = liveActivities
         self.notifications = notifications
         self.entitlement = entitlement
+        self.purchases = purchases
         self.placeSearch = placeSearch
     }
 
@@ -76,6 +79,12 @@ final class AppDependencies {
             spots: spotRepository, windows: windows, rules: ruleRepository,
             stationIndex: stationIndex,
             predictions: tidePredictions, forecast: forecast, clock: clock
+        )
+    }
+
+    func makePaywallViewModel(context: PaywallContext) -> PaywallViewModel {
+        PaywallViewModel(
+            context: context, purchases: purchases, entitlements: entitlement
         )
     }
 

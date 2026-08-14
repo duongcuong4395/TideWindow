@@ -170,6 +170,13 @@ PAIRS = [
     ("colorTextSecondary", "colorSurface",    4.5, "normal text (1.4.3)"),
     ("colorPrimary",       "colorBackground", 3.0, "UI component (1.4.11)"),
     ("colorAccent",        "colorBackground", 3.0, "UI component (1.4.11)"),
+    # The PRIMARY CTA's own label, on the accent FILL. Absent until 2026-08-14,
+    # which is how a 1.75:1 purchase button shipped through a PASSING gate:
+    # every pair above is text-on-BACKGROUND, and nothing described text on a
+    # filled control. `colorAccent` is a deep amber in light mode and a LIGHT
+    # amber in dark, so a label that follows the appearance inverts into
+    # near-white on light amber.
+    ("colorOnAccent",      "colorAccent",     3.0, "large text on a fill (1.4.3)"),
 ]
 
 fails = 0

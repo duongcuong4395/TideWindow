@@ -76,6 +76,7 @@ Ultimate Template v6.3 · Senior PO Edition
 | colorBackground | F7F9FA | 0B1116 | Screen background — Tier 0 (base) | Cool-neutral, blue-shifted grey; dark base is the "recede" tier per HIG base/elevated |
 | colorSurface | FFFFFF | 151D23 | Spot rows, window cards, grouped content — Tier 1 (elevated) | Elevated-dark: hierarchy carried by background lightness, not shadow |
 | colorAccent | C25E00 | FFA94D | THE single accent. GO verdict bar, primary CTA, armed-window marker | Burnt amber = the only warm hue in a cold palette; reserved for "act on this" |
+| colorOnAccent | 101619 | 101619 | Label on the accent fill (primary CTA) | DARK in BOTH appearances, deliberately. colorAccent inverts light-to-dark, so a label following the appearance measures 1.75:1 on the dark-mode amber — below AA for large text, on the purchase button. Added 2026-08-14 after computing the pair by hand. |
 | colorSuccess | 2E7D32 | 66BB6A | System feedback ONLY (save confirmed, sync complete) — never a verdict | Deliberately excluded from the verdict language (see anti-pattern AP-01) |
 | colorWarning | 9A6700 | E0B341 | Stale-data banner, partial-score badge, offline banner | Reserved for data-trust states only |
 | colorTextPrimary | 101619 | F2F6F8 | Body text, headlines, all numeric readouts (.label) | Near-black/near-white; maximum legibility for numbers read in low light |

@@ -43,7 +43,7 @@ struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(AppFonts.headline)
-            .foregroundStyle(AppColors.textPrimary)
+            .foregroundStyle(AppColors.onAccent)
             .frame(maxWidth: .infinity, minHeight: AppTheme.minimumTapTarget)
             .padding(.vertical, Spacing.l)
             .background(fill)

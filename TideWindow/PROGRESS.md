@@ -98,7 +98,7 @@ PHASE_ORDER: 1 → 2 → 2.5 → 3 → 3.5 → 4 → 5 → 6 → 7 → 8 → 9 �
 | F-006 | Window Detail & Tide Curve (E02-F03) | P1 | M2→M1 | ✅ DONE 2026-08-14 (curve + band + scrubber + access points + factor breakdown; FW-16 PASS on spotDetail and factorBreakdown) | - | context/features/e02-f03-window-detail-tide-curve.md | - |
 | F-007 | Home & Lock Screen Widget (E03-F02) | P1 | M2 | 🔍 NEEDS_VERIFICATION 2026-08-14 (AC1–AC5 done + tested + FW-16 PASS; App Group unreachable on an unsigned build → end-to-end store read INCONCLUSIVE, AC6 RTL pending — see CHECKPOINT) | - | context/features/e03-f02-home-lock-screen-widget.md | - |
 | F-008 | Custom Rule Editor (Pro) (E04-F01) | P1 | M2 | ✅ DONE 2026-08-14 (AC1–AC5 built + tested; AC6 RTL pending with the other RTL work; FW-16 PASS) | - | context/features/e04-f01-custom-rule-editor.md | - |
-| F-009 | Subscription & Entitlement (E04-F02) | P1 | M2 | ⏳ PENDING | - | context/features/e04-f02-subscription-entitlement.md | - |
+| F-009 | Subscription & Entitlement (E04-F02) | P1 | M2 | 🔍 NEEDS_VERIFICATION 2026-08-14 (AC1–AC6 built + tested + FW-16 PASS; StoreKit paths exercised only through the mock — no App Store Connect products exist yet) | - | context/features/e04-f02-subscription-entitlement.md | - |
 | F-010 | Armed Window Lead Notification (E03-F03) | P2 | M3 | ⏳ PENDING | - | context/features/e03-f03-armed-window-lead-notification.md | - |
 
 > Feature IDs are F-001…F-010 because /go SECTION 2.1 schedules on `^\| (F-)?[0-9]`; the PRD's own

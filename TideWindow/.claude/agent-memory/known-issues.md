@@ -1047,3 +1047,14 @@ fixture; the end-to-end "app writes → widget reads" path is INCONCLUSIVE.
 
 Resolved by Phase 9's signing work, which project.yml already schedules. Until
 then, do not read an empty widget on a dev build as a widget bug.
+
+## F-009 · StoreKit paths unexercised (2026-08-14)
+
+`StoreKitPurchaseService` has never run: `Product.products(for:)` returns
+nothing without App Store Connect products or a `.storekit` configuration.
+The unverified-transaction rejection and `revocationDate` refund check are
+implemented and UNTESTED. Everything above them (AC1–AC6) is tested through
+`MockPurchaseService`.
+
+Not a blocker for other work — `EntitlementService` is the seam and the mock
+satisfies it. Blocks any claim that purchasing works.

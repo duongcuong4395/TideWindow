@@ -34,6 +34,45 @@ enum AppRoute: Hashable, Identifiable {
     case onboarding(step: OnboardingStep)                 // fullScreenCover, first launch only
 }
 
+extension AppRoute {
+    /// Every route the app declares, with a representative payload.
+    ///
+    /// Exists so a test can assert that each one RESOLVES to a real screen.
+    /// `AppRoute` carries associated values, so it cannot be `CaseIterable`,
+    /// and without this list "is every route reachable?" is a question nothing
+    /// can ask — which is how `.windows`, `.factorBreakdown`, `.ruleEditor` and
+    /// `.paywall` each shipped pointing at the Phase 3 scaffold, three of them
+    /// with live call sites already routing to them.
+    ///
+    /// Adding a case to `AppRoute` without adding it here fails
+    /// `AppRouteCoverageTests.everyDeclaredRouteIsListed`.
+    static var allDeclaredRoutes: [AppRoute] {
+        let uuid = UUID(uuid: (0xF1, 0, 0, 0, 0, 0, 0x40, 0, 0x80, 0, 0, 0, 0, 0, 0, 0))
+        return [
+            .windows,
+            .spotDetail(spotId: uuid, focusWindow: nil),
+            .factorBreakdown(windowId: uuid),
+            .provenance(stationId: "9414290"),
+            .spots,
+            .addSpot(prefill: nil),
+            .stationPicker(spotId: uuid),
+            .accessPoints(spotId: uuid),
+            .ruleEditor(spotId: uuid),
+            .outcomePrompt(windowId: uuid),
+            .settings,
+            .dataSources,
+            .paywall(context: .customRule),
+            .onboarding(step: .placeSpot),
+        ]
+    }
+
+    /// The case name alone, without associated values.
+    var caseName: String {
+        String(describing: self).split(separator: "(").first.map(String.init)
+            ?? String(describing: self)
+    }
+}
+
 struct SpotPrefill: Hashable {
     let latitude: Double
     let longitude: Double

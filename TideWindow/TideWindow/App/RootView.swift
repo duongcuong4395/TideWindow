@@ -163,6 +163,12 @@ struct RootView: View {
                 onPaywall: { router.go(to: .paywall(context: .customRule)) }
             )
 
+        case .paywall(let context):
+            // Was the fourth route to ship pointing at the Phase 3 scaffold,
+            // with a live call site in the rule editor. `AppRouteCoverageTests`
+            // now fails on that shape rather than leaving it to a screenshot.
+            PaywallView(context: context)
+
         case .windows:
             // The Windows tab root is also a routable destination — a deep link
             // and `-screen windows` both resolve THROUGH here. Returning the
@@ -172,6 +178,9 @@ struct RootView: View {
             // the capture itself reported 4 of 4 distinct and exited 0.
             windowsScreen
         default:
+            // Anything reaching here is UNBUILT. `RootView.unresolvedRoutes`
+            // is what makes that fact testable rather than something a human
+            // has to notice in a screenshot.
             ScaffoldPlaceholder(label: String(describing: route))
         }
     }
@@ -187,6 +196,33 @@ struct RootView: View {
             onAddSpot: { router.go(to: .addSpot(prefill: nil)) }
         )
     }
+}
+
+extension RootView {
+    /// Route case names that still fall through to `ScaffoldPlaceholder`.
+    ///
+    /// Hand-maintained on purpose, and that is the point: `destination(for:)`
+    /// is a `@ViewBuilder` returning an opaque type, so no test can inspect
+    /// what it returned. What a test CAN do is force this list to be an
+    /// accurate, deliberate declaration of what is unbuilt — and fail the
+    /// moment a route is removed from it without being wired, or wired without
+    /// being removed from it.
+    ///
+    /// Shrinks to empty as Phase 4 completes. It is not a TODO list; it is the
+    /// thing that made four silent scaffold-shipping bugs into one test.
+    /// The first version of this list was written by hand from memory and
+    /// omitted `paywall`, `accessPoints` and `settings` — all genuinely
+    /// unresolved. The test now derives the truth from `destination(for:)`'s
+    /// own source, which is how those three were found.
+    static let unresolvedRoutes: Set<String> = [
+        "accessPoints",   // AccessPointSection exists, but only inside Spot Detail
+        "dataSources",    // F-010
+        "onboarding",     // E01-F01
+        "provenance",     // F-010
+        "settings",       // tab root, reachable as a tab but not yet as a route
+        "spots",          // tab root, same
+        "stationPicker",  // E01-F01
+    ]
 }
 
 /// Deliberately plain. Phase 3 is architecture; nothing here should be mistaken

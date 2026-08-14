@@ -2,7 +2,34 @@
 > LAST_UPDATED: 2026-08-14 09:45:00
 
 ## CURRENT_POSITION
-PHASE: 4 | TASK_ID: F-008 | TASK_NAME: Custom Rule Editor | STATUS: ✅ DONE (AC1–AC5; AC6 RTL deferred to the Phase 6 RTL sweep)
+PHASE: 4 | TASK_ID: F-009 | TASK_NAME: Subscription & Entitlement | STATUS: 🔍 NEEDS_VERIFICATION
+
+## F-009 — what is proven, and what is not
+PROVEN by unit test: AC1 (context headlines), AC2 (offline cache policy, both
+directions), AC3 (restore, including the nothing-to-restore case), AC4
+(R-4.1.3 downgrade — row counts equal, most-recent retained, deterministic on
+ties), AC6 (double-tap issues exactly one purchase, held open by a gated mock
+so the race is real). All against `MockPurchaseService`.
+
+NOT PROVEN: anything that actually touches StoreKit. `Product.products(for:)`
+returns nothing without either App Store Connect products or a `.storekit`
+configuration file, so `StoreKitPurchaseService` has never executed. Its
+verification logic (rejecting `.unverified`, honouring `revocationDate`) is
+UNEXERCISED. Needs a human:
+  1. Create the subscription group + two products in App Store Connect
+     (com.CuongDD.TideWindow.pro.monthly / .annual), or add a local
+     `.storekit` configuration and enable it in the scheme.
+  2. Re-run with a StoreKit test session to exercise purchase, restore,
+     Ask-To-Buy and refund-revocation paths.
+
+## FW-6 GAP CLOSED — the contrast gate could not see filled controls
+`PrimaryButtonStyle` put `colorTextPrimary` on the accent FILL. `colorAccent`
+inverts light-to-dark, so in dark mode the label was near-white on light amber:
+1.75:1, below WCAG AA's 3.0 for large text, on the purchase button.
+`contrast-check.sh` reported PASSED throughout — every pair in its table was
+text-on-BACKGROUND and none described text on a fill. New `colorOnAccent` token
+(dark in both appearances) plus the pair added to the gate, negative-controlled
+both ways.
 
 ## RTL BACKLOG — three ACs now waiting on one sweep
 F-004 AC12 (Live Activity), F-007 AC6 (widget), F-008 AC6 (compass must NOT

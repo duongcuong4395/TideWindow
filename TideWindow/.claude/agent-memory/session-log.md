@@ -416,3 +416,22 @@ State: ENDED | 18:53
 State: ENDED | 19:27
 
 ⚠️  COMPACT_EVENT: 2026-08-14 19:27 — context compacted here
+2026-08-14T12:27:46Z [notification] agent_completed subagent finished. ui-reviewer finished
+
+## 2026-08-14 — F-009 subscription & entitlement (AC1–AC6)
+[gate] FW-1 PASS · FW-3 PASS · FW-6 contrast PASS (new pair) · FW-16 PASS (paywall) ·
+       conformance 60/0 · 329 tests
+[mechanism] AppRouteCoverageTests — the unresolved-route defect had shipped FOUR times
+       (.windows, .factorBreakdown, .ruleEditor, .paywall), each found by a human reading
+       a screenshot. The guard derives what destination(for:) really handles by parsing its
+       source, because it is a @ViewBuilder returning an opaque type and there is nothing to
+       reflect on. My FIRST version compared the list only against AppRoute's own case names
+       and passed while omitting .paywall and .accessPoints — a can't-fail test inside the
+       mechanism built to stop can't-fail bugs. Fixed, then it correctly reported all three.
+[defect] FW-6: the CTA label measured 1.75:1 on its own fill in dark mode. The gate's pair
+       table was entirely text-on-background; nothing described text on a filled control.
+       colorOnAccent added, gate extended, negative-controlled both ways.
+[defect] Paywall AX5 was structurally broken — content over the nav bar, CTA and legal links
+       off-screen and unreachable. AC5 requires them visible WITHOUT scrolling.
+[context-slice] TASK=F-010 SLICE=context/features/e03-f03-armed-window-lead-notification.md ACTION=read SLICE_LINES=      18
+State: ENDED | 19:46
