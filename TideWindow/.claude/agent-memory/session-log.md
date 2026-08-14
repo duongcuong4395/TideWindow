@@ -393,3 +393,5 @@ State: ENDED | 10:12
 State: ENDED | 18:27
 [context-slice] TASK=F-008 SLICE=context/features/e04-f01-custom-rule-editor.md ACTION=read SLICE_LINES=      18 PRD_LINES=0
 State: ENDED | 18:53
+
+⚠️  COMPACT_EVENT: 2026-08-14 18:53 — context compacted here
