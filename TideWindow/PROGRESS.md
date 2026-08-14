@@ -90,7 +90,7 @@ PHASE_ORDER: 1 → 2 → 2.5 → 3 → 3.5 → 4 → 5 → 6 → 7 → 8 → 9 �
 
 | Feature ID | Name | Priority | Milestone | Status | Files | Context | Updated |
 |------------|------|----------|-----------|--------|-------|---------|---------|
-| F-001 | Spot Capture & Station Binding (E01-F01) | P0 | M1 | 🔍 NEEDS_VERIFICATION | Domain/UseCases/StationBinding.swift, Data/Repositories/{Bundled,Mock}StationIndex.swift, SwiftDataSpotRepository, Features/AddSpot/* | context/features/e01-f01-spot-capture-station-binding.md | 2026-08-11 |
+| F-001 | Spot Capture & Station Binding (E01-F01) | P0 | M1 | ⚠️ INCOMPLETE — only Add Spot was built. Spots list (AC1), Station Picker (AC3/AC6) and Onboarding (AC11) have no view and no view model. See docs/audits/navigation-graph.md | Domain/UseCases/StationBinding.swift, Data/Repositories/{Bundled,Mock}StationIndex.swift, SwiftDataSpotRepository, Features/AddSpot/* | context/features/e01-f01-spot-capture-station-binding.md | 2026-08-11 |
 | F-002 | Tide Window Derivation (E02-F01) | P0 | M1 | 🔍 NEEDS_VERIFICATION | Domain/UseCases/{TideWindowDerivation,TideInterpolation,WindowDerivationService}.swift, Data/{Network/CoOpsRequest,Repositories/CoOpsTidePredictionRepository}.swift | context/features/e02-f01-tide-window-derivation.md | 2026-08-11 |
 | F-003 | Rule-Based Scoring & Ranked Verdict (E02-F02) | P0 | M1 | 🔍 NEEDS_VERIFICATION | - | context/features/e02-f02-rule-based-scoring-ranked-verdict.md | 2026-08-11 |
 | F-004 | Live Activity for the Armed Window (E03-F01) | P0 | M1 | 🔍 NEEDS_VERIFICATION (AC1–AC11 done + committed; AC12 RTL is in the Phase 6 RTL sweep with F-007 AC6 and F-008 AC6) | - | context/features/e03-f01-live-activity-armed-window.md | - |
@@ -123,7 +123,7 @@ PHASE_ORDER: 1 → 2 → 2.5 → 3 → 3.5 → 4 → 5 → 6 → 7 → 8 → 9 �
 ## PHASE 5 TASKS — Integration & State Wiring
 | Task ID | Name | Status | Context | Files | Updated |
 |---------|------|--------|---------|-------|---------|
-| 5.1 | navigation-graph | ⏳ PENDING | context/interaction.md | - | - |
+| 5.1 | navigation-graph | ⚠️ BLOCKED 2026-08-14 — audit complete, 6 of 14 §12.2 screens do not exist. See docs/audits/navigation-graph.md | context/interaction.md | - | - |
 | 5.2 | shared-state-audit | ⏳ PENDING | - | - | - |
 | 5.3 | deep-links-and-lifecycle | ⏳ PENDING | context/interaction.md | - | - |
 | 5.4 | concurrency-audit | ⏳ PENDING | - | - | - |

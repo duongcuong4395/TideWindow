@@ -1058,3 +1058,17 @@ implemented and UNTESTED. Everything above them (AC1–AC6) is tested through
 
 Not a blocker for other work — `EntitlementService` is the seam and the mock
 satisfies it. Blocks any claim that purchasing works.
+
+## Phase 5 · Six PRD screens were never built (2026-08-14)
+
+PRD §12.2 lists 14 screens; 6 have no view and no view model: Spots (Tab 2),
+Station Picker, Onboarding, Settings (Tab 3), Data Sources, Provenance. Three
+belong to F-001 (E01-F01), which had been marked NEEDS_VERIFICATION — only Add
+Spot was ever built. The other three appear in §12.2 with no feature ID owning
+them, so no Phase 4 task would have produced them.
+
+There is also no TabView; §12.2 specifies three tabs.
+
+Found by TASK_5.1's navigation audit, mechanically: `AppRouteCoverageTests`
+parses `destination(for:)` for the routes it really handles, and a per-row
+grep for each §12.2 ViewModel name. docs/audits/navigation-graph.md

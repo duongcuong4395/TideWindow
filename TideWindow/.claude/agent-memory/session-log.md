@@ -448,3 +448,4 @@ State: ENDED | 19:46
          as the widget, including .needsWindowLookup.
 [note] AC5's marketing ban is asserted against a forbidden-term list and negative-controlled
        with a real "don't miss it! Upgrade to Pro" string — three tests caught it.
+[workflow-slice] PHASE=5 SLICE=docs/workflow/PHASE_5.md ACTION=read SLICE_LINES=67 MONOLITH_LINES=1932

@@ -2,7 +2,43 @@
 > LAST_UPDATED: 2026-08-14 09:45:00
 
 ## CURRENT_POSITION
-PHASE: 4 | TASK_ID: F-010 | TASK_NAME: Armed Window Lead Notification | STATUS: ✅ DONE
+PHASE: 5 | TASK_ID: 5.1 | TASK_NAME: navigation-graph | STATUS: ⚠️ BLOCKED — waiting on a human decision
+
+## ⛔ TASK_5.1 STOPPED THE LOOP. The reason, precisely:
+
+PRD §12.2 lists 14 screens. SIX have no view and no view model:
+  · Spots (Tab 2 root)      — F-001 / E01-F01 AC1
+  · Station Picker          — F-001 / E01-F01 AC3, AC6
+  · Onboarding              — F-001 / E01-F01 AC11
+  · Settings (Tab 3 root)   — no feature ID owns it
+  · Data Sources            — no feature ID; carries R-4.2.1 attribution
+  · Provenance              — no feature AC owns it
+
+A seventh, Access Points, exists only as a SECTION inside Spot Detail; §12.2
+makes it a pushed screen with its own entry point.
+
+The app also has NO TAB SHELL. §12.2 specifies three tabs; `RootView` is a
+single NavigationStack rooted at Windows.
+
+WHAT IS NOT WRONG: `AppRoute` declares all 14 cases, it is the single source of
+truth, and G-09 holds — `grep -rn "NavigationLink("` returns zero hits across
+the whole target. The routing MODEL is correct. The screens are missing.
+
+WHY THE LOOP STOPPED RATHER THAN CONTINUING:
+5.2 (shared-state audit), 5.3 (deep links and lifecycle) and 5.4 (concurrency)
+all audit a navigation graph with six holes in it. Auditing shared state across
+screens that do not exist would produce a clean report about an incomplete app.
+
+WHY I DID NOT BUILD THE TAB SHELL:
+Tabs 2 and 3 have no screens. Wrapping `ScaffoldPlaceholder` in a `TabView`
+would make Phase 3 placeholders reachable in the shipping UI — the exact defect
+class already fixed four times here (.windows, .factorBreakdown, .ruleEditor,
+.paywall). Building the shell first would reintroduce it on purpose.
+
+DECISION NEEDED: build the six screens (F-001's three first — it is P0/M1 and
+the first-launch path does not exist), or cut them from V1 explicitly.
+
+Full audit with methods and evidence: docs/audits/navigation-graph.md
 
 ## PHASE 4 — every feature has been built. Three verifications are outstanding.
 F-001..F-010 all implemented, tested and committed. What is NOT verified:
