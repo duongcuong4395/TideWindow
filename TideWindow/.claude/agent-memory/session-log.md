@@ -492,3 +492,5 @@ State: ENDED | 22:37
 State: ENDED | 23:52
 [workflow-slice] PHASE=6 SLICE=docs/workflow/PHASE_6.md ACTION=reuse SLICE_LINES=353
 State: ENDED | 00:03
+
+⚠️  COMPACT_EVENT: 2026-08-15 00:03 — context compacted here
