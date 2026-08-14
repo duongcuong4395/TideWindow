@@ -130,9 +130,12 @@ protocol NotificationScheduling: Sendable {
     /// Fires at `startAt − armLeadMinutes`. Scheduling one cancels any previous
     /// one, so the post-condition — at most ONE pending request, ever — holds by
     /// construction rather than by discipline.
-    func scheduleLeadOnly(
-        windowId: UUID, spotName: String, fireAt: Date
-    ) async throws
+    /// Takes the fully-built content rather than the raw parts, so the copy is
+    /// decided in one testable place (`LeadNotificationContent`) instead of
+    /// inside a `UNMutableNotificationContent` that only a scheduled
+    /// notification could reveal. AC3's "final copy, no placeholders" and AC5's
+    /// "no marketing of any kind" are then assertable without the system.
+    func scheduleLeadOnly(_ notification: LeadNotification, fireAt: Date) async throws
 
     func cancelLead() async
     func pendingRequestCount() async -> Int

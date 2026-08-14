@@ -93,13 +93,13 @@ PHASE_ORDER: 1 → 2 → 2.5 → 3 → 3.5 → 4 → 5 → 6 → 7 → 8 → 9 �
 | F-001 | Spot Capture & Station Binding (E01-F01) | P0 | M1 | 🔍 NEEDS_VERIFICATION | Domain/UseCases/StationBinding.swift, Data/Repositories/{Bundled,Mock}StationIndex.swift, SwiftDataSpotRepository, Features/AddSpot/* | context/features/e01-f01-spot-capture-station-binding.md | 2026-08-11 |
 | F-002 | Tide Window Derivation (E02-F01) | P0 | M1 | 🔍 NEEDS_VERIFICATION | Domain/UseCases/{TideWindowDerivation,TideInterpolation,WindowDerivationService}.swift, Data/{Network/CoOpsRequest,Repositories/CoOpsTidePredictionRepository}.swift | context/features/e02-f01-tide-window-derivation.md | 2026-08-11 |
 | F-003 | Rule-Based Scoring & Ranked Verdict (E02-F02) | P0 | M1 | 🔍 NEEDS_VERIFICATION | - | context/features/e02-f02-rule-based-scoring-ranked-verdict.md | 2026-08-11 |
-| F-004 | Live Activity for the Armed Window (E03-F01) | P0 | M1 | 🔄 IN_PROGRESS (STEP 1-5) | - | context/features/e03-f01-live-activity-armed-window.md | - |
+| F-004 | Live Activity for the Armed Window (E03-F01) | P0 | M1 | 🔍 NEEDS_VERIFICATION (AC1–AC11 done + committed; AC12 RTL is in the Phase 6 RTL sweep with F-007 AC6 and F-008 AC6) | - | context/features/e03-f01-live-activity-armed-window.md | - |
 | F-005 | Access Point Discovery (E01-F02) | P1 | M2 | 🔍 NEEDS_VERIFICATION (all 5 ACs implemented; AC5 attribution below the fold in captures) | - | context/features/e01-f02-access-point-discovery.md | - |
 | F-006 | Window Detail & Tide Curve (E02-F03) | P1 | M2→M1 | ✅ DONE 2026-08-14 (curve + band + scrubber + access points + factor breakdown; FW-16 PASS on spotDetail and factorBreakdown) | - | context/features/e02-f03-window-detail-tide-curve.md | - |
 | F-007 | Home & Lock Screen Widget (E03-F02) | P1 | M2 | 🔍 NEEDS_VERIFICATION 2026-08-14 (AC1–AC5 done + tested + FW-16 PASS; App Group unreachable on an unsigned build → end-to-end store read INCONCLUSIVE, AC6 RTL pending — see CHECKPOINT) | - | context/features/e03-f02-home-lock-screen-widget.md | - |
 | F-008 | Custom Rule Editor (Pro) (E04-F01) | P1 | M2 | ✅ DONE 2026-08-14 (AC1–AC5 built + tested; AC6 RTL pending with the other RTL work; FW-16 PASS) | - | context/features/e04-f01-custom-rule-editor.md | - |
 | F-009 | Subscription & Entitlement (E04-F02) | P1 | M2 | 🔍 NEEDS_VERIFICATION 2026-08-14 (AC1–AC6 built + tested + FW-16 PASS; StoreKit paths exercised only through the mock — no App Store Connect products exist yet) | - | context/features/e04-f02-subscription-entitlement.md | - |
-| F-010 | Armed Window Lead Notification (E03-F03) | P2 | M3 | ⏳ PENDING | - | context/features/e03-f03-armed-window-lead-notification.md | - |
+| F-010 | Armed Window Lead Notification (E03-F03) | P2 | M3 | ✅ DONE 2026-08-14 (AC1–AC5; FW-16 N/A — system notification presentation, no app UI) | - | context/features/e03-f03-armed-window-lead-notification.md | - |
 
 > Feature IDs are F-001…F-010 because /go SECTION 2.1 schedules on `^\| (F-)?[0-9]`; the PRD's own
 > `E01-F01` form does NOT match that pattern and made all ten rows invisible to the scheduler.

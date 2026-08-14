@@ -8,9 +8,11 @@
 //
 
 import SwiftUI
+import UserNotifications
 
 struct RootView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @State private var notificationDelegate = NotificationDelegate()
     @Environment(AppDependencies.self) private var dependencies
     @State private var router = AppRouter()
     @State private var queuedDeepLink: AppRoute?
@@ -59,25 +61,19 @@ struct RootView: View {
         // is what resetAndPush does — reset to root, then push, so the user is
         // never dropped on a tab root they still have to navigate from.
         .onOpenURL { url in
-            switch DeepLink.resolve(url, hasCompletedOnboarding: hasCompletedOnboarding) {
-            case .route(let route), .fallback(let route):
-                router.resetAndPush(route)
-            case .deferUntilOnboardingComplete(let route):
-                // QUEUED, not dropped — executed the moment onboarding finishes.
-                queuedDeepLink = route
-            case .needsWindowLookup(let windowId, let ifMissing):
-                // AC11. The lookup is async and the parser is not, so it lands
-                // here — where the store is reachable — rather than being
-                // faked inside a pure function.
-                Task {
-                    let landing = await WindowLinkResolver.resolve(
-                        windowId: windowId, ifMissing: ifMissing,
-                        repository: dependencies.windows, now: dependencies.clock.now
-                    )
-                    linkedWindowHasPassed = landing.windowHasPassed
-                    router.resetAndPush(landing.route)
-                }
-            }
+            apply(DeepLink.resolve(url, hasCompletedOnboarding: hasCompletedOnboarding))
+        }
+        .task {
+            // E03-F03 AC4. The notification tap goes through the SAME
+            // resolution path as a URL — including `.needsWindowLookup`, which
+            // is what turns a WINDOW id into the SPOT that owns it. A handler
+            // that navigated on its own would have to repeat that lookup, and
+            // that is precisely where this app's deep-link code was wrong once
+            // already: a window's UUID in the `spotId` slot, dead on cold
+            // launch, observable only in production.
+            notificationDelegate.hasCompletedOnboarding = { hasCompletedOnboarding }
+            notificationDelegate.onResolution = { resolution in apply(resolution) }
+            UNUserNotificationCenter.current().delegate = notificationDelegate
         }
         .onChange(of: hasCompletedOnboarding) { _, completed in
             guard completed, let queued = queuedDeepLink else { return }
@@ -182,6 +178,31 @@ struct RootView: View {
             // is what makes that fact testable rather than something a human
             // has to notice in a screenshot.
             ScaffoldPlaceholder(label: String(describing: route))
+        }
+    }
+
+    /// One resolution path, two entry points: `.onOpenURL` and the E03-F03
+    /// notification tap. Duplicating it is how the two drift apart, and the
+    /// half that drifts is the one nobody opens by hand to check.
+    private func apply(_ resolution: DeepLink.Resolution) {
+        switch resolution {
+        case .route(let route), .fallback(let route):
+            router.resetAndPush(route)
+        case .deferUntilOnboardingComplete(let route):
+            // QUEUED, not dropped — executed the moment onboarding finishes.
+            queuedDeepLink = route
+        case .needsWindowLookup(let windowId, let ifMissing):
+            // AC11. The lookup is async and the parser is not, so it lands here
+            // — where the store is reachable — rather than being faked inside a
+            // pure function.
+            Task {
+                let landing = await WindowLinkResolver.resolve(
+                    windowId: windowId, ifMissing: ifMissing,
+                    repository: dependencies.windows, now: dependencies.clock.now
+                )
+                linkedWindowHasPassed = landing.windowHasPassed
+                router.resetAndPush(landing.route)
+            }
         }
     }
 

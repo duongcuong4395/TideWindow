@@ -2,7 +2,28 @@
 > LAST_UPDATED: 2026-08-14 09:45:00
 
 ## CURRENT_POSITION
-PHASE: 4 | TASK_ID: F-009 | TASK_NAME: Subscription & Entitlement | STATUS: 🔍 NEEDS_VERIFICATION
+PHASE: 4 | TASK_ID: F-010 | TASK_NAME: Armed Window Lead Notification | STATUS: ✅ DONE
+
+## PHASE 4 — every feature has been built. Three verifications are outstanding.
+F-001..F-010 all implemented, tested and committed. What is NOT verified:
+  · RTL (F-004 AC12, F-007 AC6, F-008 AC6) — one `ar` sweep, Phase 6.
+  · StoreKit real paths (F-009) — needs App Store Connect products or a
+    `.storekit` configuration.
+  · Widget end-to-end store sharing (F-007) — needs code signing.
+None blocks Phase 5. All three are recorded in known-issues.md.
+
+## F-010 — what changed from what F-004 left behind
+F-004 had shipped `UserNotificationScheduler` with PLACEHOLDER copy: title
+"Your window opens soon", body "%@ — the window you armed is coming up." AC3
+specifies "[Spot name] opens in [N] min" / "Score [S] · [tide stage], gust [G]
+kt [direction]" and says "final copy, no placeholders". The copy now comes from
+`LeadNotificationContent`, a pure function, so AC3 and AC5 are assertable.
+
+AC4 did not exist at all — nothing in the app implemented
+`UNUserNotificationCenterDelegate`, so tapping the notification only opened the
+app. The tap now goes through the SAME `DeepLink` path as the widget.
+
+## PHASE 4 STATUS: 🔍 NEEDS_VERIFICATION (formerly F-009's block)
 
 ## F-009 — what is proven, and what is not
 PROVEN by unit test: AC1 (context headlines), AC2 (offline cache policy, both

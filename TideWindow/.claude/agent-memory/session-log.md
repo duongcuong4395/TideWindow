@@ -437,3 +437,14 @@ State: ENDED | 19:27
 State: ENDED | 19:46
 
 ⚠️  COMPACT_EVENT: 2026-08-14 19:46 — context compacted here
+2026-08-14T12:46:16Z [notification] agent_completed subagent finished. ui-reviewer finished
+
+## 2026-08-14 — F-010 armed window lead notification (AC1–AC5)
+[gate] FW-1 PASS · FW-3 PASS · conformance 60/0 · 341 tests. FW-16 N/A (system presentation).
+[defect] F-004 had shipped PLACEHOLDER notification copy — "Your window opens soon" — while
+         AC3 specifies "[Spot name] opens in [N] min" and says "final copy, no placeholders".
+[defect] AC4 was entirely unimplemented: no UNUserNotificationCenterDelegate existed anywhere,
+         so tapping the alert only opened the app. Now routed through the same DeepLink path
+         as the widget, including .needsWindowLookup.
+[note] AC5's marketing ban is asserted against a forbidden-term list and negative-controlled
+       with a real "don't miss it! Upgrade to Pro" string — three tests caught it.

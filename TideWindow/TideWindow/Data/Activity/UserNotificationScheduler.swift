@@ -54,7 +54,7 @@ actor UserNotificationScheduler: NotificationScheduling {
         }
     }
 
-    func scheduleLeadOnly(windowId: UUID, spotName: String, fireAt: Date) async throws {
+    func scheduleLeadOnly(_ notification: LeadNotification, fireAt: Date) async throws {
         // A lead time already in the past cannot fire, and scheduling it would
         // leave a pending request that never resolves.
         guard fireAt > Date() else {
@@ -63,15 +63,16 @@ actor UserNotificationScheduler: NotificationScheduling {
         }
 
         let content = UNMutableNotificationContent()
-        content.title = String(localized: "notification.lead.title")
-        content.body = String(
-            format: String(localized: "notification.lead.body"), spotName
-        )
+        content.title = notification.title
+        content.body = notification.body
         content.categoryIdentifier = NotificationCategory.windowLead
         content.sound = .default
-        // Carried so the tap can deep-link to the window (§17.3). The window id
-        // is not PII; the coordinate never appears here.
-        content.userInfo = ["windowId": windowId.uuidString]
+        // AC4: carried so the tap can deep-link to the window (§17.3). Both ids
+        // are opaque; §21 forbids PII here and the coordinate never appears.
+        content.userInfo = [
+            Self.windowIdKey: notification.windowId.uuidString,
+            Self.spotIdKey: notification.spotId.uuidString,
+        ]
 
         let interval = max(1, fireAt.timeIntervalSinceNow)
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false)
@@ -92,6 +93,9 @@ actor UserNotificationScheduler: NotificationScheduling {
             withIdentifiers: [NotificationCategory.leadRequestIdentifier]
         )
     }
+
+    static let windowIdKey = "windowId"
+    static let spotIdKey = "spotId"
 
     func pendingRequestCount() async -> Int {
         await center.pendingNotificationRequests().count

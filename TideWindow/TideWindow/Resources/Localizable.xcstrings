@@ -1002,25 +1002,26 @@
         }
       }
     },
-    "notification.lead.body": {
-      "comment": "The ONLY notification this app sends (R-3.2.1). 1: spot name. No coordinate, ever (§21).",
+    "notification.lead.body.format": {
+      "comment": "E03-F03 AC3: 'Score [S] · [tide stage], gust [G] kt [direction]'. The second argument is window.rationale, which the scoring engine already generates in that exact form. AP-06 forbids anything beyond this — no upsell, no re-engagement.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ — the window you armed is coming up."
+            "value": "Score %1$d · %2$@"
           }
         }
       }
     },
-    "notification.lead.title": {
+    "notification.lead.title.format": {
+      "comment": "E03-F03 AC3. Exact shape specified by the acceptance criterion: '[Spot name] opens in [N] min'. Ordered arguments because other languages reorder them.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your window opens soon"
+            "value": "%1$@ opens in %2$d min"
           }
         }
       }

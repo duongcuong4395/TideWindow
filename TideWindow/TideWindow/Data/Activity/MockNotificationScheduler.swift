@@ -8,7 +8,7 @@
 import Foundation
 
 actor MockNotificationScheduler: NotificationScheduling {
-    private(set) var scheduled: [(windowId: UUID, spotName: String, fireAt: Date)] = []
+    private(set) var scheduled: [(notification: LeadNotification, fireAt: Date)] = []
     private(set) var cancelCount = 0
     private(set) var authorizationRequestCount = 0
 
@@ -34,9 +34,13 @@ actor MockNotificationScheduler: NotificationScheduling {
 
     /// Mirrors the real scheduler's post-condition: scheduling REPLACES, so the
     /// pending count can never exceed 1 (R-3.2.1).
-    func scheduleLeadOnly(windowId: UUID, spotName: String, fireAt: Date) async throws {
+    func scheduleLeadOnly(_ notification: LeadNotification, fireAt: Date) async throws {
         if let errorToThrow { throw errorToThrow }
-        scheduled = [(windowId, spotName, fireAt)]
+        // REPLACES. Mirrors the real scheduler, where a single reused
+        // identifier makes R-3.2.1's "at most one pending request, ever" true
+        // by construction. A mock that appended would let AC1 pass here and
+        // fail on a device.
+        scheduled = [(notification, fireAt)]
     }
 
     func cancelLead() async {

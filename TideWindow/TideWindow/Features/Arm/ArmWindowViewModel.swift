@@ -210,7 +210,11 @@ final class ArmWindowViewModel {
         if await notifications.isAuthorized {
             let fireAt = window.startAt.addingTimeInterval(-Double(armLeadMinutes) * 60)
             try? await notifications.scheduleLeadOnly(
-                windowId: window.id, spotName: name, fireAt: fireAt
+                LeadNotificationContent.make(
+                    spotName: name, spotId: window.spotId,
+                    window: window, fireAt: fireAt
+                ),
+                fireAt: fireAt
             )
         }
 

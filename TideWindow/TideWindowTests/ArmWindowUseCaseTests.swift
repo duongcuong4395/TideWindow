@@ -19,6 +19,7 @@ struct ArmWindowUseCaseTests {
 
     private let now = Date(timeIntervalSince1970: 1_786_000_000)
 
+
     private func window(
         startsInHours: Double, lastsHours: Double, status: WindowStatus = .scored
     ) -> TideWindow {
@@ -170,6 +171,16 @@ struct ArmWindowUseCaseTests {
 @Suite("Notification scope — R-3.2.1 (AP-06)")
 struct NotificationScopeTests {
 
+    /// E03-F03 moved the copy into `LeadNotificationContent` so AC3 and AC5
+    /// could be asserted, which changed this signature.
+    static func lead(spotName: String) -> LeadNotification {
+        LeadNotification(
+            title: "\(spotName) opens in 30 min",
+            body: "Score 82 · Falling tide, gust 9 kt from NW",
+            windowId: UUID(), spotId: UUID()
+        )
+    }
+
     private let now = Date(timeIntervalSince1970: 1_786_000_000)
 
     /// R-3.2.1's post-condition: "at most 1 request at any time". Scheduling
@@ -180,21 +191,23 @@ struct NotificationScopeTests {
         let scheduler = MockNotificationScheduler(authorized: true)
 
         try await scheduler.scheduleLeadOnly(
-            windowId: UUID(), spotName: "Alpha", fireAt: now.addingTimeInterval(3600)
+            Self.lead(spotName: "Alpha"), fireAt: now.addingTimeInterval(3600)
         )
         try await scheduler.scheduleLeadOnly(
-            windowId: UUID(), spotName: "Bravo", fireAt: now.addingTimeInterval(7200)
+            Self.lead(spotName: "Bravo"), fireAt: now.addingTimeInterval(7200)
         )
 
         #expect(await scheduler.pendingRequestCount() == 1)
-        #expect(await scheduler.scheduled.first?.spotName == "Bravo")
+        // The SECOND one survives — the first window's alert must not outlive
+        // being replaced.
+        #expect(await scheduler.scheduled.first?.notification.title.contains("Bravo") == true)
     }
 
     @Test("Disarming cancels the lead notification")
     func disarmCancelsTheLead() async throws {
         let scheduler = MockNotificationScheduler(authorized: true)
         try await scheduler.scheduleLeadOnly(
-            windowId: UUID(), spotName: "Alpha", fireAt: now.addingTimeInterval(3600)
+            Self.lead(spotName: "Alpha"), fireAt: now.addingTimeInterval(3600)
         )
 
         await scheduler.cancelLead()
