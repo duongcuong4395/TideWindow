@@ -435,3 +435,5 @@ State: ENDED | 19:27
        off-screen and unreachable. AC5 requires them visible WITHOUT scrolling.
 [context-slice] TASK=F-010 SLICE=context/features/e03-f03-armed-window-lead-notification.md ACTION=read SLICE_LINES=      18
 State: ENDED | 19:46
+
+⚠️  COMPACT_EVENT: 2026-08-14 19:46 — context compacted here
