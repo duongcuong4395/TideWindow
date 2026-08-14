@@ -27,6 +27,8 @@ final class AppDependencies {
     let stationIndex: any StationIndex
     let entitlement: any EntitlementService
     let purchases: any PurchaseService
+    /// R-3.1.1 / R-4.1.2. Owned here so the arm flow and Settings read one value.
+    let settings = UserSettingsStore()
     let placeSearch: any PlaceSearchService
 
     let spotRepository: any SpotRepository
@@ -80,6 +82,10 @@ final class AppDependencies {
             stationIndex: stationIndex,
             predictions: tidePredictions, forecast: forecast, clock: clock
         )
+    }
+
+    func makeSpotsViewModel() -> SpotsViewModel {
+        SpotsViewModel(spots: spotRepository, entitlements: entitlement)
     }
 
     func makePaywallViewModel(context: PaywallContext) -> PaywallViewModel {

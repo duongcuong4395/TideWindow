@@ -1,0 +1,159 @@
+//
+//  SpotsView.swift
+//  TideWindow
+//
+//  E01-F01 AC1 — Tab 2 root (§12.2).
+//
+//  AC1 specifies this screen's empty state exactly: SF Symbol
+//  `mappin.and.ellipse` at 44pt in `colorTextSecondary`, headline "No spots
+//  yet", body "Add the water you actually fish. TideWindow scores it against
+//  your rules.", one `PrimaryButtonStyle` CTA "Add a Spot", entering with
+//  `AppMotion.screenEnter` and NO haptic.
+//
+//  It is the first screen a new user sees with intent, and the copy is the
+//  product's whole pitch in two sentences.
+//
+
+import SwiftUI
+
+struct SpotsView: View {
+    @Environment(AppDependencies.self) private var deps
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    let onSelect: (Spot) -> Void
+    let onAddSpot: () -> Void
+    let onPaywall: () -> Void
+
+    @State private var viewModel: SpotsViewModel?
+
+    var body: some View {
+        content
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .background(AppColors.background)
+            .navigationTitle(Text("spots.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        HapticFeedback.impact(.light)
+                        // R-4.1.1 enforced BEFORE the flow, not at save. A user
+                        // who completes three steps and is then told "no" has
+                        // been made to do work for nothing.
+                        if viewModel?.isAtFreeCap == true { onPaywall() } else { onAddSpot() }
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                    .accessibilityLabel(Text("spots.add.label"))
+                }
+            }
+            .refreshable { await viewModel?.load(forceRefresh: true) }
+            .task { await start() }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch viewModel?.state ?? .idle {
+        case .idle, .loading:
+            skeleton
+        case .loaded(let spots):
+            list(spots)
+        case .empty:
+            // AC1, verbatim.
+            EmptyStateView(
+                symbol: "mappin.and.ellipse",
+                headline: String(localized: "spots.empty.headline"),
+                message: String(localized: "spots.empty.body"),
+                ctaTitle: String(localized: "spots.empty.cta"),
+                ctaAction: onAddSpot
+            )
+        case .error(let error):
+            ErrorStateView(
+                headline: error.errorDescription ?? String(localized: "windows.error.headline"),
+                message: nil,
+                retryTitle: String(localized: "windows.retry")
+            ) {
+                Task { await viewModel?.retry() }
+            }
+        }
+    }
+
+    private var skeleton: some View {
+        VStack(spacing: Spacing.m) {
+            ForEach(0..<4, id: \.self) { _ in
+                TideSkeletonView().frame(height: AppFontMetrics.headlineHeight * 2)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(Spacing.l)
+    }
+
+    private func list(_ spots: [Spot]) -> some View {
+        List {
+            Section {
+                ForEach(spots) { spot in
+                    Button { onSelect(spot) } label: { SpotRow(spot: spot) }
+                        .buttonStyle(.plain)
+                        .swipeActions(edge: .trailing) {
+                            // R-4.1.3: ARCHIVE, not delete. The destructive
+                            // role is right — it removes the spot from the
+                            // list — but nothing is destroyed, and the copy
+                            // says so.
+                            Button(String(localized: "spots.archive")) {
+                                Task { await viewModel?.archive(spot) }
+                            }
+                            .tint(AppColors.warning)
+                        }
+                }
+            }
+
+            // R-4.1.3 made visible. A downgraded user must be able to SEE that
+            // their spots still exist, or "archived, never deleted" is a claim
+            // they have no way to check.
+            if let archived = viewModel?.archived, archived.isEmpty == false {
+                Section {
+                    ForEach(archived) { spot in
+                        SpotRow(spot: spot)
+                            .foregroundStyle(AppColors.textSecondary)
+                    }
+                } header: {
+                    Text("spots.archived.header")
+                } footer: {
+                    Text("spots.archived.footer")
+                }
+            }
+        }
+        .listStyle(.plain)
+    }
+
+    private func start() async {
+        if viewModel == nil { viewModel = deps.makeSpotsViewModel() }
+        await viewModel?.load()
+    }
+}
+
+struct SpotRow: View {
+    let spot: Spot
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text(spot.name)
+                .font(AppFonts.headline)
+                .foregroundStyle(AppColors.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            // R-1.2.2 / AP-05: a spot's station is provenance, and provenance
+            // is never behind a tap. An unbound spot says so rather than
+            // showing nothing, because "no station" is why it has no windows.
+            Text(
+                spot.stationId.map {
+                    String(format: String(localized: "spots.station.format"), $0)
+                } ?? String(localized: "spots.station.unbound")
+            )
+            .font(AppFonts.footnote.monospacedDigit())
+            .foregroundStyle(AppColors.textSecondary)
+        }
+        .padding(.vertical, Spacing.xs)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(.rect)
+    }
+}

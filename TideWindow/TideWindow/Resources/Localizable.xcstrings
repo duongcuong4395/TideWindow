@@ -630,6 +630,114 @@
         }
       }
     },
+    "data_sources.access.body": {
+      "comment": "R-4.2.1: ODbL REQUIRES this credit wherever the data appears.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parking, slipways, piers and paths come from OpenStreetMap. Required credit under ODbL."
+          }
+        }
+      }
+    },
+    "data_sources.access.title": {
+      "comment": "R-4.2.1.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Access points"
+          }
+        }
+      }
+    },
+    "data_sources.learn_more": {
+      "comment": "Link to the source's own licence page.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Licence and terms"
+          }
+        }
+      }
+    },
+    "data_sources.privacy.body": {
+      "comment": "R-1.1.2 and §20.2 stated plainly on the screen where a user goes looking for what leaves their device.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your spots stay on your devices and in your own private iCloud. Coordinates are truncated to 4 decimals before any request leaves the app, and are never sent with a spot name."
+          }
+        }
+      }
+    },
+    "data_sources.privacy.title": {
+      "comment": "§20.2.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your spots"
+          }
+        }
+      }
+    },
+    "data_sources.tides.body": {
+      "comment": "NOAA is public domain and credited anyway — a user deciding whether to trust a number is entitled to know its source (§0.5.4).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Predicted heights and times come from the NOAA CO-OPS station bound to each spot. Public domain."
+          }
+        }
+      }
+    },
+    "data_sources.tides.title": {
+      "comment": "R-4.2.1.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tides"
+          }
+        }
+      }
+    },
+    "data_sources.weather.body": {
+      "comment": "R-4.2.1: CC BY 4.0 REQUIRES this credit. Shipping without it is a licence breach.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wind, gust and cloud come from MET Norway's Locationforecast. Required credit under CC BY 4.0."
+          }
+        }
+      }
+    },
+    "data_sources.weather.title": {
+      "comment": "R-4.2.1.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weather"
+          }
+        }
+      }
+    },
     "error.data.invalidated": {
       "extractionState": "manual",
       "localizations": {
@@ -2019,6 +2127,222 @@
         }
       }
     },
+    "settings.about.footer": {
+      "comment": "Points at the attribution screen.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where every number in this app comes from."
+          }
+        }
+      }
+    },
+    "settings.data_sources": {
+      "comment": "R-4.2.1 row, pushed from Settings (§12.2).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data Sources"
+          }
+        }
+      }
+    },
+    "settings.horizon.footer": {
+      "comment": "R-4.1.2 stated where the limit bites, not only on the paywall.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free covers 7 days. Pro looks as far ahead as NOAA publishes."
+          }
+        }
+      }
+    },
+    "settings.horizon.format": {
+      "comment": "Horizon value.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d days"
+          }
+        }
+      }
+    },
+    "settings.horizon.label": {
+      "comment": "R-4.1.2 horizonDays.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Look ahead"
+          }
+        }
+      }
+    },
+    "settings.horizon.upgrade": {
+      "comment": "Inline paywall entry from the horizon section.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Look further with Pro"
+          }
+        }
+      }
+    },
+    "settings.lead.footer": {
+      "comment": "R-3.1.1 + the 8-hour Live Activity cap, stated where the user sets the value rather than only when it bites.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How long before a window opens the alert arrives. Capped at 8 hours by iOS (HIG-01)."
+          }
+        }
+      }
+    },
+    "settings.lead.format": {
+      "comment": "Lead time value.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d min"
+          }
+        }
+      }
+    },
+    "settings.lead.label": {
+      "comment": "R-3.1.1 armLeadMinutes.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notify me before"
+          }
+        }
+      }
+    },
+    "settings.pro.active": {
+      "comment": "Shown to a subscriber.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TideWindow Pro is active"
+          }
+        }
+      }
+    },
+    "settings.pro.cta": {
+      "comment": "Paywall entry with context .settings.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See TideWindow Pro"
+          }
+        }
+      }
+    },
+    "settings.restore.failed": {
+      "comment": "AC3 failure — actionable, no error code.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't reach the App Store. Try again."
+          }
+        }
+      }
+    },
+    "settings.restore.success": {
+      "comment": "E04-F02 AC3 success.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restored. TideWindow Pro is active."
+          }
+        }
+      }
+    },
+    "settings.section.about": {
+      "comment": "Settings section.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About"
+          }
+        }
+      }
+    },
+    "settings.section.arming": {
+      "comment": "Settings section for R-3.1.1.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arming"
+          }
+        }
+      }
+    },
+    "settings.section.horizon": {
+      "comment": "R-4.1.2 section.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How far ahead"
+          }
+        }
+      }
+    },
+    "settings.section.subscription": {
+      "comment": "Settings section.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subscription"
+          }
+        }
+      }
+    },
+    "settings.title": {
+      "comment": "Tab 3 title (§12.2).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
+          }
+        }
+      }
+    },
     "spot_detail.activity_start.format": {
       "comment": "E03-F01 AC3. The duration is the ACTUAL lead after the 8-hour cap, not the configured one.",
       "extractionState": "manual",
@@ -2185,6 +2509,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "That window has passed"
+          }
+        }
+      }
+    },
+    "spots.add.label": {
+      "comment": "VoiceOver label for the + toolbar button.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a spot"
+          }
+        }
+      }
+    },
+    "spots.archive": {
+      "comment": "R-4.1.3 swipe action. ARCHIVE, never delete — reversible by design.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archive"
+          }
+        }
+      }
+    },
+    "spots.archived.footer": {
+      "comment": "R-4.1.3 made checkable. A downgraded user must be able to SEE their spots still exist, or 'archived, never deleted' is a claim they cannot verify.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archived spots are kept, not deleted. Subscribe to use them again."
+          }
+        }
+      }
+    },
+    "spots.archived.header": {
+      "comment": "R-4.1.3 section header.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archived"
+          }
+        }
+      }
+    },
+    "spots.empty.body": {
+      "comment": "E01-F01 AC1, verbatim. The product's whole pitch in two sentences, on the first screen a new user sees with intent.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add the water you actually fish. TideWindow scores it against your rules."
+          }
+        }
+      }
+    },
+    "spots.empty.cta": {
+      "comment": "E01-F01 AC1, verbatim. The single CTA.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a Spot"
+          }
+        }
+      }
+    },
+    "spots.empty.headline": {
+      "comment": "E01-F01 AC1. Wording specified verbatim by the acceptance criterion.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No spots yet"
+          }
+        }
+      }
+    },
+    "spots.station.format": {
+      "comment": "A spot's bound CO-OPS station id.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Station %@"
+          }
+        }
+      }
+    },
+    "spots.station.unbound": {
+      "comment": "AP-05: an unbound spot says so — it is why the spot has no windows.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No station bound"
+          }
+        }
+      }
+    },
+    "spots.title": {
+      "comment": "Tab 2 title (§12.2).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spots"
           }
         }
       }

@@ -123,7 +123,7 @@ PHASE_ORDER: 1 → 2 → 2.5 → 3 → 3.5 → 4 → 5 → 6 → 7 → 8 → 9 �
 ## PHASE 5 TASKS — Integration & State Wiring
 | Task ID | Name | Status | Context | Files | Updated |
 |---------|------|--------|---------|-------|---------|
-| 5.1 | navigation-graph | ⚠️ BLOCKED 2026-08-14 — audit complete, 6 of 14 §12.2 screens do not exist. See docs/audits/navigation-graph.md | context/interaction.md | - | - |
+| 5.1 | navigation-graph | 🔄 IN_PROGRESS — 3 of 6 missing screens built (Spots, Settings, Data Sources) + the 3-tab shell. Remaining: Station Picker, Onboarding, Provenance | context/interaction.md | - | - |
 | 5.2 | shared-state-audit | ⏳ PENDING | - | - | - |
 | 5.3 | deep-links-and-lifecycle | ⏳ PENDING | context/interaction.md | - | - |
 | 5.4 | concurrency-audit | ⏳ PENDING | - | - | - |

@@ -22,6 +22,12 @@ final class AppRouter {
     var presentedSheet: AppRoute?
     var presentedCover: AppRoute?
 
+    /// Which tab is showing. On the router because a tab-root route must be
+    /// able to SELECT a tab — before the TabView existed, `go(to: .spots)`
+    /// silently popped to the Windows root and the Spots screen was
+    /// unreachable by any route at all.
+    var selectedTab: AppTab = .windows
+
     init() {}
 
     // MARK: - Navigation
@@ -35,6 +41,11 @@ final class AppRouter {
         // with a "Windows" back button pointing at Windows — which is what a
         // deep link to the tab produced until FW-16 rendered it.
         if route.isTabRoot {
+            // SELECT the tab, then pop it to root. Popping alone was correct
+            // only while every tab root was Windows; with three tabs it made
+            // `.spots` and `.settings` unreachable — `-screen spots` rendered
+            // the Windows list, which is how this was caught.
+            selectedTab = AppTab(route) ?? selectedTab
             popToRoot()
             return
         }

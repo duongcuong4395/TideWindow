@@ -34,12 +34,36 @@ struct RootView: View {
     }
 
     var body: some View {
-        NavigationStack(path: $router.path) {
-            windowsScreen
-                .navigationBarTitleDisplayMode(.inline)   // §17.1: no .large anywhere
-                .navigationDestination(for: AppRoute.self) { route in
-                    destination(for: route)
+        // §12.2's three tabs. One NavigationStack, hosted by whichever tab is
+        // selected — NOT one stack per tab.
+        //
+        // A stack per tab is the usual shape, but this app's routes are shared:
+        // a widget deep link to `.spotDetail` and the Spots list both push the
+        // same screen, and `AppRouter` owns a single `path`. Three paths would
+        // mean deciding which stack a deep link lands in, which is exactly the
+        // "which tab was I on?" ambiguity §17.2 avoids by popping to root on
+        // re-tap. One path, one source of truth.
+        // The iOS 17 `tabItem`/`tag` form, not iOS 18's `Tab` — `project.yml`
+        // targets 17.0 because ActivityKit, SwiftData `@Model` and Observation
+        // are all iOS 17 APIs and all load-bearing (PRD §4).
+        TabView(selection: $router.selectedTab) {
+            stack { windowsScreen }
+                .tabItem {
+                    Label(String(localized: "windows.title"), systemImage: "water.waves")
                 }
+                .tag(AppTab.windows)
+
+            stack { spotsScreen }
+                .tabItem {
+                    Label(String(localized: "spots.title"), systemImage: "mappin.and.ellipse")
+                }
+                .tag(AppTab.spots)
+
+            stack { settingsScreen }
+                .tabItem {
+                    Label(String(localized: "settings.title"), systemImage: "gearshape")
+                }
+                .tag(AppTab.settings)
         }
         // Sheets and covers MUST be presented here. `AppRoute.presentation`
         // routes .addSpot / .ruleEditor / .paywall to `presentedSheet`, so
@@ -165,6 +189,15 @@ struct RootView: View {
             // now fails on that shape rather than leaving it to a screenshot.
             PaywallView(context: context)
 
+        case .spots:
+            spotsScreen
+
+        case .settings:
+            settingsScreen
+
+        case .dataSources:
+            DataSourcesView()
+
         case .windows:
             // The Windows tab root is also a routable destination — a deep link
             // and `-screen windows` both resolve THROUGH here. Returning the
@@ -206,6 +239,35 @@ struct RootView: View {
         }
     }
 
+    /// The single navigation stack, hosted by the selected tab.
+    @ViewBuilder
+    private func stack(@ViewBuilder root: () -> some View) -> some View {
+        NavigationStack(path: $router.path) {
+            root()
+                .navigationBarTitleDisplayMode(.inline)   // §17.1: no .large anywhere
+                .navigationDestination(for: AppRoute.self) { route in
+                    destination(for: route)
+                }
+        }
+    }
+
+    private var spotsScreen: some View {
+        SpotsView(
+            onSelect: { spot in
+                router.go(to: .spotDetail(spotId: spot.id, focusWindow: nil))
+            },
+            onAddSpot: { router.go(to: .addSpot(prefill: nil)) },
+            onPaywall: { router.go(to: .paywall(context: .spotCap)) }
+        )
+    }
+
+    private var settingsScreen: some View {
+        SettingsView(
+            onDataSources: { router.go(to: .dataSources) },
+            onPaywall: { router.go(to: .paywall(context: .settings)) }
+        )
+    }
+
     /// One definition, two call sites — the tab root and the `.windows` route.
     /// Duplicating it is how the two drift apart.
     private var windowsScreen: some View {
@@ -237,11 +299,8 @@ extension RootView {
     /// own source, which is how those three were found.
     static let unresolvedRoutes: Set<String> = [
         "accessPoints",   // AccessPointSection exists, but only inside Spot Detail
-        "dataSources",    // F-010
         "onboarding",     // E01-F01
         "provenance",     // F-010
-        "settings",       // tab root, reachable as a tab but not yet as a route
-        "spots",          // tab root, same
         "stationPicker",  // E01-F01
     ]
 }
