@@ -1134,6 +1134,54 @@
         }
       }
     },
+    "onboarding.skip": {
+      "comment": "§12.3 flow 1, verbatim. Lands on an empty Windows tab; the Spots tab's empty state is waiting.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip for now"
+          }
+        }
+      }
+    },
+    "onboarding.start": {
+      "comment": "Primary CTA into the add-spot flow. Verb-first, names the outcome.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Place my first spot"
+          }
+        }
+      }
+    },
+    "onboarding.welcome.body": {
+      "comment": "§0.5 positioning, stated once before the map. The app's whole claim in one sentence.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TideWindow binds it to the nearest NOAA tide station, then scores every window against the rule you set — the one you already carry in your head."
+          }
+        }
+      }
+    },
+    "onboarding.welcome.headline": {
+      "comment": "E01-F01 onboarding step 1 lead-in. Says what the user is about to do, in their own terms.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick the water you actually fish."
+          }
+        }
+      }
+    },
     "outcome.a11y.scored": {
       "extractionState": "manual",
       "localizations": {

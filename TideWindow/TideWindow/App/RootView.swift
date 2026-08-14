@@ -88,6 +88,14 @@ struct RootView: View {
             apply(DeepLink.resolve(url, hasCompletedOnboarding: hasCompletedOnboarding))
         }
         .task {
+            // §12.3 flow 1: first launch only. Presented here rather than by a
+            // caller, because there is no caller — this is the state the app
+            // starts in, and E01-F01 AC11's queued deep link is released by
+            // `hasCompletedOnboarding` flipping.
+            if hasCompletedOnboarding == false, initialRoute == nil {
+                router.presentedCover = .onboarding(step: .placeSpot)
+            }
+
             // E03-F03 AC4. The notification tap goes through the SAME
             // resolution path as a URL — including `.needsWindowLookup`, which
             // is what turns a WINDOW id into the SPOT that owns it. A handler
@@ -188,6 +196,12 @@ struct RootView: View {
             // with a live call site in the rule editor. `AppRouteCoverageTests`
             // now fails on that shape rather than leaving it to a screenshot.
             PaywallView(context: context)
+
+        case .onboarding:
+            OnboardingView(onFinish: {
+                hasCompletedOnboarding = true
+                router.dismissCover()
+            })
 
         case .provenance(let stationId):
             ProvenanceView(stationId: stationId)
@@ -305,7 +319,6 @@ extension RootView {
     /// own source, which is how those three were found.
     static let unresolvedRoutes: Set<String> = [
         "accessPoints",   // AccessPointSection exists, but only inside Spot Detail
-        "onboarding",     // E01-F01
     ]
 }
 

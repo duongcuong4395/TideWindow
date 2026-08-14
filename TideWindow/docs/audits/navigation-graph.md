@@ -1,4 +1,7 @@
 # TASK_5.1 — Navigation Graph Audit
+> **RESOLVED 2026-08-14.** All six missing screens are built and the three-tab
+> shell exists. The audit below is preserved as the record of what was found
+> and why; the closing section states what changed.
 > 2026-08-14 · Phase 5, Integration & State Wiring
 > Verified mechanically where possible; every claim below names how it was checked.
 
@@ -78,3 +81,45 @@ implementation. Corrected in PROGRESS.md.
    is a licensing obligation for OSM data, not a nicety.
 4. **Provenance** — smallest, and its content already exists inline in Spot
    Detail's header.
+
+
+---
+
+# RESOLUTION — 2026-08-14
+
+All six screens built, plus the tab shell. `RootView.unresolvedRoutes` is down
+to one entry.
+
+| Screen | Built | Note |
+|---|---|---|
+| Spots (Tab 2) | ✅ | E01-F01 AC1's verbatim empty state; R-4.1.3's archived section shown, not hidden |
+| Settings (Tab 3) | ✅ | Finally supplies R-3.1.1's `armLeadMinutes`, a parameter since F-004 |
+| Data Sources | ✅ | R-4.2.1 licence obligation — CC BY 4.0 and ODbL credits verbatim |
+| Station Picker | ✅ | Out-of-range stations shown DISABLED, so 70 km explains itself |
+| Provenance | ✅ | R-1.2.2 stated as a reason, not a rule |
+| Onboarding | ✅ | Wraps `AddSpotView` rather than duplicating the three steps |
+| **Tab shell** | ✅ | Three tabs, ONE `NavigationStack` hosted by the selected tab |
+
+## Still unresolved, deliberately
+
+`.accessPoints(spotId:)`. `AccessPointSection` exists and works inside Spot
+Detail, which is where E01-F02's ACs put it. §12.2 additionally lists it as a
+pushed screen with its own entry point. That is a real gap, but a smaller one
+than the six above: the FUNCTIONALITY ships, only the standalone route does not.
+Left declared in `unresolvedRoutes` rather than quietly wired to a duplicate.
+
+## What the shell fix exposed
+
+`AppRouter.go(to:)` treated every tab root as `popToRoot()`. That was correct
+while the only tab root was Windows and silently wrong the moment `.spots`
+existed — `-screen spots` rendered the Windows list. A route can now SELECT a
+tab, and `AppTab` is a separate type from `AppRoute` because a tab is a
+persistent location and a route is a destination.
+
+## Defects found by rendering these screens
+
+- Station Picker AX5: the station ID split across two lines as "94156"/"25".
+  Also affects Add Spot step 2, which has shipped with it since F-001.
+- Provenance: "Last checked: 1 Jan 1 at 07:06" — `.distantPast` formatted.
+- Onboarding AX5: both exits off-screen on a cover that cannot be swiped away.
+- Onboarding: accent hero beside accent CTA (DV-04 again).
