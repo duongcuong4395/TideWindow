@@ -375,3 +375,21 @@ State: ENDED | 09:15
 State: ENDED | 09:42
 
 ⚠️  COMPACT_EVENT: 2026-08-14 09:42 — context compacted here
+2026-08-14T02:42:05Z [notification] agent_completed subagent finished. ui-reviewer finished
+
+## 2026-08-14 — F-007 widget (AC1–AC5)
+[gate] FW-1 PASS · FW-3 PASS · FW-16 PASS (widget + factorBreakdown) · conformance 60/0 · 289 tests
+[gate] FW-13 ok:true — the widget has one action per row and no destructive ones; the spot
+       name dominates because identifying WHICH window comes before the score.
+[gate] FW-14 ok:true — the UI Spec says "static / none (widgets do not animate)". No
+       animation was added, so there is no untokenised one.
+[blocked] End-to-end App Group store sharing: INCONCLUSIVE, needs signing. See CHECKPOINT.
+[blocked] AC6 RTL under `ar`: not verified. Same class as F-004 AC12.
+[defect] Link tinted the entire widget system blue; `.foregroundStyle(.primary)` did not fix
+         it (hierarchical style resolves against the link accent) — `Color.primary` did.
+[defect] Three rows overflowed the AX5 tile; two still clipped. One row at accessibility sizes.
+[defect] The gallery fixture did not clip to the tile, so it hid the overflow a real host cuts.
+State: ENDED | 10:12
+State: ENDED | 18:27
+[context-slice] TASK=F-008 SLICE=context/features/e04-f01-custom-rule-editor.md ACTION=read SLICE_LINES=      18 PRD_LINES=0
+State: ENDED | 18:53

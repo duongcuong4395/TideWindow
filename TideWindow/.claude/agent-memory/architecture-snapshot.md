@@ -36,3 +36,4 @@ Unit: —%   Integration: —%   UI: —%
 - WindowsViewModel
 - ArmWindowViewModel
 - SpotDetailViewModel
+- RuleEditorViewModel

@@ -1,8 +1,48 @@
 # CHECKPOINT — Session State
-> LAST_UPDATED: 2026-08-13 11:40:00
+> LAST_UPDATED: 2026-08-14 09:45:00
 
 ## CURRENT_POSITION
-PHASE: 4 | TASK_ID: F-005 | TASK_NAME: Access Point Discovery | STATUS: 🔍 NEEDS_VERIFICATION (all 5 ACs implemented; FW-16 PASSED on spotDetail)
+PHASE: 4 | TASK_ID: F-007 | TASK_NAME: Home & Lock Screen Widget | STATUS: 🔍 NEEDS_VERIFICATION (AC1–AC5 implemented and tested; AC6 RTL and end-to-end store sharing both blocked — see below)
+
+## ⛔ F-007 BLOCKER — App Group unreachable on an unsigned build
+
+E03-F02's premise (§24.2) is that the widget reads the SAME SwiftData store the
+app writes. That needs the `group.com.CuongDD.TideWindow` App Group. Both
+entitlement files are written and wired in `project.yml`, and the app opens the
+store through the group when it is available.
+
+It is NOT available here, and this was verified rather than assumed:
+
+  $ codesign -d --entitlements - TideWindow.app
+    → "code object is not signed at all"
+
+`project.yml` sets `CODE_SIGNING_ALLOWED: NO` / `CODE_SIGNING_REQUIRED: NO` with
+an empty `DEVELOPMENT_TEAM` (Phase 9 is scheduled to reverse this). An unsigned
+binary carries no entitlements, so
+`FileManager.containerURL(forSecurityApplicationGroupIdentifier:)` returns nil
+and the store falls back to the app-private container — confirmed on disk at
+`.../Application/3EAA.../Library/Application Support/default.store`, with no
+`TideWindow.store` anywhere under `Shared/AppGroup/`.
+
+WHAT THIS DOES AND DOES NOT BLOCK
+  · AC1 AC2 AC3 AC4 AC5 — implemented, unit-tested (11 tests), and visually
+    verified via `-screen widget` (FW-16 PASS). The timeline, ranking, deep
+    links, empty states and partial marker are all pure logic over injected
+    data and do not touch the App Group.
+  · The end-to-end path "app writes → widget reads" is INCONCLUSIVE. Never
+    executed. NOT a pass.
+  · AC6 (RTL under `ar`) — not yet verified. Same class as F-004 AC12.
+
+NEEDED FROM A HUMAN (Phase 9 does this anyway, but the widget needs it sooner):
+  1. Set `DEVELOPMENT_TEAM` in project.yml to a real Team ID.
+  2. Remove the three CODE_SIGN* suppression lines.
+  3. Register the App Group on the Apple Developer account for BOTH bundle ids.
+Then re-run: launch the app once, confirm `TideWindow.store` appears under
+`Shared/AppGroup/`, add the widget to the Home Screen, and capture it there.
+
+The fallback is deliberately LOUD (`AppLogger.data.error`) rather than silent:
+a store that quietly uses the private container looks perfectly healthy in the
+app and produces a permanently empty widget with nothing to explain why.
 
 ## F-002 STATE
 STEP 1 Domain ✅ — TideWindowDerivation (R-2.1.1) + TideInterpolation (Fritsch–Carlson,

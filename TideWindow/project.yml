@@ -96,6 +96,9 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         ENABLE_PREVIEWS: YES
+        # E03-F02 §24.2: the widget renders from the SAME store the app writes,
+        # so the store has to live somewhere both processes can open.
+        CODE_SIGN_ENTITLEMENTS: TideWindow/App/TideWindow.entitlements
     dependencies:
       # Embeds the extension in the app bundle. Without this the target builds
       # and the Live Activity is simply absent at runtime — the failure is
@@ -125,6 +128,24 @@ targets:
       # Compiled into BOTH targets. Self-contained by construction — Foundation
       # and ActivityKit only.
       - path: TideWindow/Activity/TideWindowActivityAttributes.swift
+      - path: TideWindow/Widget/WindowTimeline.swift
+      - path: TideWindow/Widget/WidgetWindowRow.swift
+      # E03-F02: the widget reads the SAME store the app writes (§24.2), so the
+      # persistence and domain types have to exist in this process too. All
+      # Foundation/SwiftData only — verified, not assumed: an extension that
+      # transitively pulled in SwiftUI theme code would defeat the process
+      # boundary the Live Activity comment above depends on.
+      - path: TideWindow/Domain/Entities/DomainEntities.swift
+      - path: TideWindow/Domain/Entities/DomainTypes.swift
+      - path: TideWindow/Domain/UseCases/WindowRanking.swift
+      - path: TideWindow/Data/Persistence/PersistedModels.swift
+      - path: TideWindow/Data/Persistence/AppDatabase.swift
+      - path: TideWindow/Core/Security/AppLogger.swift
+      # The extension resolves `bundle: .main` against ITS OWN bundle, so
+      # without this every widget string renders as its raw key. It also gives
+      # the Live Activity a catalog to move its hardcoded English into —
+      # flagged for the Phase 6 string-catalog audit, not done here.
+      - path: TideWindow/Resources/Localizable.xcstrings
       - path: TideWindow/Resources/Assets.xcassets
     settings:
       base:
@@ -134,6 +155,7 @@ targets:
         SKIP_INSTALL: YES
         # WidgetKit extensions are SwiftUI-only and have no UIKit entry point.
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_ENTITLEMENTS: TideWindowWidget/TideWindowWidget.entitlements
 
   TideWindowTests:
     type: bundle.unit-test

@@ -1,7 +1,140 @@
 {
   "sourceLanguage": "en",
-  "version": "1.0",
   "strings": {
+    "access.capped": {
+      "comment": "E01-F02 AC4 footnote, shown only when the cap actually applied.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "20 nearest shown"
+          }
+        }
+      }
+    },
+    "access.distance.format": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ away"
+          }
+        }
+      }
+    },
+    "access.empty.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenStreetMap has nothing tagged near here yet."
+          }
+        }
+      }
+    },
+    "access.empty.headline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No mapped access points"
+          }
+        }
+      }
+    },
+    "access.error.headline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't load access points"
+          }
+        }
+      }
+    },
+    "access.fetched.format": {
+      "comment": "AC2: cached points render with their fetchedAt date.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checked %@"
+          }
+        }
+      }
+    },
+    "access.kind.footpath": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Path"
+          }
+        }
+      }
+    },
+    "access.kind.parking": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parking"
+          }
+        }
+      }
+    },
+    "access.kind.pier": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pier"
+          }
+        }
+      }
+    },
+    "access.kind.slipway": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slipway"
+          }
+        }
+      }
+    },
+    "access.retry": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry"
+          }
+        }
+      }
+    },
+    "access.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Getting there"
+          }
+        }
+      }
+    },
     "access_points.empty.body": {
       "extractionState": "manual",
       "localizations": {
@@ -189,6 +322,119 @@
         }
       }
     },
+    "arm.invalidated": {
+      "comment": "E03-F01 AC9. The armed window stopped deriving after a rule change; the Activity was ended. The user is told rather than left with a countdown that silently vanished.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your armed window changed with the new rule, so it was disarmed. Pick another when you're ready."
+          }
+        }
+      }
+    },
+    "arm.live_activity_unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live Activities are off, so there's no Lock Screen countdown. The alert still works."
+          }
+        }
+      }
+    },
+    "arm.open_settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Settings"
+          }
+        }
+      }
+    },
+    "arm.preprompt.allow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow"
+          }
+        }
+      }
+    },
+    "arm.preprompt.body": {
+      "comment": "E03-F01 AC5, verbatim. 1: the user's armLeadMinutes.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TideWindow will notify you %d minutes before the window opens. That's the only notification it ever sends."
+          }
+        }
+      }
+    },
+    "arm.preprompt.headline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One alert, only for this window"
+          }
+        }
+      }
+    },
+    "arm.preprompt.not_now": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        }
+      }
+    },
+    "arm.replace.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace armed window"
+          }
+        }
+      }
+    },
+    "arm.replace.keep": {
+      "comment": "E03-F01 AC4. 1: the currently armed spot's name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep %@"
+          }
+        }
+      }
+    },
+    "arm.replace.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace armed window?"
+          }
+        }
+      }
+    },
     "attribution.met_norway": {
       "extractionState": "manual",
       "localizations": {
@@ -284,6 +530,102 @@
           "stringUnit": {
             "state": "translated",
             "value": "selected"
+          }
+        }
+      }
+    },
+    "compass.e": {
+      "comment": "Compass point, spoken by VoiceOver as a direction. AC12: described textually so RTL never mirrors a bearing.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E"
+          }
+        }
+      }
+    },
+    "compass.n": {
+      "comment": "Compass point, spoken by VoiceOver as a direction. AC12: described textually so RTL never mirrors a bearing.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "N"
+          }
+        }
+      }
+    },
+    "compass.ne": {
+      "comment": "Compass point, spoken by VoiceOver as a direction. AC12: described textually so RTL never mirrors a bearing.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NE"
+          }
+        }
+      }
+    },
+    "compass.nw": {
+      "comment": "Compass point, spoken by VoiceOver as a direction. AC12: described textually so RTL never mirrors a bearing.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NW"
+          }
+        }
+      }
+    },
+    "compass.s": {
+      "comment": "Compass point, spoken by VoiceOver as a direction. AC12: described textually so RTL never mirrors a bearing.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S"
+          }
+        }
+      }
+    },
+    "compass.se": {
+      "comment": "Compass point, spoken by VoiceOver as a direction. AC12: described textually so RTL never mirrors a bearing.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SE"
+          }
+        }
+      }
+    },
+    "compass.sw": {
+      "comment": "Compass point, spoken by VoiceOver as a direction. AC12: described textually so RTL never mirrors a bearing.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SW"
+          }
+        }
+      }
+    },
+    "compass.w": {
+      "comment": "Compass point, spoken by VoiceOver as a direction. AC12: described textually so RTL never mirrors a bearing.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W"
           }
         }
       }
@@ -420,6 +762,18 @@
         }
       }
     },
+    "error.rule.gust_cutoff": {
+      "comment": "E04-F01 AC2, verbatim. Shown ONLY by the Rule Editor when gustCutoffKnots <= gustComfortKnots.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a gust cutoff above the comfort limit."
+          }
+        }
+      }
+    },
     "error.subscription.entitlement_required": {
       "extractionState": "manual",
       "localizations": {
@@ -487,13 +841,250 @@
       }
     },
     "error.validation.failed": {
-      "extractionState": "manual",
       "comment": "GENERIC validation failure. Must stay feature-agnostic: it renders for ANY validationFailed(field:reason:), from Spot Detail to the deep-link parser. It previously carried the Rule Editor's gust-cutoff copy, which told users on unrelated screens to fix a threshold they had never seen.",
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Something in that request didn't look right. Try again."
+          }
+        }
+      }
+    },
+    "factors.condition": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light & cloud"
+          }
+        }
+      }
+    },
+    "factors.edit_rule": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit this rule"
+          }
+        }
+      }
+    },
+    "factors.partial": {
+      "comment": "R-2.2.3, explained rather than merely flagged.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wind and conditions are missing, so only the tide term scored. The weights are NOT rebalanced — a tide-only window cannot outrank a fully scored one."
+          }
+        }
+      }
+    },
+    "factors.points.format": {
+      "comment": "Contribution in POINTS, not a percentage — §5.6 says each factor's contribution in points.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$d of %2$d pts"
+          }
+        }
+      }
+    },
+    "factors.stale.format": {
+      "comment": "R-2.5.2. The exact fetch time, so the user can judge the number rather than only distrust it.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wind data from %@"
+          }
+        }
+      }
+    },
+    "factors.subtitle": {
+      "comment": "§5.6: the score is decomposable and the weights are stated openly, so the user can challenge it (RK-14).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your rule, applied. The weights are fixed; the thresholds are yours."
+          }
+        }
+      }
+    },
+    "factors.tide": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tide"
+          }
+        }
+      }
+    },
+    "factors.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How this scored"
+          }
+        }
+      }
+    },
+    "factors.total.format": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d of 100"
+          }
+        }
+      }
+    },
+    "factors.wind": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wind"
+          }
+        }
+      }
+    },
+    "notification.lead.body": {
+      "comment": "The ONLY notification this app sends (R-3.2.1). 1: spot name. No coordinate, ever (§21).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ — the window you armed is coming up."
+          }
+        }
+      }
+    },
+    "notification.lead.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your window opens soon"
+          }
+        }
+      }
+    },
+    "outcome.a11y.scored": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TideWindow scored this window %1$d out of 100."
+          }
+        }
+      }
+    },
+    "outcome.as_scored": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About as scored"
+          }
+        }
+      }
+    },
+    "outcome.better": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Better than scored"
+          }
+        }
+      }
+    },
+    "outcome.did_not_go": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I didn't go"
+          }
+        }
+      }
+    },
+    "outcome.skip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip"
+          }
+        }
+      }
+    },
+    "outcome.submit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }
+      }
+    },
+    "outcome.subtitle": {
+      "comment": "Frames the prompt as calibration, not review — the app is asking to be corrected.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your answer tunes the rule, not a rating."
+          }
+        }
+      }
+    },
+    "outcome.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How was it?"
+          }
+        }
+      }
+    },
+    "outcome.worse": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Worse than scored"
           }
         }
       }
@@ -575,6 +1166,85 @@
         }
       }
     },
+    "spot_detail.activity_start.format": {
+      "comment": "E03-F01 AC3. The duration is the ACTUAL lead after the 8-hour cap, not the configured one.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live Activity starts %@ before the window"
+          }
+        }
+      }
+    },
+    "spot_detail.arm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arm Window"
+          }
+        }
+      }
+    },
+    "spot_detail.arm.first_time": {
+      "comment": "§5.6 one-time caption on the first GO. Dismissed permanently after the first arm.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puts a countdown on your Lock Screen."
+          }
+        }
+      }
+    },
+    "spot_detail.armed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Armed"
+          }
+        }
+      }
+    },
+    "spot_detail.disarm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disarm"
+          }
+        }
+      }
+    },
+    "spot_detail.empty.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This spot has no scored window in your horizon yet."
+          }
+        }
+      }
+    },
+    "spot_detail.empty.headline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No window to show"
+          }
+        }
+      }
+    },
     "spot_detail.empty.no_predictions.headline": {
       "extractionState": "manual",
       "localizations": {
@@ -582,6 +1252,130 @@
           "stringUnit": {
             "state": "translated",
             "value": "No predictions for this station"
+          }
+        }
+      }
+    },
+    "spot_detail.label.score": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "score"
+          }
+        }
+      }
+    },
+    "spot_detail.readout.gust": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gust %d kt"
+          }
+        }
+      }
+    },
+    "spot_detail.readout.height": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ m"
+          }
+        }
+      }
+    },
+    "spot_detail.readout.score": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d"
+          }
+        }
+      }
+    },
+    "spot_detail.score.hint": {
+      "comment": "§5.6: the score is tappable and opens the factor breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows how this score was calculated"
+          }
+        }
+      }
+    },
+    "spot_detail.station.format": {
+      "comment": "Station provenance, inline. 1: station name, 2: id, 3: datum, 4: distance. R-1.2.2/AP-05.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@ · %3$@ · %4$@"
+          }
+        }
+      }
+    },
+    "spot_detail.window_passed": {
+      "comment": "E02-F02 AC11: shown when a deep link named a window that had already ended.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That window has passed"
+          }
+        }
+      }
+    },
+    "stage.falling": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falling tide"
+          }
+        }
+      }
+    },
+    "stage.high_slack": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "High slack"
+          }
+        }
+      }
+    },
+    "stage.low_slack": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Low slack"
+          }
+        }
+      }
+    },
+    "stage.rising": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rising tide"
           }
         }
       }
@@ -615,6 +1409,190 @@
           "stringUnit": {
             "state": "translated",
             "value": "No NOAA station within 40 km"
+          }
+        }
+      }
+    },
+    "verdict.go": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go"
+          }
+        }
+      }
+    },
+    "verdict.marginal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marginal"
+          }
+        }
+      }
+    },
+    "verdict.skip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip"
+          }
+        }
+      }
+    },
+    "widget.add_spot.body": {
+      "comment": "Widget add-spot CTA body.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to pick your first."
+          }
+        }
+      }
+    },
+    "widget.add_spot.headline": {
+      "comment": "Widget, AC2: the user has no spots at all. This one IS actionable.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a spot"
+          }
+        }
+      }
+    },
+    "widget.description": {
+      "comment": "Widget gallery description.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your next tide window, without opening the app."
+          }
+        }
+      }
+    },
+    "widget.display_name": {
+      "comment": "Widget gallery name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next Window"
+          }
+        }
+      }
+    },
+    "widget.no_windows.body": {
+      "comment": "Widget empty state body. Deliberately not a call to action — there is nothing for the user to do about the tide.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing in the next two days."
+          }
+        }
+      }
+    },
+    "widget.no_windows.headline": {
+      "comment": "Widget, AC2: the user HAS spots but nothing scores in the next 48 hours.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No windows"
+          }
+        }
+      }
+    },
+    "widget.partial.a11y": {
+      "comment": "AC5: VoiceOver reading of the asterisk marking a tideOnly window. The glyph alone is not a disclosure.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partial — scored on tide only"
+          }
+        }
+      }
+    },
+    "windows.armed.marker": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Armed"
+          }
+        }
+      }
+    },
+    "windows.attribution": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tides: NOAA CO-OPS · Weather: MET Norway (CC BY 4.0)"
+          }
+        }
+      }
+    },
+    "windows.day_header.format": {
+      "comment": "Day divider. The date is formatted in the station's time zone.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@"
+          }
+        }
+      }
+    },
+    "windows.empty.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No window in the next 7 days clears your rules for these spots."
+          }
+        }
+      }
+    },
+    "windows.empty.cta": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loosen a rule"
+          }
+        }
+      }
+    },
+    "windows.empty.headline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing in range"
           }
         }
       }
@@ -685,210 +1663,24 @@
         }
       }
     },
-    "windows.rationale.tide_only": {
+    "windows.error.headline": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tide only — no wind data"
-          }
-        }
-      },
-      "comment": "AC2 requires this exact opening: it tells the user the score is missing half its inputs, not that the window is merely mediocre."
-    },
-    "windows.rationale.format": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@, gust %2$d kt from %3$@"
-          }
-        }
-      },
-      "comment": "Row rationale. 1: tide stage, 2: peak gust in knots, 3: localized compass point. Max 90 chars."
-    },
-    "stage.rising": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rising tide"
+            "value": "Could not load your windows"
           }
         }
       }
     },
-    "stage.falling": {
+    "windows.forecast_banner": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Falling tide"
-          }
-        }
-      }
-    },
-    "stage.high_slack": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "High slack"
-          }
-        }
-      }
-    },
-    "stage.low_slack": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Low slack"
-          }
-        }
-      }
-    },
-    "compass.n": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "N"
-          }
-        }
-      },
-      "comment": "Compass point, spoken by VoiceOver as a direction. AC12: described textually so RTL never mirrors a bearing."
-    },
-    "compass.ne": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "NE"
-          }
-        }
-      },
-      "comment": "Compass point, spoken by VoiceOver as a direction. AC12: described textually so RTL never mirrors a bearing."
-    },
-    "compass.e": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "E"
-          }
-        }
-      },
-      "comment": "Compass point, spoken by VoiceOver as a direction. AC12: described textually so RTL never mirrors a bearing."
-    },
-    "compass.se": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SE"
-          }
-        }
-      },
-      "comment": "Compass point, spoken by VoiceOver as a direction. AC12: described textually so RTL never mirrors a bearing."
-    },
-    "compass.s": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "S"
-          }
-        }
-      },
-      "comment": "Compass point, spoken by VoiceOver as a direction. AC12: described textually so RTL never mirrors a bearing."
-    },
-    "compass.sw": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SW"
-          }
-        }
-      },
-      "comment": "Compass point, spoken by VoiceOver as a direction. AC12: described textually so RTL never mirrors a bearing."
-    },
-    "compass.w": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "W"
-          }
-        }
-      },
-      "comment": "Compass point, spoken by VoiceOver as a direction. AC12: described textually so RTL never mirrors a bearing."
-    },
-    "compass.nw": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "NW"
-          }
-        }
-      },
-      "comment": "Compass point, spoken by VoiceOver as a direction. AC12: described textually so RTL never mirrors a bearing."
-    },
-    "windows.empty.headline": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nothing in range"
-          }
-        }
-      }
-    },
-    "windows.empty.body": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No window in the next 7 days clears your rules for these spots."
-          }
-        }
-      }
-    },
-    "windows.empty.cta": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Loosen a rule"
-          }
-        }
-      }
-    },
-    "windows.no_spots.headline": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No spots yet"
+            "value": "Wind data is unavailable right now. Showing tide-only scores."
           }
         }
       }
@@ -915,57 +1707,13 @@
         }
       }
     },
-    "windows.forecast_banner": {
+    "windows.no_spots.headline": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wind data is unavailable right now. Showing tide-only scores."
-          }
-        }
-      }
-    },
-    "windows.retry": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Retry"
-          }
-        }
-      }
-    },
-    "windows.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Windows"
-          }
-        }
-      }
-    },
-    "windows.attribution": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tides: NOAA CO-OPS · Weather: MET Norway (CC BY 4.0)"
-          }
-        }
-      }
-    },
-    "windows.armed.marker": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Armed"
+            "value": "No spots yet"
           }
         }
       }
@@ -981,46 +1729,49 @@
         }
       }
     },
-    "verdict.go": {
+    "windows.rationale.format": {
+      "comment": "Row rationale. 1: tide stage, 2: peak gust in knots, 3: localized compass point. Max 90 chars.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Go"
+            "value": "%1$@, gust %2$d kt from %3$@"
           }
         }
       }
     },
-    "verdict.marginal": {
+    "windows.rationale.tide_only": {
+      "comment": "AC2 requires this exact opening: it tells the user the score is missing half its inputs, not that the window is merely mediocre.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Marginal"
+            "value": "Tide only — no wind data"
           }
         }
       }
     },
-    "verdict.skip": {
+    "windows.retry": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skip"
+            "value": "Retry"
           }
         }
       }
     },
-    "windows.stale.badge": {
+    "windows.row.a11y_value": {
+      "comment": "VoiceOver value for a window row. 1: score, 2: time range, 3: rationale.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stale"
+            "value": "Score %1$d of 100. %2$@. %3$@"
           }
         }
       }
@@ -1036,695 +1787,28 @@
         }
       }
     },
-    "windows.row.a11y_value": {
+    "windows.stale.badge": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Score %1$d of 100. %2$@. %3$@"
-          }
-        }
-      },
-      "comment": "VoiceOver value for a window row. 1: score, 2: time range, 3: rationale."
-    },
-    "windows.day_header.format": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@"
-          }
-        }
-      },
-      "comment": "Day divider. The date is formatted in the station's time zone."
-    },
-    "windows.error.headline": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Could not load your windows"
+            "value": "Stale"
           }
         }
       }
     },
-    "outcome.title": {
+    "windows.title": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "How was it?"
-          }
-        }
-      }
-    },
-    "outcome.subtitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your answer tunes the rule, not a rating."
-          }
-        }
-      },
-      "comment": "Frames the prompt as calibration, not review — the app is asking to be corrected."
-    },
-    "outcome.better": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Better than scored"
-          }
-        }
-      }
-    },
-    "outcome.as_scored": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "About as scored"
-          }
-        }
-      }
-    },
-    "outcome.worse": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Worse than scored"
-          }
-        }
-      }
-    },
-    "outcome.did_not_go": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I didn't go"
-          }
-        }
-      }
-    },
-    "outcome.submit": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Save"
-          }
-        }
-      }
-    },
-    "outcome.skip": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skip"
-          }
-        }
-      }
-    },
-    "outcome.a11y.scored": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "TideWindow scored this window %1$d out of 100."
-          }
-        }
-      }
-    },
-    "notification.lead.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your window opens soon"
-          }
-        }
-      }
-    },
-    "notification.lead.body": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ — the window you armed is coming up."
-          }
-        }
-      },
-      "comment": "The ONLY notification this app sends (R-3.2.1). 1: spot name. No coordinate, ever (§21)."
-    },
-    "spot_detail.arm": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arm Window"
-          }
-        }
-      }
-    },
-    "spot_detail.arm.first_time": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Puts a countdown on your Lock Screen."
-          }
-        }
-      },
-      "comment": "§5.6 one-time caption on the first GO. Dismissed permanently after the first arm."
-    },
-    "spot_detail.armed": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Armed"
-          }
-        }
-      }
-    },
-    "spot_detail.disarm": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Disarm"
-          }
-        }
-      }
-    },
-    "spot_detail.window_passed": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "That window has passed"
-          }
-        }
-      },
-      "comment": "E02-F02 AC11: shown when a deep link named a window that had already ended."
-    },
-    "spot_detail.station.format": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ · %2$@ · %3$@ · %4$@"
-          }
-        }
-      },
-      "comment": "Station provenance, inline. 1: station name, 2: id, 3: datum, 4: distance. R-1.2.2/AP-05."
-    },
-    "spot_detail.readout.height": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ m"
-          }
-        }
-      }
-    },
-    "spot_detail.readout.gust": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "gust %d kt"
-          }
-        }
-      }
-    },
-    "spot_detail.readout.score": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%d"
-          }
-        }
-      }
-    },
-    "spot_detail.label.score": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "score"
-          }
-        }
-      }
-    },
-    "spot_detail.empty.headline": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No window to show"
-          }
-        }
-      }
-    },
-    "spot_detail.empty.body": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This spot has no scored window in your horizon yet."
-          }
-        }
-      }
-    },
-    "spot_detail.activity_start.format": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Live Activity starts %@ before the window"
-          }
-        }
-      },
-      "comment": "E03-F01 AC3. The duration is the ACTUAL lead after the 8-hour cap, not the configured one."
-    },
-    "arm.preprompt.headline": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "One alert, only for this window"
-          }
-        }
-      }
-    },
-    "arm.preprompt.body": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "TideWindow will notify you %d minutes before the window opens. That's the only notification it ever sends."
-          }
-        }
-      },
-      "comment": "E03-F01 AC5, verbatim. 1: the user's armLeadMinutes."
-    },
-    "arm.preprompt.allow": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Allow"
-          }
-        }
-      }
-    },
-    "arm.preprompt.not_now": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Not now"
-          }
-        }
-      }
-    },
-    "arm.replace.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Replace armed window?"
-          }
-        }
-      }
-    },
-    "arm.replace.confirm": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Replace armed window"
-          }
-        }
-      }
-    },
-    "arm.replace.keep": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keep %@"
-          }
-        }
-      },
-      "comment": "E03-F01 AC4. 1: the currently armed spot's name."
-    },
-    "arm.live_activity_unavailable": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Live Activities are off, so there's no Lock Screen countdown. The alert still works."
-          }
-        }
-      }
-    },
-    "arm.open_settings": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open Settings"
-          }
-        }
-      }
-    },
-    "error.rule.gust_cutoff": {
-      "extractionState": "manual",
-      "comment": "E04-F01 AC2, verbatim. Shown ONLY by the Rule Editor when gustCutoffKnots <= gustComfortKnots.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enter a gust cutoff above the comfort limit."
-          }
-        }
-      }
-    },
-    "arm.invalidated": {
-      "extractionState": "manual",
-      "comment": "E03-F01 AC9. The armed window stopped deriving after a rule change; the Activity was ended. The user is told rather than left with a countdown that silently vanished.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your armed window changed with the new rule, so it was disarmed. Pick another when you're ready."
-          }
-        }
-      }
-    },
-    "access.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Getting there"
-          }
-        }
-      }
-    },
-    "access.empty.headline": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No mapped access points"
-          }
-        }
-      }
-    },
-    "access.empty.body": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OpenStreetMap has nothing tagged near here yet."
-          }
-        }
-      }
-    },
-    "access.error.headline": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Couldn't load access points"
-          }
-        }
-      }
-    },
-    "access.retry": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Retry"
-          }
-        }
-      }
-    },
-    "access.capped": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "20 nearest shown"
-          }
-        }
-      },
-      "comment": "E01-F02 AC4 footnote, shown only when the cap actually applied."
-    },
-    "access.fetched.format": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Checked %@"
-          }
-        }
-      },
-      "comment": "AC2: cached points render with their fetchedAt date."
-    },
-    "access.distance.format": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ away"
-          }
-        }
-      }
-    },
-    "access.kind.parking": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Parking"
-          }
-        }
-      }
-    },
-    "access.kind.slipway": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Slipway"
-          }
-        }
-      }
-    },
-    "access.kind.pier": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pier"
-          }
-        }
-      }
-    },
-    "access.kind.footpath": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Path"
-          }
-        }
-      }
-    },
-    "factors.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "How this scored"
-          }
-        }
-      }
-    },
-    "factors.subtitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your rule, applied. The weights are fixed; the thresholds are yours."
-          }
-        }
-      },
-      "comment": "§5.6: the score is decomposable and the weights are stated openly, so the user can challenge it (RK-14)."
-    },
-    "factors.tide": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tide"
-          }
-        }
-      }
-    },
-    "factors.wind": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wind"
-          }
-        }
-      }
-    },
-    "factors.condition": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Light & cloud"
-          }
-        }
-      }
-    },
-    "factors.points.format": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$d of %2$d pts"
-          }
-        }
-      },
-      "comment": "Contribution in POINTS, not a percentage — §5.6 says each factor's contribution in points."
-    },
-    "factors.total.format": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%d of 100"
-          }
-        }
-      }
-    },
-    "factors.partial": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wind and conditions are missing, so only the tide term scored. The weights are NOT rebalanced — a tide-only window cannot outrank a fully scored one."
-          }
-        }
-      },
-      "comment": "R-2.2.3, explained rather than merely flagged."
-    },
-    "factors.stale.format": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wind data from %@"
-          }
-        }
-      },
-      "comment": "R-2.5.2. The exact fetch time, so the user can judge the number rather than only distrust it."
-    },
-    "factors.edit_rule": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Edit this rule"
-          }
-        }
-      }
-    },
-    "spot_detail.score.hint": {
-      "extractionState": "manual",
-      "comment": "§5.6: the score is tappable and opens the factor breakdown.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Shows how this score was calculated"
+            "value": "Windows"
           }
         }
       }
     }
-  }
+  },
+  "version": "1.0"
 }

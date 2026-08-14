@@ -180,6 +180,11 @@ extension AppRoute {
             return .none
         }
         let raw = args[i + 1]
+        // E03-F02. The widget is not an AppRoute and must not become one — it
+        // is a separate process rendering into someone else's host. It gets its
+        // own request case rather than a fake route, so `AppRoute` keeps
+        // meaning "somewhere the app can navigate to".
+        if raw == "widget" { return .widgetGallery }
         guard let identifier = ScreenIdentifier(rawValue: raw) else {
             return .unrecognised(raw)
         }
@@ -189,6 +194,10 @@ extension AppRoute {
     enum LaunchScreenRequest {
         case none
         case screen(AppRoute, name: String)
+        /// Every widget family and state on one canvas — the only way to get
+        /// pixels of the widget on an unsigned build, where the App Group is
+        /// absent and a real Home Screen widget can only render its empty state.
+        case widgetGallery
         case unrecognised(String)
     }
 }

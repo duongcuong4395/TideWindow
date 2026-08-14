@@ -29,6 +29,9 @@ struct TideWindowApp: App {
                 RootView(initialRoute: route)
                     .environment(AppDependencies.fixture())
 
+            case .widgetGallery:
+                WidgetGalleryView()
+
             case .unrecognised(let raw):
                 // MUST be loud. FW-GATE-16 captures whatever is on screen and
                 // FW-18/FW-19 score those pixels; silently falling through to the
@@ -61,7 +64,8 @@ private struct UnknownScreenView: View {
                 .font(.largeTitle.weight(.heavy))
             Text("-screen \(requested)")
                 .font(.body.monospaced())
-            Text("Valid: " + ScreenIdentifier.allCases.map(\.rawValue).joined(separator: ", "))
+            Text("Valid: " + (ScreenIdentifier.allCases.map(\.rawValue) + ["widget"])
+                .joined(separator: ", "))
                 .font(.footnote.monospaced())
                 .multilineTextAlignment(.center)
         }

@@ -11,6 +11,29 @@ import Foundation
 import SwiftData
 
 enum AppDatabase {
+
+    /// The App Group both processes open the store through (§24.2).
+    ///
+    /// E03-F02's whole premise is that the widget renders from cached
+    /// predictions with no network at render time. That is only possible if the
+    /// widget can READ what the app wrote, and an extension is a separate
+    /// process with its own container — so the store has to move out of the
+    /// app's private Documents directory and into shared space.
+    static let appGroupIdentifier = "group.com.CuongDD.TideWindow"
+
+    /// Whether the App Group container is actually reachable.
+    ///
+    /// Checked rather than assumed: the entitlement only takes effect if it is
+    /// applied to the binary, and this project builds with
+    /// `CODE_SIGNING_ALLOWED: NO`, which is exactly the configuration where an
+    /// entitlement can be declared in the repository and absent at runtime.
+    /// A store that silently falls back to the private container looks
+    /// completely healthy in the app and renders an empty widget forever.
+    static var appGroupURL: URL? {
+        FileManager.default.containerURL(
+            forSecurityApplicationGroupIdentifier: appGroupIdentifier
+        )
+    }
     /// Every persisted type. Adding a model here without a migration plan is how
     /// a store becomes unopenable in the field, so this list grows with the
     /// feature that needs it, never ahead of it.
@@ -28,11 +51,26 @@ enum AppDatabase {
     /// database, which is why §20.4 does not declare `PreciseLocation` as
     /// collected — it never reaches us.
     static func makeContainer() throws -> ModelContainer {
-        let configuration = ModelConfiguration(
-            schema: schema,
-            isStoredInMemoryOnly: false,
-            cloudKitDatabase: .automatic
-        )
+        let configuration: ModelConfiguration
+        if let appGroupURL {
+            configuration = ModelConfiguration(
+                schema: schema,
+                url: appGroupURL.appending(path: "TideWindow.store"),
+                cloudKitDatabase: .automatic
+            )
+        } else {
+            // LOUD, not silent. The app keeps working — the user's spots and
+            // rules are not held hostage to a widget — but the widget will be
+            // permanently empty and this is the only place that knows why.
+            AppLogger.data.error(
+                "App Group \(appGroupIdentifier, privacy: .public) unavailable; store is app-private and the widget cannot read it"
+            )
+            configuration = ModelConfiguration(
+                schema: schema,
+                isStoredInMemoryOnly: false,
+                cloudKitDatabase: .automatic
+            )
+        }
         return try ModelContainer(for: schema, configurations: [configuration])
     }
 

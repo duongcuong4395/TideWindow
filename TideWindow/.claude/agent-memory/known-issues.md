@@ -1032,3 +1032,18 @@ different facts.
 
 Close it with a scrolled capture, or one with the section in its empty state —
 Phase 6, alongside the RTL sweep and the `AnyLayout` sweep.
+
+## F-007 · App Group unreachable on unsigned builds (2026-08-14)
+
+`CODE_SIGNING_ALLOWED: NO` means the binary carries no entitlements, so the
+`group.com.CuongDD.TideWindow` container does not resolve and the SwiftData
+store falls back to the app-private path. Confirmed with `codesign -d`
+("code object is not signed at all") and by finding no `TideWindow.store`
+under `Shared/AppGroup/`.
+
+Consequence: the widget renders its empty state on any locally-built simulator
+install. E03-F02's AC1–AC5 are verified by unit tests and the `-screen widget`
+fixture; the end-to-end "app writes → widget reads" path is INCONCLUSIVE.
+
+Resolved by Phase 9's signing work, which project.yml already schedules. Until
+then, do not read an empty widget on a dev build as a widget bug.
