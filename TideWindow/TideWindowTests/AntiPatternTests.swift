@@ -234,3 +234,69 @@ struct MeasurementTextTests {
         #expect(pacific != eastern, "the same instant reads differently in two zones")
     }
 }
+
+@Suite("Dark mode — TASK_6.2")
+struct DarkModeTests {
+
+    private static func colorsets() throws -> [(name: String, json: [String: Any])] {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "TideWindow/Resources/Assets.xcassets")
+
+        let urls = FileManager.default
+            .enumerator(at: root, includingPropertiesForKeys: nil)?
+            .compactMap { $0 as? URL }
+            .filter { $0.pathExtension == "colorset" } ?? []
+
+        return try urls.map { url in
+            let data = try Data(contentsOf: url.appending(path: "Contents.json"))
+            let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] ?? [:]
+            return (url.deletingPathExtension().lastPathComponent, json)
+        }
+    }
+
+    private static func hasDarkVariant(_ json: [String: Any]) -> Bool {
+        let colors = json["colors"] as? [[String: Any]] ?? []
+        return colors.contains { entry in
+            let appearances = entry["appearances"] as? [[String: Any]] ?? []
+            return appearances.contains { ($0["value"] as? String) == "dark" }
+        }
+    }
+
+    /// A colorset with only a universal entry renders IDENTICALLY in both
+    /// appearances. Nothing crashes and nothing looks obviously wrong — it just
+    /// quietly is not dark mode, which is why this is checked against the
+    /// catalog rather than by looking at a screenshot.
+    @Test("Every colour token has a dark variant")
+    func everyColourHasADarkVariant() throws {
+        for (name, json) in try Self.colorsets() {
+            #expect(
+                Self.hasDarkVariant(json),
+                "\(name) has no dark appearance — it will render identically in both"
+            )
+        }
+    }
+
+    /// `AccentColor` is the SYSTEM tint: tab-bar selection, links, the back
+    /// chevron, the `+`. It shipped EMPTY, so every one of those rendered in
+    /// iOS blue — a colour that appears nowhere in this app's palette — while
+    /// `design-system.md` assigns "NavigationBar tint, links" to `colorPrimary`.
+    ///
+    /// Found by auditing the catalog, not the renders: system blue on system
+    /// chrome looks like a decision until you check what the decision was.
+    @Test("AccentColor is populated with the palette's primary")
+    func accentColorMatchesThePalette() throws {
+        guard let accent = try Self.colorsets().first(where: { $0.name == "AccentColor" }) else {
+            Issue.record("AccentColor.colorset not found")
+            return
+        }
+
+        let colors = accent.json["colors"] as? [[String: Any]] ?? []
+        let populated = colors.filter { $0["color"] != nil }
+        #expect(
+            populated.count >= 2,
+            "AccentColor must define BOTH appearances, or the system falls back to iOS blue"
+        )
+        #expect(Self.hasDarkVariant(accent.json))
+    }
+}

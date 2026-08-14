@@ -1,12 +1,12 @@
 # Visual Capture — settings
-> Captured 2026-08-14 20:08:39 · scheme TideWindow · sim 0839A34D-B46A-4BA9-8EA8-96748C94F513
+> Captured 2026-08-15 00:12:56 · scheme TideWindow · sim 0839A34D-B46A-4BA9-8EA8-96748C94F513
 
 ## Provenance — what is actually in these PNGs (v26.1)
 | | |
 |---|---|
 | Bundle | `com.CuongDD.TideWindow` |
 | Launched with | `-screen settings` |
-| Frontmost pid | 15986 (asserted after launch, not assumed) |
+| Frontmost pid | 24887 (asserted after launch, not assumed) |
 | Distinct renders | 4 of 4 |
 
 RENDER-DISTINCTNESS: 4 of 4
@@ -51,18 +51,26 @@ never used.
 
 | # | Question | Verdict |
 |---|---|---|
-| 1 | Does this look like the **Visual Thesis**, or like the checklist? | **Thesis.** Every control states its consequence in the footer — the 8-hour iOS cap, what Free covers, where the numbers come from. No control is left for the user to discover the limit of by hitting it. |
-| 2 | Any **Anti-Pattern** visibly violated? (name it) | **No.** AP-01: zero accent on the screen; the only tinted elements are system-standard controls. |
-| 3 | Is the primary action visually dominant without reading labels? | **N/A — no primary action.** This is a preferences screen, and inventing a dominant CTA would be the checklist answer. |
-| 4 | Does the **density** match the decision (row height, section gap)? | **Yes.** Standard grouped `List` density, four sections, one idea each. |
-| 5 | AX5: anything truncated, clipped, or overlapping? | **No.** `ThresholdLabel` switches to label-above-value at accessibility sizes — the same treatment every other threshold row in this app got. |
-| 6 | Dark mode: any element that vanishes or loses contrast? | **No.** System grouped background and standard row chrome invert correctly. |
-| 7 | If this is the **Signature Moment**, does it land? If not, is it correctly unremarkable? | **Not the Signature Moment, correctly unremarkable.** The one deliberate choice is that R-4.1.2's limit is stated HERE, where the user sets the value, and not only on the paywall where it would read as a sales line. |
+| 1 | Does this look like the **Visual Thesis**, or like the checklist? | **Thesis.** Every control states its consequence in the footer — the 8-hour iOS cap, what Free covers, where the numbers come from. No control leaves the user to discover its limit by hitting it. |
+| 2 | Any **Anti-Pattern** visibly violated? (name it) | **No.** AP-01: zero accent on the screen. The only tinted elements are system controls, and after TASK_6.2 they carry the app's own `colorPrimary` rather than iOS blue. |
+| 3 | Is the primary action visually dominant without reading labels? | **N/A — no primary action.** A preferences screen; inventing a dominant CTA would be the checklist answer. |
+| 4 | Does the **density** match the decision (row height, section gap)? | **Yes.** Standard grouped `List`, four sections, one idea each. |
+| 5 | AX5: anything truncated, clipped, or overlapping? | **No.** `ThresholdLabel` stacks label above value at accessibility sizes — verified in the dark-AX5 render, where the stepper wraps below and every footer stays readable. |
+| 6 | Dark mode: any element that vanishes or loses contrast? | **No.** Verified in both appearances. The tab selection and 'Restore Purchases' read deep marine (#0B5C7A) in light and light cyan (#4FC3E8) in dark — the palette's own pair, contrast-checked at 7.04:1 and 9.32:1 against the background. |
+| 7 | If this is the **Signature Moment**, does it land? If not, is it correctly unremarkable? | **Not the Signature Moment, correctly unremarkable.** The deliberate choice is that R-4.1.2's limit is stated HERE, where the value is set, not only on the paywall where it would read as a sales line. |
 
 ## Verdict
 STATUS: [x] PASS  [ ] FIX REQUIRED
+
+Written AFTER the final capture.
+
 FIXES:
-- None on first capture. The chevron carries `.flipsForRightToLeftLayoutDirection(true)` because it is a DIRECTION glyph — the same class as the compass bearing and the widget's absent arrows.
+- TASK_6.2: `AccentColor` shipped EMPTY, so the tab bar, links and back chevron
+  rendered in iOS blue — a colour absent from this app's palette — while
+  `design-system.md` assigns "NavigationBar tint, links" to `colorPrimary`.
+  Populated with both appearances. Found by auditing the asset catalog, not the
+  renders: system blue on system chrome looks like a decision until you check
+  what the decision was.
 
 > Anything failing 1, 2 or 4 is a **design-direction** violation, not a lint
 > finding — fix it against the direction document, don't just satisfy a gate.

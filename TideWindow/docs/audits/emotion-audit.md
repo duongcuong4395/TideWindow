@@ -117,3 +117,43 @@ not merge them into a generic chart or progress component. They were left alone.
 `readoutColumn` still exists in `SpotDetailView` — it renders the SCORE, which
 is not a measurement. Deleting it to "finish the migration" would have forced
 the score through a component built for a different kind of value.
+
+---
+
+# TASK_6.2 — dark mode verify (2026-08-15)
+
+## The finding was in the asset catalog, not the renders
+
+Every semantic token — 12 of them — already carried an "Any, Dark" appearance
+pair, and every screen had been captured and read in both appearances
+throughout the build. The defect was in the one colorset nobody looks at.
+
+**`AccentColor` shipped EMPTY.** No colour values at all, so SwiftUI fell back
+to the system default: the tab-bar selection, every `Link`, the back chevron and
+the `+` all rendered in **iOS blue** — a colour that appears nowhere in this
+app's palette — while `design-system.md` explicitly assigns *"NavigationBar
+tint, links"* to `colorPrimary`.
+
+This is why it survived twelve screens of visual verification: system blue on
+system chrome looks like a decision until you check what the decision was.
+
+Populated with the palette's own pair (`0B5C7A` light / `4FC3E8` dark), which
+`contrast-check.sh` already measures against the background at **7.04:1** and
+**9.32:1**. Verified on Settings, Paywall and Data Sources in both appearances.
+
+On the paywall it also removed a competitor: with the legal links no longer in
+bright system blue, nothing contests the amber CTA.
+
+## Made enforceable
+
+`DarkModeTests` reads the asset catalog and asserts that **every** colorset has
+a dark variant, and that `AccentColor` defines both appearances. A colorset with
+only a universal entry renders identically in both modes — nothing crashes and
+nothing looks obviously wrong; it simply is not dark mode. Negative-controlled:
+emptying `AccentColor` fails both tests.
+
+## Not applicable
+
+Zero imagesets in the catalog. The app ships no raster art — every symbol is an
+SF Symbol, which adapts on its own. That is a consequence of AP-03 (no
+photographic or illustrated backgrounds), not an oversight.

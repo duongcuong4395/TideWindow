@@ -1,12 +1,12 @@
 # Visual Capture — dataSources
-> Captured 2026-08-14 20:08:55 · scheme TideWindow · sim 0839A34D-B46A-4BA9-8EA8-96748C94F513
+> Captured 2026-08-15 00:18:33 · scheme TideWindow · sim 0839A34D-B46A-4BA9-8EA8-96748C94F513
 
 ## Provenance — what is actually in these PNGs (v26.1)
 | | |
 |---|---|
 | Bundle | `com.CuongDD.TideWindow` |
 | Launched with | `-screen dataSources` |
-| Frontmost pid | 16205 (asserted after launch, not assumed) |
+| Frontmost pid | 26845 (asserted after launch, not assumed) |
 | Distinct renders | 4 of 4 |
 
 RENDER-DISTINCTNESS: 4 of 4
@@ -51,23 +51,26 @@ never used.
 
 | # | Question | Verdict |
 |---|---|---|
-| 1 | Does this look like the **Visual Thesis**, or like the checklist? | **Thesis.** §0.5.4's position that provenance is the product. The attribution strings are rendered VERBATIM and selectable, not paraphrased into friendlier prose. |
+| 1 | Does this look like the **Visual Thesis**, or like the checklist? | **Thesis.** §0.5.4's position that provenance is the product. The attribution strings render VERBATIM and selectable — 'Weather data from MET Norway (CC BY 4.0)', '© OpenStreetMap contributors, ODbL' — not paraphrased into friendlier prose. |
 | 2 | Any **Anti-Pattern** visibly violated? (name it) | **No.** |
 | 3 | Is the primary action visually dominant without reading labels? | **N/A.** Three licence sections and a privacy note; the only actions are outbound links to each source's own licence page. |
-| 4 | Does the **density** match the decision (row height, section gap)? | **Yes.** One section per source, attribution then explanation then link. |
-| 5 | AX5: anything truncated, clipped, or overlapping? | **No.** Every string is `fixedSize(horizontal: false, vertical: true)` and wraps. |
-| 6 | Dark mode: any element that vanishes or loses contrast? | **No.** |
-| 7 | If this is the **Signature Moment**, does it land? If not, is it correctly unremarkable? | **Not the Signature Moment.** It is a LICENCE OBLIGATION — MET Norway requires CC BY 4.0 credit and OSM requires ODbL credit — and it also answers §20.2 plainly: coordinates are truncated to 4 decimals and never sent with a spot name. |
+| 4 | Does the **density** match the decision (row height, section gap)? | **Yes.** One section per source: attribution, then what it covers, then the link. |
+| 5 | AX5: anything truncated, clipped, or overlapping? | **No.** Every string wraps; verified in the dark-AX5 render. |
+| 6 | Dark mode: any element that vanishes or loses contrast? | **No.** Verified in both. The three 'Licence and terms' links and their arrows now read marine rather than iOS blue. |
+| 7 | If this is the **Signature Moment**, does it land? If not, is it correctly unremarkable? | **Not the Signature Moment.** It is a LICENCE OBLIGATION — CC BY 4.0 and ODbL both REQUIRE this credit — and it also answers §20.2 plainly: coordinates truncated to 4 decimals, never sent with a spot name. |
 
 ## Verdict
 STATUS: [x] PASS  [ ] FIX REQUIRED
 
-FIXTURE ARTIFACT, not a defect: the back button reads "Windows". `-screen`
-pushes onto whichever tab is selected, which defaults to Windows. In real use
-this screen is pushed from Settings (§12.2) and the back label reads "Settings".
+Written AFTER the final capture.
 
 FIXES:
-- None. R-4.2.1 is a licence requirement rather than a design decision, so the screen is built to state it exactly.
+- TASK_6.2: the three outbound links rendered in iOS blue and now use
+  `colorPrimary`.
+
+FIXTURE ARTIFACT, not a defect: the back button reads "Windows" because
+`-screen` pushes onto the default tab. In real use this screen is pushed from
+Settings (§12.2) and the back label reads "Settings".
 
 > Anything failing 1, 2 or 4 is a **design-direction** violation, not a lint
 > finding — fix it against the direction document, don't just satisfy a gate.

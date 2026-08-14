@@ -1,12 +1,12 @@
 # Visual Capture — paywall
-> Captured 2026-08-14 19:24:05 · scheme TideWindow · sim 0839A34D-B46A-4BA9-8EA8-96748C94F513
+> Captured 2026-08-15 00:18:14 · scheme TideWindow · sim 0839A34D-B46A-4BA9-8EA8-96748C94F513
 
 ## Provenance — what is actually in these PNGs (v26.1)
 | | |
 |---|---|
 | Bundle | `com.CuongDD.TideWindow` |
 | Launched with | `-screen paywall` |
-| Frontmost pid | 33315 (asserted after launch, not assumed) |
+| Frontmost pid | 26618 (asserted after launch, not assumed) |
 | Distinct renders | 4 of 4 |
 
 RENDER-DISTINCTNESS: 4 of 4
@@ -51,28 +51,22 @@ never used.
 
 | # | Question | Verdict |
 |---|---|---|
-| 1 | Does this look like the **Visual Thesis**, or like the checklist? | **Thesis.** No badges, no strike-through "was $59.99", no countdown, no "MOST POPULAR" ribbon. The strongest line on the screen is "Everything you've saved stays yours. Stop paying and your spots are archived, never deleted" — R-4.1.3 said out loud at the moment of purchase, which is the opposite of what a checklist paywall does. |
-| 2 | Any **Anti-Pattern** visibly violated? | **No.** AP-01: the CTA fill is the ONLY accent on screen, exactly as the UI Spec requires. The plan chips signal selection with border weight, not colour, so nothing competes with it. |
-| 3 | Is the primary action visually dominant without reading labels? | **Yes.** The amber CTA is the only saturated mass; "Not now" is a plain toolbar button and Restore is footnote-grey. The hierarchy reads correctly at a glance in all four renders. |
-| 4 | Does the **density** match the decision? | **Yes.** Four feature lines, two plan chips, one terms block. The commercial block is separated from the marketing by the pinned bar's own material edge. |
-| 5 | AX5: anything truncated, clipped, or overlapping? | **No — after a structural fix.** The first version was a plain `VStack`: at AX5 the feature list overlapped the navigation bar and the CTA, terms and both legal links were entirely off-screen with no way to scroll to them. AC5 requires them visible WITHOUT scrolling, which is impossible for the whole screen at AX5 — so the commercial block is pinned via `safeAreaInset` and only the marketing scrolls. The two links also wrapped mid-phrase ("Terms" above "of Use") and now stack. |
-| 6 | Dark mode: any element that vanishes or loses contrast? | **No — after a real accessibility fix.** `PrimaryButtonStyle` used `textPrimary` on the accent fill. `colorAccent` is a deep amber in light mode and a LIGHT amber in dark, so the label inverted to near-white on light amber: **1.75:1**, below WCAG AA's 3.0 for large text, on the app's purchase button. New `colorOnAccent` token, dark in both appearances — 4.25:1 light, 9.59:1 dark. |
-| 7 | If this is the **Signature Moment**, does it land? | **Not the Signature Moment, and deliberately quiet.** A paywall is where the temptation to shout is strongest; this one states what you get, what it costs, and what happens if you stop. |
+| 1 | Does this look like the **Visual Thesis**, or like the checklist? | **Thesis.** No badges, no strike-through pricing, no countdown, no 'MOST POPULAR' ribbon. The strongest line is 'Everything you've saved stays yours. Stop paying and your spots are archived, never deleted' — R-4.1.3 said out loud at the moment of purchase. |
+| 2 | Any **Anti-Pattern** visibly violated? (name it) | **No.** AP-01: the CTA fill is the ONLY accent, exactly as the UI Spec requires. Plan chips signal selection by border weight, not hue. |
+| 3 | Is the primary action visually dominant without reading labels? | **Yes, and improved by TASK_6.2.** The amber CTA is the only saturated mass; with the links now marine rather than iOS blue, nothing competes with it. 'Not now' is a plain toolbar button and Restore is footnote-grey. |
+| 4 | Does the **density** match the decision (row height, section gap)? | **Yes.** Four feature lines, two plan chips, one terms block, with the commercial block separated by the pinned bar's own edge. |
+| 5 | AX5: anything truncated, clipped, or overlapping? | **No.** The commercial block is pinned via `safeAreaInset` so terms, both legal links and the CTA stay on screen at every type size; the marketing scrolls above. |
+| 6 | Dark mode: any element that vanishes or loses contrast? | **No.** The CTA label is `colorOnAccent`, dark in both appearances — added after it measured 1.75:1 against the dark-mode amber. Links and 'Not now' now use the palette's primary in both. |
+| 7 | If this is the **Signature Moment**, does it land? If not, is it correctly unremarkable? | **Not the Signature Moment, and deliberately quiet.** A paywall is where the temptation to shout is strongest; this one states what you get, what it costs, and what happens if you stop. |
 
 ## Verdict
 STATUS: [x] PASS  [ ] FIX REQUIRED
 
-FIXES (all applied and re-captured before this verdict was written):
-- AX5 was structurally broken: content overlapped the nav bar and the CTA,
-  terms and legal links were off-screen and unreachable. Restructured so the
-  block AC5 protects is pinned at every type size.
-- The CTA label measured 1.75:1 against its own fill in dark mode. Found by
-  computing the pair by hand — `contrast-check.sh` PASSED throughout, because
-  every pair in its table was text-on-BACKGROUND and none described text on a
-  filled control. The pair is now in the gate, and negative-controlled: with
-  the old colour it reports `1.75:1 < 3.0:1 required` and FAILS.
-- The two legal links wrapped mid-phrase at AX5, on the one block App Store
-  review reads.
+Written AFTER the final capture.
+
+FIXES:
+- TASK_6.2: the two legal links and 'Not now' rendered in iOS blue. They now
+  carry `colorPrimary`, which also stops them competing with the amber CTA.
 
 > Anything failing 1, 2 or 4 is a **design-direction** violation, not a lint
 > finding — fix it against the direction document, don't just satisfy a gate.

@@ -2,7 +2,15 @@
 > LAST_UPDATED: 2026-08-14 09:45:00
 
 ## CURRENT_POSITION
-PHASE: 6 | TASK_ID: 6.1 | TASK_NAME: ui-consistency-audit | STATUS: ✅ DONE
+PHASE: 6 | TASK_ID: 6.2 | TASK_NAME: dark-mode-verify | STATUS: ✅ DONE
+
+## TASK_6.2
+All 12 semantic tokens already had dark variants. The defect was `AccentColor`,
+which shipped EMPTY — so the tab bar, every Link, the back chevron and the `+`
+rendered in iOS blue, a colour absent from the palette, while design-system.md
+assigns "NavigationBar tint, links" to colorPrimary. Survived twelve screens of
+visual verification because system blue on system chrome looks like a decision.
+Now populated and tested; negative-controlled.
 
 ## TASK_6.1
 Technical sweep found nothing: zero Color literals, zero hardcoded durations,
