@@ -116,6 +116,28 @@ struct AntiPatternTests {
         }
     }
 
+    /// AP-05: "No numeral reaches the screen except through `MeasurementText`."
+    ///
+    /// Asserted on the SIGNATURE screen, where the height lives. Before
+    /// TASK_6.1 the component did not exist at all and the binding was done by
+    /// hand in a local function — which worked, and which nothing stopped the
+    /// next numeral from skipping.
+    @Test("The signature screen's height goes through MeasurementText")
+    func heightGoesThroughMeasurementText() throws {
+        let sources = try Self.appSources()
+        guard let detail = sources.first(where: {
+            $0.path == "Features/SpotDetail/SpotDetailView.swift"
+        }) else {
+            Issue.record("SpotDetailView.swift not found — did it move?")
+            return
+        }
+
+        #expect(
+            detail.text.contains("MeasurementText("),
+            "AP-05: a height without its datum is not a NOAA number, it is a number"
+        )
+    }
+
     /// AP-07 / the Type decision: "No proportional digits on any value that
     /// ticks or sits in a column." `AppFonts.numeric(_:)` exists so the styled
     /// form is the path of least resistance.
@@ -136,5 +158,79 @@ struct AntiPatternTests {
                 "AP-07: a column of proportional digits shifts sideways on every refresh — \(name)"
             )
         }
+    }
+}
+
+@Suite("MeasurementText — AP-05")
+struct MeasurementTextTests {
+
+    private let now = Date(timeIntervalSince1970: 1_786_000_000)
+
+    /// R-1.2.2 / AP-05: "a height without MLLW attached is not a NOAA number,
+    /// it is a number". The datum rides with the unit VISUALLY because they are
+    /// one fact, and appears in the spoken label because that is where a
+    /// VoiceOver user learns it.
+    @Test("A height carries its datum in both channels")
+    func heightCarriesItsDatum() {
+        let subject = MeasurementText(
+            value: "1.2", unit: "m", datum: "MLLW",
+            observedAt: now, timeZoneIdentifier: "America/Los_Angeles"
+        )
+        #expect(subject.unitAndDatumForTesting == "m MLLW")
+
+        let spoken = subject.accessibilityDescriptionForTesting
+        #expect(spoken.contains("1.2"))
+        #expect(spoken.contains("metres"), "VoiceOver reads 'm' as the letter")
+        #expect(spoken.contains("MLLW"))
+    }
+
+    /// A Great Lakes station reads LWD. The datum FOLLOWS the station and is
+    /// never hardcoded — the whole reason it is a parameter.
+    @Test("The datum is whatever the station says")
+    func datumFollowsTheStation() {
+        let greatLakes = MeasurementText(value: "0.4", unit: "m", datum: "LWD")
+        #expect(greatLakes.unitAndDatumForTesting == "m LWD")
+        #expect(greatLakes.accessibilityDescriptionForTesting.contains("LWD"))
+    }
+
+    /// A gust has no vertical reference. Inventing a datum would be worse than
+    /// omitting one, so an absent datum must produce no "above …" clause.
+    @Test("A measurement with no datum says nothing about one")
+    func noDatumSaysNothing() {
+        let gust = MeasurementText(value: "9", unit: "kt")
+        #expect(gust.unitAndDatumForTesting == "kt")
+
+        let spoken = gust.accessibilityDescriptionForTesting
+        #expect(spoken.contains("knots"))
+        #expect(spoken.contains("above") == false)
+        #expect(spoken.contains("observed") == false)
+    }
+
+    /// R-2.5.2 makes the observation time the difference between a number and a
+    /// stale number, so it belongs in the same element as the value.
+    @Test("An observation time is spoken with the value")
+    func observationTimeIsSpoken() {
+        let subject = MeasurementText(
+            value: "1.2", unit: "m", datum: "MLLW",
+            observedAt: now, timeZoneIdentifier: "America/Los_Angeles"
+        )
+        #expect(subject.accessibilityDescriptionForTesting.contains("observed"))
+    }
+
+    /// R-2.3.1: times render in the SPOT'S STATION zone, not the device's. A
+    /// user in California reading a Maine spot must see the Maine time, or the
+    /// number describes a moment they cannot act on.
+    @Test("The observation time uses the station's zone, not the device's")
+    func observationTimeUsesTheStationZone() {
+        let pacific = MeasurementText(
+            value: "1.2", unit: "m", observedAt: now,
+            timeZoneIdentifier: "America/Los_Angeles"
+        ).observedCaptionForTesting
+        let eastern = MeasurementText(
+            value: "1.2", unit: "m", observedAt: now,
+            timeZoneIdentifier: "America/New_York"
+        ).observedCaptionForTesting
+
+        #expect(pacific != eastern, "the same instant reads differently in two zones")
     }
 }

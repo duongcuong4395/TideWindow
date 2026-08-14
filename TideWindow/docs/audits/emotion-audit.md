@@ -69,3 +69,51 @@ specified to prevent by making the styled form the path of least resistance.
 "extract any repeated UI to a Component". Extracting `MeasurementText` and
 migrating every numeral site is that task's job, not this one's. Recorded here
 so it cannot be lost between them.
+
+---
+
+# TASK_6.1 — UI consistency audit (2026-08-15)
+
+## Technical sweep: already clean
+
+| Check | Result |
+|---|---|
+| `Color()` literals | **0** |
+| `.font(.system(…))` | 4, **all SF Symbols**, not text — 44pt/28pt in the empty and error states (E01-F01 AC1 specifies 44), 56pt onboarding hero, 64pt DEBUG diagnostic |
+| Hardcoded durations / springs | **0** — every animation goes through `AppMotion` |
+| Hardcoded padding / radii | **0** — `Spacing` and `AppTheme.Radius`; FW-11 PASS |
+| `AnyView` | **0** |
+| `@StateObject` / `ObservableObject` | **0** |
+| String-based `NavigationLink` | **0** (the one grep hit is a comment in `AppRoute.swift`) |
+| `ForEach` without stable ID | **0** — five hits all iterate `Identifiable` collections |
+| `body` over 150 lines | **0** — measured by brace-matching each `var body`, not by file length. `AddSpotView` is 557 lines total but well extracted |
+
+## View refactor sweep
+
+**AP-05's component finally exists.** `MeasurementText` binds value + unit +
+datum + observation time into ONE accessibility element. Spot Detail's height
+and gust readouts now go through it; VoiceOver reads *"0.2 metres above MLLW,
+observed 00:06"* instead of landing on a bare "0.2" and requiring two more
+swipes to learn what it measures. Units are spelled out because VoiceOver reads
+"m" as the letter and "kt" as "kaytee".
+
+Five tests assert what the rule is actually about — that a height carries its
+datum in BOTH channels, that the datum follows the station (LWD, not a
+hardcoded MLLW), that a gust says nothing about a datum it does not have, and
+that the observation time renders in the STATION's zone rather than the
+device's. A sixth, in `AntiPatternTests`, asserts the signature screen uses the
+component at all.
+
+**The score deliberately did NOT move.** A score is derived and dimensionless;
+wrapping it in `MeasurementText` would attach a provenance it does not have, and
+§5.6 already puts its justification one tap away.
+
+**The GATE 8 exception was honoured.** `TideCurveCanvas` and `WindowBandShape`
+are single-use by construction and the direction records that this sweep must
+not merge them into a generic chart or progress component. They were left alone.
+
+## Not done, and why
+
+`readoutColumn` still exists in `SpotDetailView` — it renders the SCORE, which
+is not a measurement. Deleting it to "finish the migration" would have forced
+the score through a component built for a different kind of value.

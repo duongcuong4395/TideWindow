@@ -206,18 +206,27 @@ struct SpotDetailView: View {
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.xl))
 
         return layout {
-            // Height NEVER appears without its datum (AP-05). The datum is in
-            // the header, one line up and always visible — not behind a tap.
-            readoutColumn(
+            // AP-05, now through the component the direction has required
+            // since Phase 2.5 rather than by hand: value, unit, datum and
+            // observation time bound into ONE accessibility element, so
+            // VoiceOver reads "1.2 metres above MLLW, observed 09:42" instead
+            // of landing on a bare "1.2".
+            MeasurementText(
                 value: String(format: "%.1f", readout?.heightMeters ?? 0),
-                unit: "m \(loaded.station?.datum ?? "")",
-                caption: Self.time(readout?.time, zone: loaded.station?.timeZoneIdentifier)
+                unit: "m",
+                datum: loaded.station?.datum,
+                observedAt: readout?.time,
+                timeZoneIdentifier: loaded.station?.timeZoneIdentifier,
+                emphasis: .prominent
             )
             if let gust = readout?.gustKnots {
-                readoutColumn(
+                // No datum: a gust in knots has no vertical reference, and
+                // inventing one would be worse than omitting it. The compass
+                // direction rides with the unit because they are one fact.
+                MeasurementText(
                     value: "\(gust)",
                     unit: "kt \(readout?.windFromCompass ?? "")",
-                    caption: nil
+                    emphasis: .prominent
                 )
             }
             // §5.6: "No score is ever shown without that breakdown one tap
@@ -240,6 +249,10 @@ struct SpotDetailView: View {
         }
     }
 
+    /// NOT a `MeasurementText`. A score is derived, dimensionless, and has no
+    /// datum — wrapping it here would attach a provenance it does not have, and
+    /// §5.6 already puts its justification one tap away in the breakdown.
+    ///
     /// The score is a readout among readouts, deliberately. Rejection R-3:
     /// "score numeral as the dominant element on Spot Detail — it demotes the
     /// Window Band." It gets the same type scale as the height and the gust.

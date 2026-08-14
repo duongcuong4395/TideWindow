@@ -1110,6 +1110,30 @@
         }
       }
     },
+    "measurement.above.format": {
+      "comment": "AP-05: R-1.2.2's datum, spoken. A height without the zero it is measured from is not a NOAA number.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "above %@"
+          }
+        }
+      }
+    },
+    "measurement.observed.format": {
+      "comment": "AP-05: the observation time, spoken. R-2.5.2 makes this the difference between a number and a stale number.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "observed %@"
+          }
+        }
+      }
+    },
     "notification.lead.body.format": {
       "comment": "E03-F03 AC3: 'Score [S] · [tide stage], gust [G] kt [direction]'. The second argument is window.rationale, which the scoring engine already generates in that exact form. AP-06 forbids anything beyond this — no upsell, no re-engagement.",
       "extractionState": "manual",
@@ -3031,6 +3055,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "Station"
+          }
+        }
+      }
+    },
+    "unit.knots.spoken": {
+      "comment": "VoiceOver reads 'kt' as 'kaytee'.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "knots"
+          }
+        }
+      }
+    },
+    "unit.metres.spoken": {
+      "comment": "VoiceOver reads the abbreviation 'm' as the letter.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "metres"
+          }
+        }
+      }
+    },
+    "unit.percent.spoken": {
+      "comment": "Spoken form of %.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "percent"
           }
         }
       }

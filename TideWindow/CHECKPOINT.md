@@ -2,7 +2,19 @@
 > LAST_UPDATED: 2026-08-14 09:45:00
 
 ## CURRENT_POSITION
-PHASE: 5 | TASK_ID: 5.4 | TASK_NAME: concurrency-audit | STATUS: ✅ DONE — PHASE 5 COMPLETE
+PHASE: 6 | TASK_ID: 6.1 | TASK_NAME: ui-consistency-audit | STATUS: ✅ DONE
+
+## TASK_6.1
+Technical sweep found nothing: zero Color literals, zero hardcoded durations,
+zero AnyView, zero ObservableObject, zero oversized bodies (measured by
+brace-matching, not file length). FW-11 PASS.
+
+The real deliverable was AP-05's `MeasurementText`, which the design direction
+has required since Phase 2.5 and which did not exist. Built, Spot Detail
+migrated, six tests. The score deliberately stays out of it — derived and
+dimensionless, it has no provenance to carry.
+
+GATE 8 exception honoured: TideCurveCanvas and WindowBandShape left single-use.
 
 ## TASK_5.4 result
 ThreadSanitizer: 394 tests, ZERO data races. All repositories are actors, all
