@@ -1,12 +1,12 @@
 # Visual Capture — spots
-> Captured 2026-08-14 20:08:24 · scheme TideWindow · sim 0839A34D-B46A-4BA9-8EA8-96748C94F513
+> Captured 2026-08-14 22:10:00 · scheme TideWindow · sim 0839A34D-B46A-4BA9-8EA8-96748C94F513
 
 ## Provenance — what is actually in these PNGs (v26.1)
 | | |
 |---|---|
 | Bundle | `com.CuongDD.TideWindow` |
 | Launched with | `-screen spots` |
-| Frontmost pid | 15770 (asserted after launch, not assumed) |
+| Frontmost pid | 70100 (asserted after launch, not assumed) |
 | Distinct renders | 4 of 4 |
 
 RENDER-DISTINCTNESS: 4 of 4
@@ -51,18 +51,18 @@ never used.
 
 | # | Question | Verdict |
 |---|---|---|
-| 1 | Does this look like the **Visual Thesis**, or like the checklist? | **Thesis.** A list that leads with the spot's NAME and its bound STATION ID — provenance inline, never behind a tap (AP-05). No map thumbnails, no distance badges, no coloured status pills. The screen answers "which water, and which station is scoring it". |
-| 2 | Any **Anti-Pattern** visibly violated? (name it) | **No.** AP-05 is the one this screen could easily violate by hiding the station binding behind a chevron; it is on every row in monospaced digits. |
-| 3 | Is the primary action visually dominant without reading labels? | **Yes.** The `+` is the only control in the bar and the only action on a populated list. On the empty state the single `PrimaryButtonStyle` CTA is the only thing on screen, exactly as AC1 specifies. |
-| 4 | Does the **density** match the decision (row height, section gap)? | **Yes.** Two lines per row, name then station, hairline separators from `.listStyle(.plain)`. Denser than Windows because a spot row carries no time range. |
-| 5 | AX5: anything truncated, clipped, or overlapping? | **No.** Rows are two stacked `Text`s that wrap; nothing shares a horizontal line that could collide. |
-| 6 | Dark mode: any element that vanishes or loses contrast? | **No.** Row text uses `textPrimary`/`textSecondary`; the archived section is `textSecondary` in both appearances. |
-| 7 | If this is the **Signature Moment**, does it land? If not, is it correctly unremarkable? | **Not the Signature Moment — correctly plain.** This is a directory. R-4.1.3's archived section is the one thing here with an argument to make: a downgraded user can SEE their spots still exist, which is what makes "archived, never deleted" checkable rather than a claim. |
+| 1 | Does this look like the **Visual Thesis**, or like the checklist? | |
+| 2 | Any **Anti-Pattern** visibly violated? (name it) | |
+| 3 | Is the primary action visually dominant without reading labels? | |
+| 4 | Does the **density** match the decision (row height, section gap)? | |
+| 5 | AX5: anything truncated, clipped, or overlapping? | |
+| 6 | Dark mode: any element that vanishes or loses contrast? | |
+| 7 | If this is the **Signature Moment**, does it land? If not, is it correctly unremarkable? | |
 
 ## Verdict
-STATUS: [x] PASS  [ ] FIX REQUIRED
+STATUS: [ ] PASS  [ ] FIX REQUIRED
 FIXES:
-- None. Built to AC1's verbatim spec (symbol, 44pt, colorTextSecondary, headline, body, single CTA) and rendered correctly on the first capture.
+- 
 
 > Anything failing 1, 2 or 4 is a **design-direction** violation, not a lint
 > finding — fix it against the direction document, don't just satisfy a gate.

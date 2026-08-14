@@ -25,6 +25,7 @@ struct SpotsView: View {
     let onPaywall: () -> Void
 
     @State private var viewModel: SpotsViewModel?
+    @State private var appeared = false
 
     var body: some View {
         content
@@ -96,9 +97,21 @@ struct SpotsView: View {
     private func list(_ spots: [Spot]) -> some View {
         List {
             Section {
-                ForEach(spots) { spot in
+                ForEach(Array(spots.enumerated()), id: \.element.id) { index, spot in
                     Button { onSelect(spot) } label: { SpotRow(spot: spot) }
                         .buttonStyle(.plain)
+                        // TASK_6.0 Q5. H-05 caps the stagger at
+                        // `AppMotion.staggerCap`: past that, items appear
+                        // instantly rather than making a long list feel slow.
+                        .opacity(appeared ? 1 : 0)
+                        .animation(
+                            AppMotion.respecting(
+                                AppMotion.listItemAppear, reduceMotion: reduceMotion
+                            )
+                            .delay(index < AppMotion.staggerCap
+                                   ? Double(index) * AppMotion.staggerInterval : 0),
+                            value: appeared
+                        )
                         .swipeActions(edge: .trailing) {
                             // R-4.1.3: ARCHIVE, not delete. The destructive
                             // role is right — it removes the spot from the
@@ -129,6 +142,7 @@ struct SpotsView: View {
             }
         }
         .listStyle(.plain)
+        .onAppear { appeared = true }
     }
 
     private func start() async {

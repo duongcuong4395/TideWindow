@@ -485,3 +485,6 @@ State: ENDED | 21:52
 2026-08-14T14:52:04Z [notification] agent_completed subagent finished. ui-reviewer finished
 [workflow-slice] PHASE=6 SLICE=docs/workflow/PHASE_6.md ACTION=read SLICE_LINES=353
 State: ENDED | 22:10
+
+⚠️  COMPACT_EVENT: 2026-08-14 22:10 — context compacted here
+2026-08-14T15:10:45Z [notification] agent_completed subagent finished. ui-reviewer finished

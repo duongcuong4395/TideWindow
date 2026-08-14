@@ -1,0 +1,71 @@
+# TASK_6.0 — Emotion Audit
+> Phase 6, run FIRST as the slice requires · 2026-08-14
+> Read against `.claude/context/design-direction.md`, per PHASE_6's own header:
+> *"re-read the thesis BEFORE polishing; this phase is where direction gets
+> quietly sanded off by consistency sweeps."*
+
+## Two of the audit's own remedies would violate this app's direction
+
+The 10 questions carry generic remedies. Two of them are wrong **here**, and
+applying them would be the exact sanding-off the phase header warns about.
+
+| Question | Its remedy | Why it does not apply |
+|---|---|---|
+| **Q1** — "does the screen make the user want to stay?" | *add hero animation / gradient / visual hook* | **AP-03** forbids any photographic, gradient or illustrated background behind a data surface, and any gradient fill under the tide curve. The thesis is "legible at 04:30 on a dimmed screen, not attractive in a screenshot". Also: the app does not WANT the user to stay. The North Star is windows acted on, not sessions — a screen that detains the user is failing. |
+| **Q3** — "celebration moment for key achievements?" | *add success animation (checkmark bounce, confetti, glow)* | **AP-04**: "No celebratory motion, ever… Arming a window records a preference; it does not achieve anything." Everything this app emits is a FORECAST, and celebrating an unverified prediction is a trust violation dressed as delight. |
+
+Answered as asked, both are "NO". Answered against the direction, both are
+**correct as they stand**. Recorded rather than silently skipped.
+
+## The eight that do apply
+
+| # | Question | Verdict |
+|---|---|---|
+| Q2 | Every tap acknowledged within 100 ms? | **Yes.** 12 of the feature files call `HapticFeedback`; `PrimaryButtonStyle`/`SecondaryButtonStyle` carry `scaleEffect` + spring + `impact(.light)`, both gated on `AppMotion.respecting(_:reduceMotion:)`. |
+| Q4 | Every empty state tells a story and guides the user? | **Yes.** 8 screens use `EmptyStateView`. The two that matter most are written to spec: Spots (E01-F01 AC1, verbatim) and the widget's AC2, which distinguishes "no spots" (actionable, gets a CTA) from "no windows" (not actionable, deliberately gets none). |
+| Q5 | List items appear with stagger? | **FIXED.** `Windows`, `AddSpot` and `StationPicker` staggered; **`Spots` did not** — added, capped at `AppMotion.staggerCap` per H-05. `AccessPointSection` deliberately does not: it is a 4-row section inside a scrolling detail screen, not a list the user arrives at. |
+| Q6 | Most important action visually dominant? | **Yes**, and repaired twice already this build: the Rule Editor's "More conditions" was a full-width primary-sized button (demoted to a text disclosure), and Onboarding's hero symbol competed with its CTA for the accent (hero moved to `colorPrimary`). |
+| Q7 | All text readable at Dynamic Type AX5? | **Yes**, after ~10 fixes found by reading AX5 renders — the station ID split mid-number, the paywall's off-screen CTA, Onboarding's unreachable exits, the widget's overflowing tile. Every `.font(.system(size:))` remaining is an **SF Symbol**, not text: 44pt/28pt in the empty and error states (AC1 specifies 44), 56pt for the onboarding hero, 64pt in the DEBUG unknown-screen diagnostic. |
+| Q8 | Navigation intuitive without tutorial? | **Yes.** Three tabs, one push depth to the signature screen. Onboarding exists but is one screen with a skip, not a tutorial. |
+| Q9 | Loading states better than a spinner? | **Yes.** Every content surface uses `TideSkeletonView`. Two `ProgressView()` remain and both are sanctioned: inside `PrimaryButtonStyle` and inside the Add Spot search field — H-07 permits a spinner **inside a control**, never for content. |
+| Q10 | Transitions physically natural (spring not linear)? | **Yes, with one deliberate exception.** Everything uses `AppSpring.*`. `AppMotion.windowBandFill` is linear and non-interruptible **by design** — it represents elapsed clock time, and a spring there would misrepresent the clock. Recorded in the direction's Signature Moment section. |
+
+## Findings
+
+### 1. The anti-patterns were enforced by nobody — now by tests
+
+`design-direction.md` lists seven anti-patterns and says a violation of AP-05 is
+"a P0 defect, not a polish item". Not one of them had a check.
+`AntiPatternTests` now reads the source for AP-01 (no traffic-light verdict),
+AP-02 (no border + shadow), AP-03 (no gradient behind data), AP-04 (no
+celebratory motion) and AP-07 (monospaced digits). Source-reading is crude and
+it is the only thing that CAN fail: an anti-pattern is a rule about what must
+not appear, and no runtime assertion observes the absence of a gradient.
+Negative-controlled — injecting `successBounce` and `AppColors.success` fails
+two of them.
+
+`AppMotion.successBounce` is a special case worth stating. `AppMotion.swift` is
+GENERATED from the PRD's §14 motion table, so the token exists and hand-deleting
+it would fail `gen-motion-tokens.sh --check`. The enforceable claim is therefore
+not "the token is absent" but "nothing uses it" — which is what the test
+asserts, and which is true.
+
+### 2. AP-05's enforcement component was never built — OPEN
+
+> "**No numeral reaches the screen except through `MeasurementText`**, which
+> binds value + unit + datum + observation time into one accessibility element.
+> A bare '1.2' anywhere is a P0 defect, not a polish item."
+
+**`MeasurementText` does not exist.** Zero occurrences in the codebase.
+
+The INTENT is satisfied in the places that matter most, by hand:
+`SpotDetailView.readoutColumn` combines value + unit + datum + time into one
+element with `.accessibilityElement(children: .combine)`, and `StationRow` does
+the same for id + datum + distance. But it is ad-hoc and local — nothing stops
+the next numeral being written bare, which is precisely what the component was
+specified to prevent by making the styled form the path of least resistance.
+
+**Deliberately left for TASK_6.1** (`ui-consistency-audit`), whose action is
+"extract any repeated UI to a Component". Extracting `MeasurementText` and
+migrating every numeral site is that task's job, not this one's. Recorded here
+so it cannot be lost between them.
