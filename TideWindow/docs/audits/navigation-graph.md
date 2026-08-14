@@ -181,3 +181,54 @@ code is right. `WindowConfidence` now has `.stale` and `.veryStale` as separate
 cases so the two thresholds cannot collapse again, and the badge distinguishes
 them — past 12 h the user is looking at a downgraded verdict and is entitled to
 know the downgrade came from the data's AGE, not from the conditions.
+
+---
+
+# TASK_5.4 — concurrency audit (2026-08-14)
+
+## Posture: sound. Verified, not assumed.
+
+| Check | Method | Result |
+|---|---|---|
+| `@unchecked Sendable` | grep across app, widget and tests | **2**, both justified below |
+| Mutable global state | grep for `static var` / `nonisolated(unsafe)` | none stored; every `static var` is computed |
+| `@Observable` view models on the main actor | per-file check for `@MainActor` | **all** |
+| Repositories isolated | grep `actor` vs `class` | **all actors** |
+| `Task {}` without `[weak self]` in a class | grep, then read each hit | none — every hit is inside a SwiftUI `struct`, where `[weak self]` is meaningless |
+| ThreadSanitizer | `xcodebuild test -enableThreadSanitizer YES` | **394 tests, zero data races** |
+| Compiler concurrency warnings | clean rebuild | **1 found, fixed — now 0** |
+
+## The two `@unchecked Sendable`, reviewed rather than accepted
+
+- `MutableClock` (test support) — every read and write is inside an `NSLock`.
+  Now exercised by 100 concurrent tasks in `ConcurrencyPostureTests`, so the
+  annotation is checked rather than asserted.
+- `StubURLProtocol` (tests only) — `URLProtocol` is a synchronous, non-isolated
+  API, so an actor is not possible. Its static state is `nonisolated(unsafe)`
+  with an `NSLock` around every access.
+
+## The one real warning
+
+`ThresholdStepper` passed its stored `onChange` straight into
+`Binding(get:set:)`, which now wants an `@isolated(any) @Sendable` setter:
+*"converting non-Sendable function value … may introduce data races"*. It was
+the only concurrency warning in the project and it had been printing into build
+output nobody read.
+
+Annotating the property `@MainActor` — the more direct statement, since every
+caller mutates a `@MainActor` view model — **crashes the Swift frontend**
+(`report_size_overflow`) on this toolchain. The setter is instead formed as a
+closure literal inside the `@MainActor` body, which carries the same isolation.
+
+## Two stated budgets that nothing had ever measured
+
+- **E04-F01 AC1** — "re-scores the next 20 windows within 100 ms". Measured:
+  ~0.5 ms per pass, ten passes in ~5 ms. The bound in the test is deliberately
+  loose (1 s for ten passes) because a CI machine is not an iPhone 12 and a
+  flaky performance assertion gets deleted rather than investigated; what it
+  catches is an order-of-magnitude regression, such as the preview acquiring a
+  repository.
+- **R-2.4.1** — the 6-second fan-out. It was a bare `6.0` default parameter, a
+  literal the rule's documentation could drift away from. Now
+  `WindowsViewModel.fanOutBudget`, `nonisolated` because a constant needs no
+  isolation and the deadline is checked from inside a detached task group.

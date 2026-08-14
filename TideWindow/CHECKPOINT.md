@@ -2,7 +2,22 @@
 > LAST_UPDATED: 2026-08-14 09:45:00
 
 ## CURRENT_POSITION
-PHASE: 5 | TASK_ID: 5.3 | TASK_NAME: deep-links-and-lifecycle | STATUS: ✅ DONE
+PHASE: 5 | TASK_ID: 5.4 | TASK_NAME: concurrency-audit | STATUS: ✅ DONE — PHASE 5 COMPLETE
+
+## TASK_5.4 result
+ThreadSanitizer: 394 tests, ZERO data races. All repositories are actors, all
+`@Observable` view models are `@MainActor`, no stored mutable global state.
+Two `@unchecked Sendable` (both lock-protected, one test-only) reviewed rather
+than accepted; `MutableClock` is now hammered by 100 concurrent tasks so the
+annotation is checked.
+
+One real warning fixed: `ThresholdStepper` handed its stored closure to
+`Binding(get:set:)`, which wants `@isolated(any) @Sendable`. Annotating the
+property `@MainActor` CRASHES the Swift frontend (report_size_overflow) on this
+toolchain, so the setter is a closure literal formed inside the main-actor body.
+
+AC1's 100 ms budget measured for the first time (~0.5 ms/pass). R-2.4.1's
+6 s fan-out promoted from a bare default parameter to a named constant.
 
 ## TASK_5.3 — three findings
 1. `scenePhase` observed NOWHERE in the app.

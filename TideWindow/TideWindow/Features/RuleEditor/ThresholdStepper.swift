@@ -49,7 +49,18 @@ struct ThresholdStepper: View {
                     .foregroundStyle(isEnabled ? AppColors.textPrimary : AppColors.textSecondary)
 
                 Stepper(
-                    value: Binding(get: { value }, set: onChange),
+                    // The setter is a CLOSURE LITERAL, not `onChange` passed
+                    // through. `Binding(get:set:)` now wants an
+                    // `@isolated(any) @Sendable` setter, and handing it the
+                    // stored property produced "converting non-Sendable
+                    // function value … may introduce data races" — the only
+                    // concurrency warning in the project (TASK_5.4).
+                    //
+                    // A literal formed inside this `@MainActor` body carries
+                    // that isolation; annotating the property itself would be
+                    // the more direct statement, but it crashes the Swift
+                    // frontend (`report_size_overflow`) on this toolchain.
+                    value: Binding(get: { value }, set: { onChange($0) }),
                     in: range, step: step
                 ) {
                     EmptyView()

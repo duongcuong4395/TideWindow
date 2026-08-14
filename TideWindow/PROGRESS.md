@@ -126,7 +126,7 @@ PHASE_ORDER: 1 → 2 → 2.5 → 3 → 3.5 → 4 → 5 → 6 → 7 → 8 → 9 �
 | 5.1 | navigation-graph | ✅ DONE 2026-08-14 — all 6 missing screens built + the 3-tab shell. One route (.accessPoints) left declared unresolved, deliberately. See docs/audits/navigation-graph.md | context/interaction.md | - | - |
 | 5.2 | shared-state-audit | ✅ DONE 2026-08-14 — entitlement single-sourced (was 7 caches), revision ledger for spots/windows/rules. Coverage restored 76% → PASS | - | - | - |
 | 5.3 | deep-links-and-lifecycle | ✅ DONE 2026-08-14 — scenePhase wired (was absent), reconcileOnLaunch now runs at launch, R-2.5.2 re-cap corrected from 3 h to 12 h | context/interaction.md | - | - |
-| 5.4 | concurrency-audit | ⏳ PENDING | - | - | - |
+| 5.4 | concurrency-audit | ✅ DONE 2026-08-14 — TSan clean (394 tests, 0 races), 1 concurrency warning fixed, AC1 + R-2.4.1 budgets now measured | - | - | - |
 
 ---
 

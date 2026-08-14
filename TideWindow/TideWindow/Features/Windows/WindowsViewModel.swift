@@ -54,6 +54,14 @@ final class WindowsViewModel {
 
     /// R-2.4.1: "Global deadline 6.0 s… On deadline, cancel outstanding tasks
     /// and score every spot with whatever data landed."
+    /// R-2.4.1's deadline, named once. As a bare `6.0` default it was a
+    /// literal the rule's documentation could drift away from — and it is the
+    /// number that decides whether a slow station strands the whole list.
+    /// `nonisolated` because a constant needs no isolation — and because the
+    /// fan-out's deadline is checked from inside a detached task group, not
+    /// from the main actor.
+    nonisolated static let fanOutBudget: TimeInterval = 6.0
+
     private let fanOutBudget: TimeInterval
 
     /// R-2.5.1 exception: a manual pull may bypass the cache at most once per
@@ -72,7 +80,7 @@ final class WindowsViewModel {
         entitlement: any EntitlementService,
         stationIndex: any StationIndex,
         clock: any AppClock = SystemClock(),
-        fanOutBudget: TimeInterval = 6.0
+        fanOutBudget: TimeInterval = WindowsViewModel.fanOutBudget
     ) {
         self.spotRepository = spotRepository
         self.ruleRepository = ruleRepository
