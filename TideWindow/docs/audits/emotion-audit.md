@@ -157,3 +157,55 @@ emptying `AccentColor` fails both tests.
 Zero imagesets in the catalog. The app ships no raster art — every symbol is an
 SF Symbol, which adapts on its own. That is a consequence of AP-03 (no
 photographic or illustrated backgrounds), not an oversight.
+
+---
+
+# TASK_6.3 — accessibility audit (2026-08-15)
+
+## FW-6 PASS. H-04 fully satisfied.
+
+Every animation goes through `AppMotion.respecting(_:reduceMotion:)`, and the
+three that call `withAnimation` directly are each explicitly guarded:
+
+- `TideSkeletonView` — `guard isAnimating == false, reduceMotion == false`, so
+  the skeleton is static under Reduce Motion rather than shimmering.
+- `ShakeOnError` — returns before animating; the error is already carried by
+  copy and a haptic, so motion is the redundant channel and the one to drop.
+- `WindowRow.fillTrack` — sets the bar to its final width instantly, per DV-03,
+  because AC7 and §14's named fallback for `verdictReveal` both require exactly
+  that. A generic fallback contradicting the token's own is the wrong kind of
+  consistency.
+
+The single `UIAccessibility.isReduceMotionEnabled` hit is in a COMMENT in
+`AppMotion.swift` explaining why not to use it.
+
+## The RTL sweep, deferred since F-004 — now done
+
+Forced with `-AppleTextDirection YES -NSForceRightToLeftWritingDirection YES`.
+Launching under `-AppleLanguages '(ar)'` alone does NOT mirror: the app has only
+English strings, so iOS keeps LTR — a locale argument that silently proves
+nothing, which is worth knowing before trusting one.
+
+| AC | Requirement | Result |
+|---|---|---|
+| **F-008 AC6** | compass does NOT mirror, labels do | **PASS.** Layout mirrors — Save/Cancel swap, labels right, steppers left, segmented order reverses — while the dial keeps N top, **W left, E right**. The `.environment(\.layoutDirection, .leftToRight)` pin works. A mirrored dial would turn a NW preference into NE: a wrong answer, not a layout artefact |
+| **E02-F02** | Windows list mirrors | **PASS.** Names right, times left, tabs reversed, score tracks fill right-to-left — correct for a reading-direction quantity |
+| **E01-F01 AC12** | flow mirrors, map does not | **PASS** for the mirroring half |
+
+## And a §5.4 gap the RTL work exposed
+
+Spot Detail's bracketing extremes were drawn as **bare dots**. §5.4 and the
+Signature Moment section both require them shown *"with their published times
+and heights, because the window is DERIVED from them and the user is being
+taught that"*. A dot marks a place; it teaches nothing.
+
+They are now labelled — `00:06 · 0.2 m`, `06:06 · 1.8 m`, in the STATION's zone
+per R-2.3.1. That also resolves the RTL question it surfaced: the tide curve
+deliberately does NOT mirror (DV-05), because NOAA publishes every chart
+left-to-right and the thesis is that this app is checkable against that page and
+wins. Mirroring would make the artifact disagree with the source. The cost is
+that direction is no longer implied by layout — which the labels now carry.
+
+Three captures to place them: clamping drew the peak's label on the curve
+stroke, auto-flipping put it across the descending flanks, and the fix was
+reserving headroom in the plot area so a high never sits at the canvas edge.

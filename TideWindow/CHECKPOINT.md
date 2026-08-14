@@ -2,7 +2,24 @@
 > LAST_UPDATED: 2026-08-14 09:45:00
 
 ## CURRENT_POSITION
-PHASE: 6 | TASK_ID: 6.2 | TASK_NAME: dark-mode-verify | STATUS: ✅ DONE
+PHASE: 6 | TASK_ID: 6.3 | TASK_NAME: accessibility-audit | STATUS: ✅ DONE
+
+## TASK_6.3
+FW-6 PASS. H-04 fully satisfied — every animation respects Reduce Motion, the
+three direct `withAnimation` calls each explicitly guarded.
+
+RTL SWEEP DONE (deferred since F-004). `-AppleLanguages '(ar)'` alone does NOT
+mirror — the app has only English strings so iOS keeps LTR. Forced with
+`-AppleTextDirection YES -NSForceRightToLeftWritingDirection YES`.
+F-008 AC6 verified: layout mirrors, compass does NOT (W stays left).
+
+§5.4 GAP FOUND AND FIXED: the bracketing extremes were bare DOTS, not labelled
+with their published times and heights. Now labelled, in the station's zone.
+DV-05 records that the tide curve deliberately does not mirror under RTL.
+
+STILL OPEN: F-004 AC12 (Live Activity RTL) and F-007 AC6 (widget RTL) — both
+render in a system host, not in the app, so forcing the writing direction on the
+app process does not reach them.
 
 ## TASK_6.2
 All 12 semantic tokens already had dark variants. The defect was `AccentColor`,

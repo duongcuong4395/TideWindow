@@ -174,6 +174,7 @@ struct SpotDetailView: View {
                 curve: loaded.curve,
                 window: loaded.window,
                 bracketing: loaded.bracketing,
+                timeZoneIdentifier: loaded.station?.timeZoneIdentifier,
                 scrubbedAt: viewModel?.scrubbedAt,
                 now: viewModel?.now ?? .now
             )

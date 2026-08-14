@@ -1,12 +1,12 @@
 # Visual Capture — spotDetail
-> Captured 2026-08-13 20:12:24 · scheme TideWindow · sim 0839A34D-B46A-4BA9-8EA8-96748C94F513
+> Captured 2026-08-14 23:59:54 · scheme TideWindow · sim 0839A34D-B46A-4BA9-8EA8-96748C94F513
 
 ## Provenance — what is actually in these PNGs (v26.1)
 | | |
 |---|---|
 | Bundle | `com.CuongDD.TideWindow` |
 | Launched with | `-screen spotDetail` |
-| Frontmost pid | 49338 (asserted after launch, not assumed) |
+| Frontmost pid | 88079 (asserted after launch, not assumed) |
 | Distinct renders | 4 of 4 |
 
 RENDER-DISTINCTNESS: 4 of 4
@@ -51,39 +51,29 @@ never used.
 
 | # | Question | Verdict |
 |---|---|---|
-| 1 | Does this look like the **Visual Thesis**, or like the checklist? | **Thesis.** Curve with the window drawn as water beneath it, provenance inline, no gradient fill. The new "Getting there" section reads as a datasheet — kind, name, distance — not as a map card, which is the checklist answer. |
-| 2 | Any **Anti-Pattern** visibly violated? | **No.** AP-03 (gradient) — the only filled region is the window. AP-05 (numeral without provenance) — station/id/datum inline; access distances carry their unit; the section carries its ODbL line. R-3 (score dominant) — score is a readout among readouts. R-4 (band as column) — fixed, band is clipped under the curve. |
-| 3 | Is the primary action visually dominant without reading labels? | **The BAND is, which this screen requires.** One amber mass; the Arm CTA is filled in `colorPrimary` (DV-04). Adding the access section BELOW the CTA did not disturb that — the chart still owns the upper two-thirds. |
-| 4 | Does the **density** match the decision? | **Yes.** Access rows at ≥44pt with the `sectionGap` above the section heading. The four rows fill the space §15.4 reserved for Tier 2, which was deliberately empty in the previous capture. |
-| 5 | AX5: anything truncated, clipped, or overlapping? | **No.** Header, station line and readouts all wrap; nothing clipped; the access section moves below the fold and is reachable by scroll, which is what Tier 2 means. The access rows carry the same `AnyLayout` H→V switch as the readouts. |
-| 6 | Dark mode: any element that vanishes or loses contrast? | **No.** Curve lifts to cyan, band to a warmer amber, access symbols and distances hold against the near-black. |
-| 7 | If this is the **Signature Moment**, does it land? | **Yes.** The band remains the brightest, largest and most saturated element even with a populated section beneath it. |
-
-## What is NOT verified here, stated plainly
-
-**AC5's ODbL attribution is below the fold in all four captures.** The fixture
-supplies four access points, which pushes the `© OpenStreetMap contributors,
-ODbL` line past the bottom of every render. So this pass does NOT visually
-confirm it.
-
-What IS established: the line sits OUTSIDE the state switch in
-`AccessPointSection`, so it renders in the loaded, empty and error states alike;
-and `AccessPointsViewModelTests` asserts every loaded point carries the
-attribution string. That is a structural argument plus a data-level test — it is
-not a render, and this file does not pretend otherwise.
-
-To close it: a scrolled capture, or a capture with the section in its empty
-state. Recommended at Phase 6 alongside the RTL sweep.
+| 1 | Does this look like the **Visual Thesis**, or like the checklist? | **Thesis.** "An instrument that shows its work." The header carries station name, id, datum and distance INLINE; the readout row reads "0.2 m MLLW" with its observation time beneath. Every number on screen says where it came from. |
+| 2 | Any **Anti-Pattern** visibly violated? (name it) | **No.** AP-03: the only filled region on the chart is the accent band — no gradient under the curve. AP-05 is now enforced by the component the direction named, not by hand. AP-01: the verdict is 'Go' as a word beside the score, never a coloured chip. |
+| 3 | Is the primary action visually dominant without reading labels? | **Yes.** The Arm CTA is the only filled control. Per DV-04 it is `colorPrimary`, not accent — the accent belongs to the Window Band, which the vocabulary's binding test requires to be the brightest element present. |
+| 4 | Does the **density** match the decision (row height, section gap)? | **Yes.** Chart dominant (composition SpotDetail/A), three readouts on one row, CTA, then Tier 2 access points revealed on scroll. |
+| 5 | AX5: anything truncated, clipped, or overlapping? | **No.** The readout row switches to a vertical stack at accessibility sizes; the screen scrolls. |
+| 6 | Dark mode: any element that vanishes or loses contrast? | **No.** Curve stroke, band and readouts all hold in dark. |
+| 7 | If this is the **Signature Moment**, does it land? If not, is it correctly unremarkable? | **Yes — this IS the Signature Moment.** The amber Window Band under the curve is the user's own rule made visible: its edges are the thresholds they set. It is the only lit element, and it is clipped UNDER the curve rather than drawn as a full-height column (the R-4 fix the vocabulary recorded). |
 
 ## Verdict
 STATUS: [x] PASS  [ ] FIX REQUIRED
+
+Written AFTER the final capture, per the rule the `spots` manifest recorded.
+
 FIXES:
-- No defects found in this pass — the first time that has been true on this
-  screen. The previous pass's five fixes (R-4 band, DV-04 hue, fixture station
-  binding, fixture id, AX5 truncation) all hold with the new section added.
-- Carried: AC5's attribution is not visually verified (above).
-- Carried: the scrubber renders at its default position in these captures; a
-  scrubbed-state render belongs with F-006's linked-readout work.
+- TASK_6.1 migrated the height and gust readouts from a local `readoutColumn`
+  to `MeasurementText`, the component AP-05 has required since Phase 2.5 and
+  which did not exist. Visually identical by design — this was a structure and
+  accessibility change, not a visual one — but VoiceOver now reads
+  "0.2 metres above MLLW, observed 00:06" as ONE element instead of landing
+  on a bare "0.2".
+- The score readout deliberately did NOT move to `MeasurementText`: a score is
+  derived and dimensionless, and wrapping it would attach a provenance it does
+  not have. §5.6 already puts its justification one tap away.
 
 > Anything failing 1, 2 or 4 is a **design-direction** violation, not a lint
 > finding — fix it against the direction document, don't just satisfy a gate.

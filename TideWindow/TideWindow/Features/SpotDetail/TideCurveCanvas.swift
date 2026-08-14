@@ -29,6 +29,11 @@ struct TideCurveCanvas: View {
     let curve: [CurvePoint]
     let window: TideWindow
     let bracketing: [TideExtreme]
+
+    /// §5.4: the extremes are shown with their PUBLISHED times, so the label
+    /// must be in the station's zone rather than the device's — the same rule
+    /// R-2.3.1 applies to every other time in the app.
+    var timeZoneIdentifier: String?
     /// nil = "now". The vertical rule tracks it.
     let scrubbedAt: Date?
     let now: Date
@@ -82,11 +87,20 @@ struct TideCurveCanvas: View {
             return size.width * CGFloat(date.timeIntervalSince(start) / span)
         }
 
+        /// Headroom above the curve for §5.4's extreme labels.
+        ///
+        /// Without it a high sits exactly at the canvas top and its label has
+        /// nowhere to go: placed above it is clipped, placed below it crosses
+        /// the curve's own descending flanks. Two captures showed each failure
+        /// in turn. Reserving the space is the fix; nudging the label was not.
+        static let labelHeadroom: CGFloat = 18
+
         func y(_ height: Double) -> CGFloat {
             let span = maxHeight - minHeight
             guard span > 0 else { return size.height / 2 }
+            let plot = max(size.height - Self.labelHeadroom * 2, 1)
             // Inverted: a HIGH tide is high on screen.
-            return size.height * CGFloat(1 - (height - minHeight) / span)
+            return Self.labelHeadroom + plot * CGFloat(1 - (height - minHeight) / span)
         }
     }
 
@@ -131,7 +145,14 @@ struct TideCurveCanvas: View {
     }
 
     /// §5.4's teaching moment: the two published extremes are marked ON the
-    /// curve, so the user can see that the window was derived from them.
+    /// curve AND LABELLED with their published time and height, "so the user
+    /// can see the derivation rather than being asked to trust it".
+    ///
+    /// They were bare dots until TASK_6.3. A dot marks a place; it teaches
+    /// nothing. The labels are also what make the chart readable under RTL,
+    /// where the axis deliberately does NOT mirror (see the Decision Log): with
+    /// times on the curve, an RTL reader can see which way time runs instead of
+    /// inferring it from a direction the chart no longer implies.
     private func drawExtremes(in context: inout GraphicsContext, bounds: Bounds) {
         for extreme in bracketing {
             let point = CGPoint(x: bounds.x(extreme.timestamp), y: bounds.y(extreme.heightMeters))
@@ -144,7 +165,43 @@ struct TideCurveCanvas: View {
                 )
             )
             context.fill(dot, with: .color(AppColors.primary))
+
+            let label = context.resolve(
+                Text(verbatim: Self.extremeLabel(extreme, zone: timeZoneIdentifier))
+                    .font(AppFonts.numeric(AppFonts.caption2))
+                    .foregroundStyle(AppColors.textSecondary)
+            )
+            let size = label.measure(in: bounds.size)
+
+            // Kept inside the canvas: an extreme near either edge would
+            // otherwise draw its label off-screen, which is where a label is
+            // least useful and most obviously broken.
+            let x = min(max(point.x - size.width / 2, 0), bounds.size.width - size.width)
+            // Above a high, below a low — unconditionally, because
+            // `Bounds.labelHeadroom` now reserves the room for it.
+            //
+            // Three captures to get here. Clamping alone drew the peak's label
+            // ON the curve stroke; auto-flipping to "below" put it across the
+            // curve's descending flanks. Reserving space in the PLOT is the
+            // fix — once the space exists the conditional has nothing to do,
+            // and a conditional that never varies is just a place for the next
+            // reader to look for a rule that is not there.
+            let y = extreme.kind == .high
+                ? point.y - size.height - Spacing.xs
+                : point.y + Spacing.xs
+
+            context.draw(label, at: CGPoint(x: x, y: y), anchor: .topLeading)
         }
+    }
+
+    /// "09:42 · 1.8 m" — the published time and height, which is what §5.4
+    /// means by showing the derivation.
+    static func extremeLabel(_ extreme: TideExtreme, zone: String?) -> String {
+        var style = Date.FormatStyle.dateTime.hour().minute()
+        if let zone, let timeZone = TimeZone(identifier: zone) {
+            style.timeZone = timeZone
+        }
+        return "\(extreme.timestamp.formatted(style)) · \(String(format: "%.1f", extreme.heightMeters)) m"
     }
 
     /// The scrub position, or now. A hairline, not a handle: §12 says direct
