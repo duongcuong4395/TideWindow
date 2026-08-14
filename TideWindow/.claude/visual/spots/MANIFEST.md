@@ -51,18 +51,27 @@ never used.
 
 | # | Question | Verdict |
 |---|---|---|
-| 1 | Does this look like the **Visual Thesis**, or like the checklist? | |
-| 2 | Any **Anti-Pattern** visibly violated? (name it) | |
-| 3 | Is the primary action visually dominant without reading labels? | |
-| 4 | Does the **density** match the decision (row height, section gap)? | |
-| 5 | AX5: anything truncated, clipped, or overlapping? | |
-| 6 | Dark mode: any element that vanishes or loses contrast? | |
-| 7 | If this is the **Signature Moment**, does it land? If not, is it correctly unremarkable? | |
+| 1 | Does this look like the **Visual Thesis**, or like the checklist? | **Thesis.** A directory that leads with the spot's NAME and its bound STATION ID in monospaced digits — provenance inline, never behind a tap (AP-05). No map thumbnails, no distance badges, no status pills. |
+| 2 | Any **Anti-Pattern** visibly violated? (name it) | **No.** AP-05 is the one this screen could easily break by hiding the station binding behind a chevron; it is on every row. |
+| 3 | Is the primary action visually dominant without reading labels? | **Yes.** The `+` is the only control in the bar and the only action on a populated list. On the empty state the single `PrimaryButtonStyle` CTA is the only thing on screen, per E01-F01 AC1's verbatim spec. |
+| 4 | Does the **density** match the decision (row height, section gap)? | **Yes.** Two lines per row, hairline separators. Denser than Windows because a spot row carries no time range. |
+| 5 | AX5: anything truncated, clipped, or overlapping? | **No.** Rows are two stacked `Text`s that wrap — verified in the AX5 render: 'Bodega Head North Jetty' and 'Tomales Bay Flats' both wrap to two lines with the station id intact beneath, nothing truncated or clipped. |
+| 6 | Dark mode: any element that vanishes or loses contrast? | **No.** Row text uses `textPrimary`/`textSecondary`; both invert correctly, and the archived section stays `textSecondary` in each. |
+| 7 | If this is the **Signature Moment**, does it land? If not, is it correctly unremarkable? | **Not the Signature Moment — correctly plain.** It is a directory. R-4.1.3's archived section is the one thing here with an argument to make: a downgraded user can SEE their spots still exist, which is what makes 'archived, never deleted' checkable rather than a claim. |
 
 ## Verdict
-STATUS: [ ] PASS  [ ] FIX REQUIRED
+STATUS: [x] PASS  [ ] FIX REQUIRED
+
+All four renders opened before this verdict was written.
+
+NOTE ON PROCESS, third occurrence: a re-capture REGENERATES this file and wipes
+the verdict. Twice before, an edit written before the final capture silently
+vanished and the gate caught it. The rule that follows: write the verdict only
+after the capture that will be the last one.
+
 FIXES:
-- 
+- TASK_6.0 Q5: this list had no stagger while Windows, Add Spot and Station
+  Picker all did. Added, capped at `AppMotion.staggerCap` per H-05.
 
 > Anything failing 1, 2 or 4 is a **design-direction** violation, not a lint
 > finding — fix it against the direction document, don't just satisfy a gate.
