@@ -475,3 +475,5 @@ State: ENDED | 21:02
 [note] AppDataStore holds revisions, not entities, precisely to avoid becoming the second
        source of truth the task forbids.
 State: ENDED | 21:30
+
+⚠️  COMPACT_EVENT: 2026-08-14 21:30 — context compacted here
