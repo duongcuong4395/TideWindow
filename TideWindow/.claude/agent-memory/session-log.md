@@ -462,3 +462,16 @@ State: ENDED | 20:35
 State: ENDED | 21:02
 
 ⚠️  COMPACT_EVENT: 2026-08-14 21:02 — context compacted here
+2026-08-14T14:02:28Z [notification] agent_completed subagent finished. ui-reviewer finished
+
+## 2026-08-14 — Phase 5 TASK_5.2 shared-state audit
+[gate] FW-1 PASS · FW-3 PASS (was 76% FAIL) · FW-8 PASS · conformance 60/0 · 377 tests
+[defect] Entitlement cached in 7 view models. RuleEditor could never recover from a
+         purchase because load() guards on state == .idle.
+[defect] No screen observed a sheet dismissing — add-a-spot did not refresh the Spots list.
+[defect] Windows list reloaded only on manual pull; arming never re-ranked it (R-2.3.1).
+[defect] FW-3 fell to 76%: SpotDetailViewModel 0% across 135 lines, SpotsViewModel 0%,
+         StationPickerViewModel 0% — all built or shipped without view-model tests.
+[note] AppDataStore holds revisions, not entities, precisely to avoid becoming the second
+       source of truth the task forbids.
+State: ENDED | 21:30

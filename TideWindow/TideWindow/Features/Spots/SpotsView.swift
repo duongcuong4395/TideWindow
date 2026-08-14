@@ -48,6 +48,12 @@ struct SpotsView: View {
             }
             .refreshable { await viewModel?.load(forceRefresh: true) }
             .task { await start() }
+            // TASK_5.2: re-ask the repository when spots change anywhere —
+            // Add Spot's sheet, an archive from another screen. The store holds
+            // a REVISION, never a second copy of the spots.
+            .onChange(of: deps.data.spotsRevision) { _, _ in
+                Task { await viewModel?.load(forceRefresh: true) }
+            }
     }
 
     @ViewBuilder

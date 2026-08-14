@@ -16,26 +16,27 @@ final class SpotsViewModel {
 
     private(set) var state: ViewState<[Spot]> = .idle
 
-    /// R-4.1.1: the free tier caps at 3 ACTIVE spots. Held here so the "+"
-    /// can route to the paywall instead of failing at save time — a user who
-    /// completes a three-step flow and is told "no" at the end has been made
-    /// to do work for nothing.
-    private(set) var entitlement: Entitlement = .free
+    /// R-4.1.1: the free tier caps at 3 ACTIVE spots, checked so the "+" can
+    /// route to the paywall instead of failing at save time — a user who
+    /// completes a three-step flow and is told "no" at the end has been made to
+    /// do work for nothing.
+    ///
+    /// Read from the shared store, not cached here (TASK_5.2).
+    private let entitlements: EntitlementStore
 
     /// R-4.1.3: archived spots are retained, never deleted, and shown in their
     /// own section so a downgraded user can SEE that nothing was lost.
     private(set) var archived: [Spot] = []
 
     var isAtFreeCap: Bool {
-        entitlement == .free && activeCount >= EntitlementLimits.freeSpotCap
+        entitlements.isPro == false && activeCount >= EntitlementLimits.freeSpotCap
     }
 
     private(set) var activeCount = 0
 
     private let spots: any SpotRepository
-    private let entitlements: any EntitlementService
 
-    init(spots: any SpotRepository, entitlements: any EntitlementService) {
+    init(spots: any SpotRepository, entitlements: EntitlementStore) {
         self.spots = spots
         self.entitlements = entitlements
     }
@@ -44,7 +45,7 @@ final class SpotsViewModel {
         guard forceRefresh || state == .idle || state == .empty else { return }
         if forceRefresh == false { state = .loading }
 
-        entitlement = await entitlements.current()
+        await entitlements.refresh()
 
         do {
             let all = try await spots.fetchAll()

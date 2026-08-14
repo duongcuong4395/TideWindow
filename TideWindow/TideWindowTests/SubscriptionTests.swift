@@ -166,7 +166,7 @@ struct PaywallViewModelTests {
     ) -> (PaywallViewModel, MockPurchaseService) {
         let viewModel = PaywallViewModel(
             context: context, purchases: purchases,
-            entitlements: MockEntitlementService(entitlement: .free)
+            entitlements: EntitlementStore(service: MockEntitlementService(entitlement: .free))
         )
         return (viewModel, purchases)
     }

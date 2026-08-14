@@ -25,8 +25,13 @@ final class RuleEditorViewModel {
     private(set) var state: ViewState<WindowRule> = .idle
 
     /// AC4. `.free` renders the preset read-only with one CTA.
-    private(set) var entitlement: Entitlement = .free
-    var isEditable: Bool { entitlement == .pro }
+    ///
+    /// Read LIVE from the shared store rather than captured in `load()`.
+    /// `load()` guards on `state == .idle`, so a captured value was never
+    /// re-read: a user could buy Pro on the paywall this screen links to,
+    /// dismiss it, and find the editor behind still locked with no way out but
+    /// relaunching (TASK_5.2).
+    var isEditable: Bool { entitlements.isPro }
 
     /// AC1/AC5. Recomputed on every threshold change.
     private(set) var preview: RulePreview = RulePreview(rows: [])
@@ -63,7 +68,7 @@ final class RuleEditorViewModel {
     private let rules: any RuleRepository
     private let windows: any WindowRepository
     private let forecast: any ForecastRepository
-    private let entitlements: any EntitlementService
+    private let entitlements: EntitlementStore
     private let clock: any AppClock
 
     private var previewWindows: [TideWindow] = []
@@ -76,7 +81,7 @@ final class RuleEditorViewModel {
         rules: any RuleRepository,
         windows: any WindowRepository,
         forecast: any ForecastRepository,
-        entitlements: any EntitlementService,
+        entitlements: EntitlementStore,
         clock: any AppClock = SystemClock()
     ) {
         self.spotId = spotId
@@ -94,10 +99,10 @@ final class RuleEditorViewModel {
         guard state == .idle else { return }
         state = .loading
 
-        // AC4 first. A `.free` user must never reach an editable field, so the
-        // entitlement is resolved BEFORE the draft exists rather than being
-        // consulted by each control — one check, not a dozen chances to miss one.
-        entitlement = await entitlements.current()
+        // AC4. Resolved before the draft exists, and then read live from the
+        // store — one check, not a dozen chances to miss one, and not a
+        // snapshot that a purchase cannot update.
+        await entitlements.refresh()
 
         do {
             let spot = try await spots.fetch(id: spotId)

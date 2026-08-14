@@ -141,7 +141,14 @@ struct RootView: View {
                 initialCoordinate: prefill.map {
                     Coordinate(latitude: $0.latitude, longitude: $0.longitude)
                 },
-                onSaved: { _ in router.pop() },
+                onSaved: { _ in
+                    // TASK_5.2: the Spots list and the Windows list are both
+                    // showing data this just changed, and neither observed a
+                    // sheet dismissing. Adding a spot without this left the
+                    // list the user came FROM unchanged.
+                    dependencies.data.spotsDidChange()
+                    router.pop()
+                },
                 onPaywall: { _ in router.go(to: .paywall(context: .spotCap)) }
             )
         case .outcomePrompt(let windowId):
@@ -188,7 +195,10 @@ struct RootView: View {
             // until its ROUTE reaches it.
             RuleEditorView(
                 spotId: spotId,
-                onPaywall: { router.go(to: .paywall(context: .customRule)) }
+                onPaywall: { router.go(to: .paywall(context: .customRule)) },
+                // R-2.2.1: the rule IS the scoring input, so a saved rule
+                // invalidates every window scored against the old thresholds.
+                onSaved: { dependencies.data.rulesDidChange() }
             )
 
         case .paywall(let context):

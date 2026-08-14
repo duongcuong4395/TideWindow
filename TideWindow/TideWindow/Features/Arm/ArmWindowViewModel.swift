@@ -61,6 +61,15 @@ final class ArmWindowViewModel {
     private let stationIndex: any StationIndex
     private let clock: any AppClock
 
+    /// TASK_5.2. Arming and disarming change `WindowStatus`, which is R-2.3.1's
+    /// pin-to-position-1 — so the Windows list must re-rank. Nothing told it:
+    /// that list only reloaded on a manual pull, so a user could arm a window
+    /// on Spot Detail, go back, and see it still sitting in score order.
+    ///
+    /// A closure rather than a store reference, so this type stays free of
+    /// SwiftUI and of `AppDependencies`.
+    var onWindowsChanged: () -> Void = {}
+
     /// The PRD's stated default for `UserSettings.armLeadMinutes`. Exposed so
     /// AC5's pre-prompt copy — "notify you [N] minutes before" — can state the
     /// real number rather than a second literal that could drift from it.
@@ -204,6 +213,7 @@ final class ArmWindowViewModel {
         //    no record of.
         try? await windows.setStatus(.armed, forWindow: window.id)
         armedWindowId = window.id
+        onWindowsChanged()
 
         // 2. The lead notification. AC6: this happens even when Live Activities
         //    are unavailable, because it is the part the user actually relies on.
@@ -247,6 +257,7 @@ final class ArmWindowViewModel {
         await notifications.cancelLead()
         try? await windows.setStatus(.scored, forWindow: window.id)
         if armedWindowId == window.id { armedWindowId = nil }
+        onWindowsChanged()
     }
 
     // MARK: - AC9 invalidation

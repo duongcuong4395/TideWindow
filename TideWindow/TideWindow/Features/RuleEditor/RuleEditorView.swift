@@ -20,6 +20,9 @@ struct RuleEditorView: View {
 
     let spotId: UUID
     let onPaywall: () -> Void
+    /// TASK_5.2 — tells the app that scores computed against the OLD thresholds
+    /// are now stale. Every screen showing a score is affected.
+    var onSaved: () -> Void = {}
 
     @State private var viewModel: RuleEditorViewModel?
     @State private var showsDiscardDialog = false
@@ -362,6 +365,7 @@ struct RuleEditorView: View {
         guard let viewModel else { return }
         if await viewModel.save() {
             HapticFeedback.notification(.success)
+            onSaved()
             dismiss()
         } else {
             // AC2: shake + error haptic, and stay put. Dismissing on a failed

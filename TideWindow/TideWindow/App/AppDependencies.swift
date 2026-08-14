@@ -29,6 +29,12 @@ final class AppDependencies {
     let purchases: any PurchaseService
     /// R-3.1.1 / R-4.1.2. Owned here so the arm flow and Settings read one value.
     let settings = UserSettingsStore()
+
+    /// TASK_5.2. One entitlement, one revision ledger — both `@Observable`, both
+    /// injected with these dependencies, so no screen keeps a private copy of a
+    /// fact another screen can change.
+    let entitlements: EntitlementStore
+    let data = AppDataStore()
     let placeSearch: any PlaceSearchService
 
     let spotRepository: any SpotRepository
@@ -73,6 +79,7 @@ final class AppDependencies {
         self.notifications = notifications
         self.entitlement = entitlement
         self.purchases = purchases
+        self.entitlements = EntitlementStore(service: entitlement)
         self.placeSearch = placeSearch
     }
 
@@ -89,12 +96,12 @@ final class AppDependencies {
     }
 
     func makeSpotsViewModel() -> SpotsViewModel {
-        SpotsViewModel(spots: spotRepository, entitlements: entitlement)
+        SpotsViewModel(spots: spotRepository, entitlements: entitlements)
     }
 
     func makePaywallViewModel(context: PaywallContext) -> PaywallViewModel {
         PaywallViewModel(
-            context: context, purchases: purchases, entitlements: entitlement
+            context: context, purchases: purchases, entitlements: entitlements
         )
     }
 
@@ -102,16 +109,20 @@ final class AppDependencies {
         RuleEditorViewModel(
             spotId: spotId, spots: spotRepository, rules: ruleRepository,
             windows: windows, forecast: forecast,
-            entitlements: entitlement, clock: clock
+            entitlements: entitlements, clock: clock
         )
     }
 
     func makeArmWindowViewModel() -> ArmWindowViewModel {
-        ArmWindowViewModel(
+        let viewModel = ArmWindowViewModel(
             windows: windows, spots: spotRepository,
             activities: liveActivities, notifications: notifications,
             entitlement: entitlement, stationIndex: stationIndex, clock: clock
         )
+        // TASK_5.2: arming re-ranks the Windows list (R-2.3.1 pins an armed
+        // window to position 1). Wired here so every construction site gets it.
+        viewModel.onWindowsChanged = { [data] in data.windowsDidChange() }
+        return viewModel
     }
 
     func makeOutcomeViewModel(windowId: UUID, scoreAtArm: Int) -> OutcomeViewModel {

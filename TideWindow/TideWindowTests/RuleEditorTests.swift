@@ -189,7 +189,7 @@ struct RuleEditorViewModelTests {
             rules: rules,
             windows: MockWindowRepository(),
             forecast: MockForecastRepository(),
-            entitlements: MockEntitlementService(entitlement: entitlement),
+            entitlements: EntitlementStore(service: MockEntitlementService(entitlement: entitlement)),
             clock: FixedClock(at: now)
         )
         return (viewModel, rules)

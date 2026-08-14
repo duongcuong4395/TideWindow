@@ -14,7 +14,6 @@ struct SettingsView: View {
     let onDataSources: () -> Void
     let onPaywall: () -> Void
 
-    @State private var entitlement: Entitlement = .free
     @State private var restoreMessage: String?
     @State private var isRestoring = false
 
@@ -44,18 +43,18 @@ struct SettingsView: View {
             Section {
                 Stepper(
                     value: $settings.horizonDays,
-                    in: 1...(entitlement == .pro ? 30 : EntitlementLimits.freeHorizonDays),
+                    in: 1...(deps.entitlements.isPro ? 30 : EntitlementLimits.freeHorizonDays),
                     step: 1
                 ) {
                     ThresholdLabel(
                         title: String(localized: "settings.horizon.label"),
                         value: String(
                             format: String(localized: "settings.horizon.format"),
-                            settings.effectiveHorizonDays(for: entitlement)
+                            settings.effectiveHorizonDays(for: deps.entitlements.current)
                         )
                     )
                 }
-                if entitlement == .free {
+                if deps.entitlements.isPro == false {
                     Button(String(localized: "settings.horizon.upgrade"), action: onPaywall)
                         .font(AppFonts.footnote)
                 }
@@ -67,7 +66,7 @@ struct SettingsView: View {
             }
 
             Section {
-                if entitlement == .pro {
+                if deps.entitlements.isPro {
                     Label(String(localized: "settings.pro.active"), systemImage: "checkmark")
                         .foregroundStyle(AppColors.textSecondary)
                 } else {
@@ -115,7 +114,10 @@ struct SettingsView: View {
         }
         .navigationTitle(Text("settings.title"))
         .navigationBarTitleDisplayMode(.inline)
-        .task { entitlement = await deps.entitlement.current() }
+        // TASK_5.2: read from the ONE store. Settings was caching its own
+        // copy, so a purchase made on the paywall it links to did not change
+        // what it showed.
+        .task { await deps.entitlements.refresh() }
     }
 
     private func restore() async {
@@ -123,7 +125,7 @@ struct SettingsView: View {
         defer { isRestoring = false }
         do {
             let result = try await deps.purchases.restore()
-            entitlement = result
+            deps.entitlements.apply(result)
             restoreMessage = result == .pro
                 ? String(localized: "settings.restore.success")
                 : String(localized: "paywall.restore.none")

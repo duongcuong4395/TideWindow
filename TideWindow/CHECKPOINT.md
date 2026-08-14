@@ -2,7 +2,27 @@
 > LAST_UPDATED: 2026-08-14 09:45:00
 
 ## CURRENT_POSITION
-PHASE: 5 | TASK_ID: 5.1 | TASK_NAME: navigation-graph | STATUS: ⚠️ BLOCKED — waiting on a human decision
+PHASE: 5 | TASK_ID: 5.2 | TASK_NAME: shared-state-audit | STATUS: ✅ DONE
+
+## TASK_5.2 findings — three second-sources-of-truth, all user-visible
+1. ENTITLEMENT held in SEVEN places, each caching `EntitlementService.current()`
+   in its own view model. `RuleEditorViewModel.load()` guards on
+   `state == .idle`, so a captured value was NEVER re-read: buy Pro on the
+   paywall the editor links to, dismiss it, and the editor behind stays locked
+   with no way out but relaunching. Now one `EntitlementStore`.
+2. NOTHING observed a sheet dismissing. Adding a spot left the Spots list it
+   was launched from unchanged.
+3. The Windows list reloaded ONLY on a manual pull, so arming a window on Spot
+   Detail (R-2.3.1 pins it to position 1) never re-ranked it.
+
+`AppDataStore` holds REVISIONS, never entities — caching `[Spot]` there would
+be the very second source of truth this task forbids.
+
+## FW-3 regressed to 76% and was fixed, not waived
+The screens built in TASK_5.1 arrived untested. `SpotDetailViewModel` was at
+**0% across 135 lines** — the Signature Moment screen's logic, never exercised.
+`SpotsViewModel` and `StationPickerViewModel` were also 0%. 26 tests added;
+gate green again.
 
 ## ⛔ TASK_5.1 STOPPED THE LOOP. The reason, precisely:
 

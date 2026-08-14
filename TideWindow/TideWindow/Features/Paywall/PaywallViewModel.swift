@@ -27,12 +27,12 @@ final class PaywallViewModel {
     let context: PaywallContext
 
     private let purchases: any PurchaseService
-    private let entitlements: any EntitlementService
+    private let entitlements: EntitlementStore
 
     init(
         context: PaywallContext,
         purchases: any PurchaseService,
-        entitlements: any EntitlementService
+        entitlements: EntitlementStore
     ) {
         self.context = context
         self.purchases = purchases
@@ -118,7 +118,7 @@ final class PaywallViewModel {
 
         do {
             let entitlement = try await purchases.restore()
-            await refreshEntitlement()
+            entitlements.apply(entitlement)
             didPurchase = entitlement == .pro
             if entitlement == .free {
                 // Restoring with nothing to restore is not an error, but it
@@ -136,10 +136,11 @@ final class PaywallViewModel {
 
     /// The cache must be dropped after a purchase, or the user who just paid
     /// keeps seeing the paywall until the 24-hour window expires.
+    ///
+    /// TASK_5.2: refreshing the shared store is what makes the purchase visible
+    /// on every OTHER screen — the rule editor behind this sheet, Settings, the
+    /// Spots "+" cap. Each of those used to hold its own snapshot.
     private func refreshEntitlement() async {
-        if let invalidatable = entitlements as? StoreKitEntitlementService {
-            await invalidatable.invalidate()
-        }
-        _ = await entitlements.current()
+        await entitlements.refresh()
     }
 }

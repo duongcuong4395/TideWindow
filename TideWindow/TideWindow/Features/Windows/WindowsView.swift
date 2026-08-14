@@ -44,6 +44,12 @@ struct WindowsView: View {
             .navigationTitle(String(localized: "windows.title"))
             .refreshable { await viewModel?.refresh(manual: true) }
             .task { await start() }
+            // TASK_5.2: arming, disarming, adding a spot and saving a rule all
+            // change what this list should show, and none of them reached it —
+            // the list only reloaded on a manual pull.
+            .onChange(of: deps.data.windowsRevision) { _, _ in
+                Task { await viewModel?.refresh(manual: false) }
+            }
     }
 
     // MARK: - Content
