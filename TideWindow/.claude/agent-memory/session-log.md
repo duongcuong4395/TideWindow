@@ -414,3 +414,5 @@ State: ENDED | 18:53
 [defect] Rotating cardinal labels to position them also rotated the glyphs.
 [context-slice] TASK=F-009 SLICE=context/features/e04-f02-subscription-entitlement.md ACTION=read SLICE_LINES=      18
 State: ENDED | 19:27
+
+⚠️  COMPACT_EVENT: 2026-08-14 19:27 — context compacted here
