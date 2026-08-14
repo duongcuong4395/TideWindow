@@ -256,16 +256,40 @@ struct ScoringUseCaseTests {
 
     // MARK: - R-2.5.2 staleness
 
-    @Test("Forecast older than 3 hours is stale and caps the verdict at marginal")
-    func staleDataCapsVerdict() {
+    /// CORRECTED 2026-08-14 (TASK_5.3). This test previously asserted that a
+    /// 3h20m-old forecast capped the verdict, and it PASSED — because the
+    /// implementation did that too. Both were wrong.
+    ///
+    /// R-2.5.2: "If `now − fetchedAt > 3 h`, set `confidence = .stale` and
+    /// render the staleness banner. If `now − fetchedAt > 12 h`, ADDITIONALLY
+    /// re-cap verdict at `.marginal`." The re-cap belongs to the TWELVE-hour
+    /// threshold. Capping from three cost nine hours of under-reporting: a
+    /// genuinely `.go` window shown as `.marginal` on a product whose whole
+    /// claim is that the verdict can be trusted.
+    ///
+    /// A test that agrees with the code is not evidence the code is right.
+    @Test("Between 3 and 12 hours the data is stale but the verdict stands")
+    func staleDataIsMarkedButNotCapped() {
         let stale = [sample(gustKnots: 2, fetchedMinutesAgo: 200)]   // 3h20m
         let result = sut.score(
             window: window(), rule: rule(), samples: stale,
             coordinate: coordinate, now: epoch
         )
 
-        #expect(result.confidence == .stale)
-        #expect(result.verdict != .go, "a GO is never shown from stale data")
+        #expect(result.confidence == .stale, "the banner shows from 3 h")
+        #expect(result.verdict == .go, "R-2.5.2 re-caps at 12 h, not 3 h")
+    }
+
+    @Test("Past 12 hours the verdict re-caps at marginal")
+    func veryStaleDataCapsVerdict() {
+        let veryStale = [sample(gustKnots: 2, fetchedMinutesAgo: 13 * 60)]
+        let result = sut.score(
+            window: window(), rule: rule(), samples: veryStale,
+            coordinate: coordinate, now: epoch
+        )
+
+        #expect(result.confidence == .veryStale)
+        #expect(result.verdict != .go, "a GO is never shown from 12-hour-old data")
     }
 
     @Test("Fresh forecast keeps full confidence")

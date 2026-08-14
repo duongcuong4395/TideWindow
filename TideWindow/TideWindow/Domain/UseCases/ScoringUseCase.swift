@@ -211,15 +211,31 @@ struct ScoringUseCaseImpl: ScoringUseCase {
         switch confidence {
         case .full:
             return banded
-        case .tideOnly, .stale:
+        case .stale:
+            // R-2.5.2 re-caps at TWELVE hours, not three. Between 3 h and 12 h
+            // the data is marked stale and the verdict stands.
+            return banded
+        case .tideOnly, .veryStale:
             return banded == .go ? .marginal : banded
         }
     }
 
-    /// R-2.5.2. Past 3 h the data is stale; past 12 h the verdict re-caps at
-    /// `.marginal`, which `verdict(for:...)` applies.
+    /// R-2.5.2's two thresholds, which are NOT the same event.
+    ///
+    /// "If `now − fetchedAt > 3 h`, set `confidence = .stale` and render the
+    /// banner. If `> 12 h`, ADDITIONALLY re-cap verdict at `.marginal`."
+    ///
+    /// The first implementation had a single `.stale` case and re-capped on it,
+    /// so a genuinely `.go` window was reported `.marginal` from three hours —
+    /// nine hours early.
+    static let staleAfter: TimeInterval = 3 * 3600
+    static let veryStaleAfter: TimeInterval = 12 * 3600
+
     func confidence(of samples: [ForecastSample], now: Date) -> WindowConfidence {
         guard let freshest = samples.map(\.fetchedAt).max() else { return .tideOnly }
-        return now.timeIntervalSince(freshest) > 3 * 3600 ? .stale : .full
+        let age = now.timeIntervalSince(freshest)
+        if age > Self.veryStaleAfter { return .veryStale }
+        if age > Self.staleAfter { return .stale }
+        return .full
     }
 }

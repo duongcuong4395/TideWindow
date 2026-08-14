@@ -3430,6 +3430,18 @@
           }
         }
       }
+    },
+    "windows.very_stale.badge": {
+      "comment": "R-2.5.2: forecast older than 12 h, where the verdict re-caps at .marginal. Distinct from the 3 h 'stale' badge because the consequence is different — the verdict itself has been downgraded.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Old forecast"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

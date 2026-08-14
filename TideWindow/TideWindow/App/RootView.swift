@@ -13,6 +13,7 @@ import UserNotifications
 struct RootView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var notificationDelegate = NotificationDelegate()
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(AppDependencies.self) private var dependencies
     @State private var router = AppRouter()
     @State private var queuedDeepLink: AppRoute?
@@ -103,9 +104,42 @@ struct RootView: View {
             // that is precisely where this app's deep-link code was wrong once
             // already: a window's UUID in the `spotId` slot, dead on cold
             // launch, observable only in production.
+            // E03-F01 AC10. Its own comment says launch is "the only chance to
+            // catch" an orphaned Live Activity — and it was only ever called
+            // from Spot Detail's `.task`, so a force-quit with a window armed
+            // left the system counting down to a window the app had no record
+            // of until the user happened to open that spot.
+            await dependencies.makeArmWindowViewModel().reconcileOnLaunch()
+
             notificationDelegate.hasCompletedOnboarding = { hasCompletedOnboarding }
             notificationDelegate.onResolution = { resolution in apply(resolution) }
             UNUserNotificationCenter.current().delegate = notificationDelegate
+        }
+        // TASK_5.3. The app observed `scenePhase` nowhere at all.
+        .onChange(of: scenePhase) { _, phase in
+            switch phase {
+            case .background:
+                dependencies.lifecycle.didEnterBackground()
+            case .active:
+                // Re-derive rather than resume, when the absence was long
+                // enough that the numbers on screen may have aged past
+                // R-2.5.2's thresholds. Bumping the revision is enough: every
+                // list already re-asks its repository on that signal (TASK_5.2),
+                // so there is no second refresh path to keep in step.
+                if dependencies.lifecycle.shouldRefreshOnForeground() {
+                    dependencies.data.windowsDidChange()
+                }
+                dependencies.lifecycle.didBecomeActive()
+                Task {
+                    // A Live Activity can be dismissed, or its window voided,
+                    // while the app is away.
+                    await dependencies.makeArmWindowViewModel().reconcileOnLaunch()
+                }
+            case .inactive:
+                break
+            @unknown default:
+                break
+            }
         }
         .onChange(of: hasCompletedOnboarding) { _, completed in
             guard completed, let queued = queuedDeepLink else { return }

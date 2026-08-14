@@ -35,6 +35,10 @@ final class AppDependencies {
     /// fact another screen can change.
     let entitlements: EntitlementStore
     let data = AppDataStore()
+
+    /// TASK_5.3. Owns the scene-phase decision so it is one rule, not a
+    /// condition re-derived by each screen.
+    let lifecycle: AppLifecycle
     let placeSearch: any PlaceSearchService
 
     let spotRepository: any SpotRepository
@@ -80,6 +84,7 @@ final class AppDependencies {
         self.entitlement = entitlement
         self.purchases = purchases
         self.entitlements = EntitlementStore(service: entitlement)
+        self.lifecycle = AppLifecycle(clock: clock)
         self.placeSearch = placeSearch
     }
 

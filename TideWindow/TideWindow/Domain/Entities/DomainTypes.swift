@@ -99,7 +99,17 @@ enum WindowConfidence: String, Codable, Sendable {
     case tideOnly
     /// Forecast older than 3 h (R-2.5.2). Past 12 h the verdict re-caps at
     /// `.marginal`.
+    /// R-2.5.2: forecast older than 3 h. The banner shows; the verdict is NOT
+    /// re-capped yet.
     case stale
+    /// R-2.5.2: older than 12 h. NOW the verdict re-caps at `.marginal`.
+    ///
+    /// A separate case rather than a duration compared at each call site: the
+    /// first implementation had one `.stale` case and re-capped on it, so every
+    /// window between 3 h and 12 h was reported `.marginal` when it was
+    /// genuinely `.go` — nine hours of under-reporting on a product whose whole
+    /// claim is that the verdict is trustworthy.
+    case veryStale
 }
 
 // MARK: - Access

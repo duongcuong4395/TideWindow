@@ -36,3 +36,25 @@ struct FixedClock: AppClock {
         self.now = now
     }
 }
+
+/// A clock that can be moved, for testing anything that measures ELAPSED time
+/// rather than reading an instant.
+///
+/// `FixedClock` cannot express "fifteen minutes later", which is exactly what
+/// TASK_5.3's foreground decision and R-2.5.2's thresholds are about.
+final class MutableClock: AppClock, @unchecked Sendable {
+    private let lock = NSLock()
+    private var instant: Date
+
+    init(_ instant: Date) { self.instant = instant }
+
+    var now: Date {
+        lock.lock(); defer { lock.unlock() }
+        return instant
+    }
+
+    func advance(by interval: TimeInterval) {
+        lock.lock(); defer { lock.unlock() }
+        instant = instant.addingTimeInterval(interval)
+    }
+}

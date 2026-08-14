@@ -2,7 +2,20 @@
 > LAST_UPDATED: 2026-08-14 09:45:00
 
 ## CURRENT_POSITION
-PHASE: 5 | TASK_ID: 5.2 | TASK_NAME: shared-state-audit | STATUS: ✅ DONE
+PHASE: 5 | TASK_ID: 5.3 | TASK_NAME: deep-links-and-lifecycle | STATUS: ✅ DONE
+
+## TASK_5.3 — three findings
+1. `scenePhase` observed NOWHERE in the app.
+2. `reconcileOnLaunch()` never ran at launch — only from Spot Detail's `.task`,
+   so a force-quit with a window armed left an orphaned Live Activity counting
+   down until the user happened to open that spot.
+3. R-2.5.2's verdict re-cap fired at 3 h instead of 12 h — nine hours of
+   under-reporting — AND an existing test asserted the wrong behaviour, passing
+   because the code did the same wrong thing.
+
+Universal links deliberately NOT added: they need a domain this project does not
+operate, and the entitlement without the server half is a capability that
+silently never fires. Cold start lands on Windows by design (§17.1).
 
 ## TASK_5.2 findings — three second-sources-of-truth, all user-visible
 1. ENTITLEMENT held in SEVEN places, each caching `EntitlementService.current()`

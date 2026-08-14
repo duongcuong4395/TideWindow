@@ -123,3 +123,61 @@ persistent location and a route is a destination.
 - Provenance: "Last checked: 1 Jan 1 at 07:06" — `.distantPast` formatted.
 - Onboarding AX5: both exits off-screen on a cover that cannot be swiped away.
 - Onboarding: accent hero beside accent CTA (DV-04 again).
+
+---
+
+# TASK_5.3 — deep links & lifecycle (2026-08-14)
+
+## Deep links: complete, and NOT extended to universal links
+
+`tidewindow://` is registered and every route a link can name resolves through
+one path — `DeepLink.resolve` — shared by `.onOpenURL`, the widget and the
+E03-F03 notification tap. Covered by tests including `.needsWindowLookup`, the
+case that turns a WINDOW id into the SPOT that owns it.
+
+**Universal links are deliberately NOT configured.** They need an
+`applinks:` associated domain and an `apple-app-site-association` file served
+from a domain this project does not own or operate. Adding the entitlement
+without the server half produces a capability that silently never fires — the
+same shape as the App Group entitlement on an unsigned build (F-007). Recorded
+as a decision, not an omission.
+
+## Cold start: lands on Windows, deliberately
+
+The app does not restore the last screen. §17.1 makes Windows the North Star
+surface and the app's whole proposition is "what should I do next" — restoring a
+user to a Provenance sheet they were reading yesterday would answer a question
+they are no longer asking. What IS restored is the add-spot flow's in-progress
+state (E01-F01 AC10, `@SceneStorage`), because that is work in progress rather
+than a place.
+
+## Two real defects found
+
+1. **`reconcileOnLaunch()` never ran at launch.** Its own documentation says
+   "reconciling on launch is the only chance to catch it", and it was called
+   only from `SpotDetailView.task`. A user who force-quit with a window armed
+   and reopened to the Windows tab never reconciled — the system kept rendering
+   a Live Activity counting down to a window the app had no record of, until
+   they happened to open that spot. Now called at launch and on every
+   foreground.
+
+2. **`scenePhase` was observed NOWHERE.** Returning after hours showed whatever
+   was on screen when the app was backgrounded. `AppLifecycle` now decides, as a
+   pure function, whether a return is long enough to re-derive; the threshold
+   (15 min) is deliberately below R-2.5.2's 3-hour staleness mark so the refresh
+   happens BEFORE a stale number is read, not after.
+
+## And one PRD violation, found while auditing
+
+**R-2.5.2's verdict re-cap fired at 3 hours instead of 12.** The rule marks a
+forecast `.stale` past 3 h (banner) and re-caps the verdict at `.marginal` only
+past 12 h. The implementation had a single `.stale` case and re-capped on it, so
+every window between 3 h and 12 h was reported `.marginal` when it was genuinely
+`.go` — nine hours of under-reporting.
+
+**An existing test asserted the wrong behaviour and passed**, because the code
+did the same wrong thing. A test that agrees with the code is not evidence the
+code is right. `WindowConfidence` now has `.stale` and `.veryStale` as separate
+cases so the two thresholds cannot collapse again, and the badge distinguishes
+them — past 12 h the user is looking at a downgraded verdict and is entitled to
+know the downgrade came from the data's AGE, not from the conditions.
