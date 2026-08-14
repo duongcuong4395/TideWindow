@@ -74,6 +74,12 @@ enum AppTheme {
     /// The chart's height. The vocabulary's binding test for this screen is that
     /// the Window Band is the brightest element present, and a chart shorter
     /// than this loses to the readouts and the CTA beneath it.
+    /// E04-F01's compass. Sized so the 5° detents are distinguishable under a
+    /// thumb: at a smaller diameter adjacent detents fall inside one finger,
+    /// and the haptic fires for movements the user cannot aim.
+    static let compassDiameter: CGFloat = 200
+    static let compassArcWidth: CGFloat = 10
+
     static let curveHeight: CGFloat = 220
 
     /// The shared horizontal score track. 2pt, from the design vocabulary's

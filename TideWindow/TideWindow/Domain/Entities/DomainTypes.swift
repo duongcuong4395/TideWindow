@@ -49,6 +49,16 @@ enum StagePhase: String, Codable, CaseIterable, Sendable {
 
 enum LightPreference: String, Codable, CaseIterable, Sendable {
     case day, night, any
+
+    /// Same §5.6 bridge as `StagePhase.localizedDescription`: the factor
+    /// breakdown and the rule editor both say "daylight", never "day".
+    var localizedDescription: String {
+        switch self {
+        case .day:   return String(localized: "light.day")
+        case .night: return String(localized: "light.night")
+        case .any:   return String(localized: "light.any")
+        }
+    }
 }
 
 // MARK: - Windows

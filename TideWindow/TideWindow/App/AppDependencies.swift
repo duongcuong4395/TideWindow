@@ -79,6 +79,14 @@ final class AppDependencies {
         )
     }
 
+    func makeRuleEditorViewModel(spotId: UUID) -> RuleEditorViewModel {
+        RuleEditorViewModel(
+            spotId: spotId, spots: spotRepository, rules: ruleRepository,
+            windows: windows, forecast: forecast,
+            entitlements: entitlement, clock: clock
+        )
+    }
+
     func makeArmWindowViewModel() -> ArmWindowViewModel {
         ArmWindowViewModel(
             windows: windows, spots: spotRepository,

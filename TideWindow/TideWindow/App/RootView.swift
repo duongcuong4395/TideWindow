@@ -151,6 +151,18 @@ struct RootView: View {
                 onEditRule: { spotId in router.go(to: .ruleEditor(spotId: spotId)) }
             )
 
+        case .ruleEditor(let spotId):
+            // Three call sites already routed here — Spot Detail's score tap,
+            // the factor breakdown's "Edit this rule", and the Windows tab's
+            // "loosen your rule" empty state — and all three landed on the
+            // Phase 3 scaffold. Third instance of this defect class, after
+            // `.windows` and `.factorBreakdown`: adding a screen is not done
+            // until its ROUTE reaches it.
+            RuleEditorView(
+                spotId: spotId,
+                onPaywall: { router.go(to: .paywall(context: .customRule)) }
+            )
+
         case .windows:
             // The Windows tab root is also a routable destination — a deep link
             // and `-screen windows` both resolve THROUGH here. Returning the

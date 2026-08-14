@@ -2,7 +2,14 @@
 > LAST_UPDATED: 2026-08-14 09:45:00
 
 ## CURRENT_POSITION
-PHASE: 4 | TASK_ID: F-007 | TASK_NAME: Home & Lock Screen Widget | STATUS: 🔍 NEEDS_VERIFICATION (AC1–AC5 implemented and tested; AC6 RTL and end-to-end store sharing both blocked — see below)
+PHASE: 4 | TASK_ID: F-008 | TASK_NAME: Custom Rule Editor | STATUS: ✅ DONE (AC1–AC5; AC6 RTL deferred to the Phase 6 RTL sweep)
+
+## RTL BACKLOG — three ACs now waiting on one sweep
+F-004 AC12 (Live Activity), F-007 AC6 (widget), F-008 AC6 (compass must NOT
+mirror while its labels do). All three need an `ar` locale run. Doing them as
+one Phase 6 pass rather than three partial ones — `BearingArcControl` already
+pins `.layoutDirection` to `.leftToRight` for exactly this reason, so the
+implementation is in place and only the verification is outstanding.
 
 ## ⛔ F-007 BLOCKER — App Group unreachable on an unsigned build
 

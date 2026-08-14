@@ -395,3 +395,22 @@ State: ENDED | 18:27
 State: ENDED | 18:53
 
 ⚠️  COMPACT_EVENT: 2026-08-14 18:53 — context compacted here
+2026-08-14T11:53:50Z [notification] agent_completed subagent finished. ui-reviewer finished
+
+## 2026-08-14 — F-008 custom rule editor (AC1–AC5)
+[gate] FW-1 PASS · FW-3 PASS · FW-16 PASS (ruleEditor) · conformance 60/0 · 307 tests
+[gate] FW-13 ok:true — the live count leads, the disclosure was demoted from a full-width
+       button to a text chevron, and Save sits in the toolbar. Nothing competes.
+[gate] FW-14 ok:true — arc width uses AppSpring.card via respecting(); the count uses
+       verdictReveal with .numericText(); the disclosure uses AppSpring.card. No raw curves.
+[defect] `xcodebuild` reported BUILD SUCCEEDED on a file that was not in the project at all
+         — XcodeGen globs at generation time and Features/RuleEditor/ was created after the
+         last `xcodegen generate`. A green build proves nothing until the target includes
+         the file. Regenerating surfaced 12 real errors including 5 invented symbols.
+[defect] `.ruleEditor` had THREE call sites and no case in destination(for:) — third
+         instance after `.windows` and `.factorBreakdown`.
+[defect] The compass drew a definite north preference for a rule with none (`?? 0`).
+         Third instance of "unset constraint rendered as a real one".
+[defect] Rotating cardinal labels to position them also rotated the glyphs.
+[context-slice] TASK=F-009 SLICE=context/features/e04-f02-subscription-entitlement.md ACTION=read SLICE_LINES=      18
+State: ENDED | 19:27

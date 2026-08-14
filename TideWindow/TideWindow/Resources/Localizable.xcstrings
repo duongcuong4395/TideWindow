@@ -966,6 +966,42 @@
         }
       }
     },
+    "light.any": {
+      "comment": "LightPreference.any — no constraint.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Any light"
+          }
+        }
+      }
+    },
+    "light.day": {
+      "comment": "LightPreference.day, in the user's vocabulary.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daylight"
+          }
+        }
+      }
+    },
+    "light.night": {
+      "comment": "LightPreference.night.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After dark"
+          }
+        }
+      }
+    },
     "notification.lead.body": {
       "comment": "The ONLY notification this app sends (R-3.2.1). 1: spot name. No coordinate, ever (§21).",
       "extractionState": "manual",
@@ -1155,6 +1191,354 @@
         }
       }
     },
+    "rule_editor.arc.a11y.any": {
+      "comment": "AC5 VoiceOver value when the rule sets no wind direction preference. Must not announce a bearing the user never chose.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Any direction"
+          }
+        }
+      }
+    },
+    "rule_editor.arc.a11y.format": {
+      "comment": "AC5/AC6 VoiceOver value for the compass arc. AC5 bans a numeric bearing from the SCREEN, not from the accessibility tree — a dial with no spoken value is unusable without sight.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$d degrees wide"
+          }
+        }
+      }
+    },
+    "rule_editor.arc.hint": {
+      "comment": "Shown under the compass when no wind direction is set. The dial is deliberately inert-looking in that state, so this says it is a control.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Any direction — drag the dial to prefer one"
+          }
+        }
+      }
+    },
+    "rule_editor.arc.width": {
+      "comment": "AC5 — how wide a bearing range counts.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arc width"
+          }
+        }
+      }
+    },
+    "rule_editor.cancel": {
+      "comment": "Rule editor dismiss.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "rule_editor.cloud.max": {
+      "comment": "Cloud ceiling label.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud under"
+          }
+        }
+      }
+    },
+    "rule_editor.degrees.format": {
+      "comment": "An angle in degrees.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d°"
+          }
+        }
+      }
+    },
+    "rule_editor.discard.confirm": {
+      "comment": "AC3 destructive action.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard"
+          }
+        }
+      }
+    },
+    "rule_editor.discard.keep": {
+      "comment": "AC3 cancel action.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep Editing"
+          }
+        }
+      }
+    },
+    "rule_editor.discard.title": {
+      "comment": "E04-F01 AC3 UNSAVED_CHANGES. Wording specified by the acceptance criterion.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard rule changes?"
+          }
+        }
+      }
+    },
+    "rule_editor.error.cutoff": {
+      "comment": "E04-F01 AC2. This exact wording is specified by the acceptance criterion.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a gust cutoff above the comfort limit."
+          }
+        }
+      }
+    },
+    "rule_editor.error.height_band": {
+      "comment": "E04-F01 validation: an inverted height band admits nothing.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The lowest height must be below the highest."
+          }
+        }
+      }
+    },
+    "rule_editor.error.stage_fraction": {
+      "comment": "E04-F01 validation: an inverted stage fraction admits nothing.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The stage range starts after it ends."
+          }
+        }
+      }
+    },
+    "rule_editor.gust.comfort": {
+      "comment": "Gust comfort threshold label.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comfortable up to"
+          }
+        }
+      }
+    },
+    "rule_editor.gust.cutoff": {
+      "comment": "Gust hard cutoff label. R-2.2.2 makes this a .skip override.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Never above"
+          }
+        }
+      }
+    },
+    "rule_editor.height.any": {
+      "comment": "Height band unconstrained.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Any height"
+          }
+        }
+      }
+    },
+    "rule_editor.height.max": {
+      "comment": "Height band upper edge.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At or below"
+          }
+        }
+      }
+    },
+    "rule_editor.height.min": {
+      "comment": "Height band lower edge.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At or above"
+          }
+        }
+      }
+    },
+    "rule_editor.knots.format": {
+      "comment": "A gust threshold in knots.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d kt"
+          }
+        }
+      }
+    },
+    "rule_editor.light.label": {
+      "comment": "Light preference picker label.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light"
+          }
+        }
+      }
+    },
+    "rule_editor.locked.a11y": {
+      "comment": "AC4 VoiceOver: a visually-disabled field must announce WHY it is disabled.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locked. Editing rules requires Pro."
+          }
+        }
+      }
+    },
+    "rule_editor.locked.body": {
+      "comment": "AC4 — states what the user CAN see, so the lock does not read as a wall.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can see this spot's preset. Editing it needs Pro."
+          }
+        }
+      }
+    },
+    "rule_editor.locked.cta": {
+      "comment": "AC4's single CTA to the paywall.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See Pro"
+          }
+        }
+      }
+    },
+    "rule_editor.locked.headline": {
+      "comment": "E04-F01 AC4. Shown to a .free user; the preset stays visible and read-only.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rules are a Pro feature"
+          }
+        }
+      }
+    },
+    "rule_editor.metres.format": {
+      "comment": "A tide height in metres.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%.1f m"
+          }
+        }
+      }
+    },
+    "rule_editor.name.label": {
+      "comment": "Rule name field label.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        }
+      }
+    },
+    "rule_editor.percent.format": {
+      "comment": "A percentage threshold.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d%%"
+          }
+        }
+      }
+    },
+    "rule_editor.preview.format": {
+      "comment": "E04-F01 AC5. The live count shown beside the compass arc. Ordered arguments because other languages reorder them.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$d of the next %2$d windows pass"
+          }
+        }
+      }
+    },
+    "rule_editor.preview.none": {
+      "comment": "Preview when the spot has no upcoming windows — the rule cannot be judged against nothing.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No windows to preview yet"
+          }
+        }
+      }
+    },
     "rule_editor.preview.none_pass": {
       "extractionState": "manual",
       "localizations": {
@@ -1162,6 +1546,114 @@
           "stringUnit": {
             "state": "translated",
             "value": "None of the next 20 windows pass"
+          }
+        }
+      }
+    },
+    "rule_editor.reveal.hint": {
+      "comment": "VoiceOver hint for the progressive-disclosure control. Says what appears, because a disclosure whose contents are unknown is a dead end without sight.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows height, wind direction, and light settings"
+          }
+        }
+      }
+    },
+    "rule_editor.reveal.more": {
+      "comment": "Progressive disclosure toggle. §5.4 opens with stage and gust only.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More conditions"
+          }
+        }
+      }
+    },
+    "rule_editor.save": {
+      "comment": "Rule editor primary action.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }
+      }
+    },
+    "rule_editor.section.condition": {
+      "comment": "Revealed last — the 0.20-weight factor.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light & cloud"
+          }
+        }
+      }
+    },
+    "rule_editor.section.direction": {
+      "comment": "Revealed fourth.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wind direction"
+          }
+        }
+      }
+    },
+    "rule_editor.section.gust": {
+      "comment": "Section 2 — the 0.30-weight factor.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wind"
+          }
+        }
+      }
+    },
+    "rule_editor.section.height": {
+      "comment": "Revealed third.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Height band"
+          }
+        }
+      }
+    },
+    "rule_editor.section.stage": {
+      "comment": "Section 1 — the 0.50-weight factor.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tide stage"
+          }
+        }
+      }
+    },
+    "rule_editor.title": {
+      "comment": "Rule editor navigation title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rule"
           }
         }
       }

@@ -102,4 +102,12 @@ enum AppFontMetrics {
     static var footnoteHeight: CGFloat {
         UIFont.preferredFont(forTextStyle: .footnote).lineHeight
     }
+
+    /// The rule editor's skeleton is rows of body-height controls. Using
+    /// `headlineHeight` would make the placeholder taller than the content it
+    /// stands in for, which is the exact defect the four-state pattern's
+    /// "skeleton matches real content shape" rule exists to prevent.
+    static var bodyHeight: CGFloat {
+        UIFont.preferredFont(forTextStyle: .body).lineHeight
+    }
 }

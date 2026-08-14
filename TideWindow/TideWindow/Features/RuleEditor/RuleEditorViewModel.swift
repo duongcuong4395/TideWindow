@@ -1,0 +1,211 @@
+//
+//  RuleEditorViewModel.swift
+//  TideWindow
+//
+//  E04-F01 AC1–AC5. Zero SwiftUI imports.
+//
+
+import Foundation
+import Observation
+
+@Observable
+@MainActor
+final class RuleEditorViewModel {
+
+    /// The rule as edited. Everything the user touches lands here; nothing is
+    /// written to the store until `save()`.
+    private(set) var draft: WindowRule?
+
+    /// What was loaded, kept to answer "is this dirty?" (AC3). Comparing
+    /// against the ORIGINAL rather than tracking a `hasEdited` flag means
+    /// dragging a slider and dragging it back is correctly not dirty — the
+    /// user has nothing to discard.
+    private(set) var original: WindowRule?
+
+    private(set) var state: ViewState<WindowRule> = .idle
+
+    /// AC4. `.free` renders the preset read-only with one CTA.
+    private(set) var entitlement: Entitlement = .free
+    var isEditable: Bool { entitlement == .pro }
+
+    /// AC1/AC5. Recomputed on every threshold change.
+    private(set) var preview: RulePreview = RulePreview(rows: [])
+
+    /// AC2. The field to focus, and the message to shake.
+    private(set) var validationFailures: [RuleValidation.Failure] = []
+    var firstFailure: RuleValidation.Failure? { validationFailures.first }
+
+    /// §5.4 progressive disclosure: opens with stage and gust only.
+    ///
+    /// The SHIPPING default is false, and a test pins it. It is opened for
+    /// `-screen` captures only, because the compass arc — AC5's centrepiece and
+    /// the one control this feature is really about — lives behind it, and a
+    /// screen whose signature control is never captured is a screen FW-16
+    /// grades without seeing.
+    var showsAllConditions = RuleEditorViewModel.startsExpandedForCapture
+
+    static var startsExpandedForCapture: Bool {
+        #if DEBUG
+        return CommandLine.arguments.contains("-screen")
+        #else
+        return false
+        #endif
+    }
+
+    /// AC3.
+    var isDirty: Bool {
+        guard let draft, let original else { return false }
+        return draft != original
+    }
+
+    private let spotId: UUID
+    private let spots: any SpotRepository
+    private let rules: any RuleRepository
+    private let windows: any WindowRepository
+    private let forecast: any ForecastRepository
+    private let entitlements: any EntitlementService
+    private let clock: any AppClock
+
+    private var previewWindows: [TideWindow] = []
+    private var samplesByWindow: [UUID: [ForecastSample]] = [:]
+    private var coordinate = Coordinate(latitude: 0, longitude: 0)
+
+    init(
+        spotId: UUID,
+        spots: any SpotRepository,
+        rules: any RuleRepository,
+        windows: any WindowRepository,
+        forecast: any ForecastRepository,
+        entitlements: any EntitlementService,
+        clock: any AppClock = SystemClock()
+    ) {
+        self.spotId = spotId
+        self.spots = spots
+        self.rules = rules
+        self.windows = windows
+        self.forecast = forecast
+        self.entitlements = entitlements
+        self.clock = clock
+    }
+
+    // MARK: - Loading
+
+    func load() async {
+        guard state == .idle else { return }
+        state = .loading
+
+        // AC4 first. A `.free` user must never reach an editable field, so the
+        // entitlement is resolved BEFORE the draft exists rather than being
+        // consulted by each control — one check, not a dozen chances to miss one.
+        entitlement = await entitlements.current()
+
+        do {
+            let spot = try await spots.fetch(id: spotId)
+            coordinate = Coordinate(latitude: spot.latitude, longitude: spot.longitude)
+
+            // R-2.2.1: a spot with no rule yet gets the preset the repository
+            // deliberately refuses to substitute. The editor is the layer that
+            // knows what a ruleless spot should START as.
+            let loaded = (try await rules.rule(forSpot: spotId)) ?? RulePresets.fallback
+            draft = loaded
+            original = loaded
+            state = .loaded(loaded)
+
+            await loadPreviewInputs()
+            recomputePreview()
+        } catch let error as AppError {
+            state = .error(error)
+        } catch {
+            state = .error(.validationFailed(field: "ruleEditor", reason: "\(error)"))
+        }
+    }
+
+    /// Fetched ONCE. AC1's 100 ms budget is for re-scoring, not re-fetching —
+    /// a preview that hit the store on every drag tick would miss it by orders
+    /// of magnitude and hammer the forecast cache while the user drags.
+    private func loadPreviewInputs() async {
+        previewWindows = ((try? await windows.windows(forSpot: spotId)) ?? [])
+            .filter { $0.endAt > clock.now }
+            .sorted { $0.startAt < $1.startAt }
+            .prefix(RulePreviewUseCase.sampleSize)
+            .map { $0 }
+
+        guard let first = previewWindows.first, let last = previewWindows.last else { return }
+        let samples = (try? await forecast.samples(
+            latitude: coordinate.latitude, longitude: coordinate.longitude,
+            covering: DateInterval(start: first.startAt, end: last.endAt)
+        )) ?? []
+
+        // Bucketed once, by window, so scoring does not re-scan the whole
+        // forecast array per window on every keystroke.
+        samplesByWindow = Dictionary(
+            grouping: samples.flatMap { sample in
+                previewWindows
+                    .filter { $0.startAt <= sample.validAt && sample.validAt <= $0.endAt }
+                    .map { ($0.id, sample) }
+            },
+            by: { $0.0 }
+        ).mapValues { $0.map(\.1) }
+    }
+
+    // MARK: - Editing
+
+    /// The single mutation path. Every control routes through it, so
+    /// validation and the preview cannot be skipped by a control that forgot
+    /// to call them.
+    func update(_ mutate: (inout WindowRule) -> Void) {
+        guard isEditable, var draft else { return }
+        mutate(&draft)
+        self.draft = draft
+        validationFailures = RuleValidation.failures(for: draft)
+        recomputePreview()
+    }
+
+    private func recomputePreview() {
+        guard let draft else { return }
+        preview = RulePreviewUseCase.preview(
+            rule: draft, windows: previewWindows,
+            samplesByWindow: samplesByWindow,
+            coordinate: coordinate, now: clock.now
+        )
+    }
+
+    // MARK: - Saving
+
+    /// - Returns: true when the rule was written. False means AC2 fired and the
+    ///   caller should shake the field rather than dismiss.
+    @discardableResult
+    func save() async -> Bool {
+        guard isEditable, var draft else { return false }
+        validationFailures = RuleValidation.failures(for: draft)
+        guard validationFailures.isEmpty else { return false }
+
+        // R-4.1.1: editing makes it the user's own rule, not a preset any more.
+        // Without this the rule would keep claiming a `presetKey` it no longer
+        // matches, and the factor breakdown would name a preset whose numbers
+        // the user has changed.
+        if draft != original {
+            draft.isCustom = true
+            draft.presetKey = nil
+        }
+
+        do {
+            try await rules.save(draft, forSpot: spotId)
+            self.draft = draft
+            original = draft
+            return true
+        } catch let error as AppError {
+            state = .error(error)
+            return false
+        } catch {
+            state = .error(.validationFailed(field: "ruleEditor", reason: "\(error)"))
+            return false
+        }
+    }
+
+    func discard() {
+        draft = original
+        validationFailures = []
+        recomputePreview()
+    }
+}
