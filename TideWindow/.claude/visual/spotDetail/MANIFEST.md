@@ -1,12 +1,12 @@
 # Visual Capture — spotDetail
-> Captured 2026-08-15 00:41:57 · scheme TideWindow · sim 0839A34D-B46A-4BA9-8EA8-96748C94F513
+> Captured 2026-08-15 08:55:45 · scheme TideWindow · sim 0839A34D-B46A-4BA9-8EA8-96748C94F513
 
 ## Provenance — what is actually in these PNGs (v26.1)
 | | |
 |---|---|
 | Bundle | `com.CuongDD.TideWindow` |
 | Launched with | `-screen spotDetail` |
-| Frontmost pid | 47486 (asserted after launch, not assumed) |
+| Frontmost pid | 12676 (asserted after launch, not assumed) |
 | Distinct renders | 4 of 4 |
 
 RENDER-DISTINCTNESS: 4 of 4
@@ -51,26 +51,28 @@ never used.
 
 | # | Question | Verdict |
 |---|---|---|
-| 1 | Does this look like the **Visual Thesis**, or like the checklist? | **Thesis.** "An instrument that shows its work." Header carries station, id, datum and distance inline; the readout reads "0.2 m MLLW" with its observation time; and the curve now LABELS the two published extremes it was derived from — "00:06 · 0.2 m" and "06:06 · 1.8 m". |
-| 2 | Any **Anti-Pattern** visibly violated? (name it) | **No.** AP-03: the only filled region is the accent band. AP-05 goes through `MeasurementText`. AP-01: the verdict is the word 'Go', never a coloured chip. |
+| 1 | Does this look like the **Visual Thesis**, or like the checklist? | **Thesis.** Header carries station, id, datum and distance inline; the readout reads "0.2 m MLLW" with its observation time; the curve labels the two published extremes it was derived from. |
+| 2 | Any **Anti-Pattern** visibly violated? (name it) | **No.** AP-03: the only filled region is the accent band. AP-05 goes through `MeasurementText`. AP-01: the verdict is the word 'Go'. |
 | 3 | Is the primary action visually dominant without reading labels? | **Yes.** The Arm CTA is the only filled control, in `colorPrimary` per DV-04 so the accent stays with the Window Band. |
-| 4 | Does the **density** match the decision (row height, section gap)? | **Yes.** Chart dominant, three readouts on one row, CTA, then Tier 2 access points on scroll. |
+| 4 | Does the **density** match the decision (row height, section gap)? | **Yes.** Chart dominant, three readouts on one row, CTA, Tier 2 on scroll. |
 | 5 | AX5: anything truncated, clipped, or overlapping? | **No.** The readout row stacks at accessibility sizes; the screen scrolls. |
-| 6 | Dark mode: any element that vanishes or loses contrast? | **No.** Curve, band, labels and readouts all hold in dark. |
-| 7 | If this is the **Signature Moment**, does it land? If not, is it correctly unremarkable? | **Yes — this IS the Signature Moment, and TASK_6.3 completed it.** §5.4 requires the bracketing extremes to be shown "with their published times and heights, so the user can see the derivation rather than being asked to trust it". They were bare DOTS. A dot marks a place; it teaches nothing. Now labelled — which is also what makes the deliberately-unmirrored RTL axis readable (DV-05). |
+| 6 | Dark mode: any element that vanishes or loses contrast? | **No.** Curve, band, extreme labels and readouts all hold in dark. |
+| 7 | If this is the **Signature Moment**, does it land? If not, is it correctly unremarkable? | **Yes — the Signature Moment, now complete.** §5.4's bracketing extremes are labelled with their published times and heights rather than left as bare dots. |
 
 ## Verdict
 STATUS: [x] PASS  [ ] FIX REQUIRED
 
 Written AFTER the final capture.
 
-FIXES:
-- §5.4's extreme labels did not exist — the two published extremes were bare
-  dots. Now "00:06 · 0.2 m" / "06:06 · 1.8 m", in the STATION's time zone.
-- Getting them placed took three captures. Clamping alone drew the peak's label
-  ON the curve stroke; auto-flipping put it across the descending flanks. The
-  fix was reserving `labelHeadroom` in the PLOT AREA so a high never sits at the
-  canvas edge — after which the flip logic had nothing to do and was deleted.
+FIXES (TASK_6.4):
+- The Arm button said "Arm Window" even when the window WAS armed, and
+  `ArmWindowViewModel.disarm()` — implemented and tested since F-004 — had no
+  caller anywhere in the app. A user could commit to a window and had no way to
+  take it back short of letting it expire. The button now toggles, and the
+  first-time explanation gives way to "Armed. The countdown is on your Lock
+  Screen" once the countdown itself is the model.
+- Found by the STRING audit: `spot_detail.disarm` was an orphaned key, which is
+  what an unbuilt affordance looks like from the catalogue's side.
 
 > Anything failing 1, 2 or 4 is a **design-direction** violation, not a lint
 > finding — fix it against the direction document, don't just satisfy a gate.

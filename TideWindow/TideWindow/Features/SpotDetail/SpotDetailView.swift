@@ -59,7 +59,7 @@ struct SpotDetailView: View {
             ErrorStateView(
                 headline: error.errorDescription ?? String(localized: "windows.error.headline"),
                 message: nil,
-                retryTitle: String(localized: "windows.retry")
+                retryTitle: String(localized: "common.retry.button")
             ) {
                 Task { await reload() }
             }
@@ -328,9 +328,24 @@ struct SpotDetailView: View {
 
     private func armButton(_ loaded: SpotDetailContent) -> some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
-            Button(String(localized: "spot_detail.arm")) {
+            // TASK_6.4: an ARMED window used to show "Arm Window" again, and
+            // `ArmWindowViewModel.disarm()` — implemented and tested since
+            // F-004 — had no caller anywhere in the app. A user could commit to
+            // a window and had no way to take it back except letting it expire.
+            //
+            // Found by the string audit: `spot_detail.disarm` was an orphaned
+            // key, which is what an unbuilt affordance looks like from the
+            // catalogue's side.
+            Button(isArmed(loaded) ? String(localized: "spot_detail.disarm")
+                                   : String(localized: "spot_detail.arm")) {
                 HapticFeedback.impact(.medium)
-                Task { await arm?.arm(windowId: loaded.window.id) }
+                Task {
+                    if isArmed(loaded) {
+                        await arm?.disarm(loaded.window)
+                    } else {
+                        await arm?.arm(windowId: loaded.window.id)
+                    }
+                }
             }
             // DV-04: filled, but in `colorPrimary` rather than `colorAccent`.
             // The accent on THIS screen belongs to the Window Band — see the
@@ -342,12 +357,21 @@ struct SpotDetailView: View {
             .disabled(arm?.isArming == true)
 
             // §5.6: a one-time caption the first time a GO appears. It explains
-            // what arming DOES, because there is no prior model for it.
-            Text(String(localized: "spot_detail.arm.first_time"))
+            // what arming DOES, because there is no prior model for it. Once
+            // armed, the explanation is spent — the countdown IS the model.
+            Text(String(localized: isArmed(loaded) ? "spot_detail.armed"
+                                                   : "spot_detail.arm.first_time"))
                 .font(AppFonts.footnote)
                 .foregroundStyle(AppColors.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    /// The window's own persisted status, not the view model's in-memory copy:
+    /// Spot Detail can be reached fresh from a widget deep link, where the arm
+    /// view model has not yet loaded anything.
+    private func isArmed(_ loaded: SpotDetailContent) -> Bool {
+        loaded.window.status == .armed || loaded.window.status == .running
     }
 
     // MARK: - Behaviour

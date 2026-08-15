@@ -376,12 +376,26 @@ private struct ScaffoldPlaceholder: View {
             Image(systemName: "water.waves")
                 .imageScale(.large)
                 .font(.title2.weight(.medium))       // §0.5.4: one symbol weight
-            Text(label)
+            // TASK_6.4. In DEBUG this stays developer-facing and loud, because
+            // FW-16 must never mistake it for a designed screen. In RELEASE it
+            // must not: "Phase 3 scaffold — screen not built yet" shipped as
+            // real copy, reachable by any route that falls through — today
+            // `.accessPoints`, tomorrow whatever is added without wiring.
+            #if DEBUG
+            Text(verbatim: label)
                 .font(.headline)
-            Text("Phase 3 scaffold — screen not built yet")
+            Text(verbatim: "Phase 3 scaffold — screen not built yet")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
+            #else
+            Text("route.unavailable.headline")
+                .font(.headline)
+            Text("route.unavailable.body")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+            #endif
         }
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity)

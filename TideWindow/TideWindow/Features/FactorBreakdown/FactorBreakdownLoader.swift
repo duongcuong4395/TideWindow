@@ -38,7 +38,7 @@ struct FactorBreakdownLoader: View {
                 ErrorStateView(
                     headline: String(localized: "spot_detail.empty.headline"),
                     message: String(localized: "spot_detail.empty.body"),
-                    retryTitle: String(localized: "windows.retry")
+                    retryTitle: String(localized: "common.retry.button")
                 ) {
                     failed = false
                     Task { await load() }

@@ -113,17 +113,6 @@
         }
       }
     },
-    "access.retry": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Retry"
-          }
-        }
-      }
-    },
     "access.title": {
       "extractionState": "manual",
       "localizations": {
@@ -135,24 +124,26 @@
         }
       }
     },
-    "access_points.empty.body": {
+    "activity.gust.format": {
+      "comment": "E03-F01 Lock Screen gust and direction. Was hardcoded English until TASK_6.4.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "OpenStreetMap has nothing tagged near here yet."
+            "value": "gust %1$d kt %2$@"
           }
         }
       }
     },
-    "access_points.empty.headline": {
+    "activity.height.format": {
+      "comment": "E03-F01 Lock Screen height. AP-05: value, unit and datum as one string — a height without its datum is not a NOAA number. Ordered arguments because other languages reorder them.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No mapped access points"
+            "value": "%1$.1f m %2$@"
           }
         }
       }
@@ -475,28 +466,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cancel"
-          }
-        }
-      }
-    },
-    "common.done.button": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Done"
-          }
-        }
-      }
-    },
-    "common.open_settings.button": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open Settings"
           }
         }
       }
@@ -837,17 +806,6 @@
         }
       }
     },
-    "error.recovery.loosen_a_rule": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Loosen a rule"
-          }
-        }
-      }
-    },
     "error.recovery.move_the_pin": {
       "extractionState": "manual",
       "localizations": {
@@ -855,29 +813,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Move the pin"
-          }
-        }
-      }
-    },
-    "error.recovery.pick_another_station": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pick another station"
-          }
-        }
-      }
-    },
-    "error.rule.gust_cutoff": {
-      "comment": "E04-F01 AC2, verbatim. Shown ONLY by the Rule Editor when gustCutoffKnots <= gustComfortKnots.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enter a gust cutoff above the comfort limit."
           }
         }
       }
@@ -1002,18 +937,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$d of %2$d pts"
-          }
-        }
-      }
-    },
-    "factors.stale.format": {
-      "comment": "R-2.5.2. The exact fetch time, so the user can judge the number rather than only distrust it.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wind data from %@"
           }
         }
       }
@@ -1386,18 +1309,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unlimited spots"
-          }
-        }
-      }
-    },
-    "paywall.features.title": {
-      "comment": "Comparison table heading.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "What Pro adds"
           }
         }
       }
@@ -1948,6 +1859,30 @@
         }
       }
     },
+    "route.unavailable.body": {
+      "comment": "Says what is true without exposing build internals. Not an error — the user did nothing wrong.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This part of TideWindow isn't ready in this version."
+          }
+        }
+      }
+    },
+    "route.unavailable.headline": {
+      "comment": "RELEASE fallback for a route with no screen. The DEBUG build shows a loud developer diagnostic instead, which must never reach a user.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not available yet"
+          }
+        }
+      }
+    },
     "rule_editor.arc.a11y.any": {
       "comment": "AC5 VoiceOver value when the rule sets no wind direction preference. Must not announce a bearing the user never chose.",
       "extractionState": "manual",
@@ -2128,18 +2063,6 @@
         }
       }
     },
-    "rule_editor.height.any": {
-      "comment": "Height band unconstrained.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Any height"
-          }
-        }
-      }
-    },
     "rule_editor.height.max": {
       "comment": "Height band upper edge.",
       "extractionState": "manual",
@@ -2248,18 +2171,6 @@
         }
       }
     },
-    "rule_editor.name.label": {
-      "comment": "Rule name field label.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Name"
-          }
-        }
-      }
-    },
     "rule_editor.percent.format": {
       "comment": "A percentage threshold.",
       "extractionState": "manual",
@@ -2292,17 +2203,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "No windows to preview yet"
-          }
-        }
-      }
-    },
-    "rule_editor.preview.none_pass": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "None of the next 20 windows pass"
           }
         }
       }
@@ -2667,17 +2567,19 @@
       }
     },
     "spot_detail.armed": {
+      "comment": "Replaces the first-time explanation once armed: the countdown itself is now the model, so the caption states the state instead.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Armed"
+            "value": "Armed. The countdown is on your Lock Screen."
           }
         }
       }
     },
     "spot_detail.disarm": {
+      "comment": "E03-F01. Verb-first. Shown when this window is already armed — before TASK_6.4 the button said 'Arm Window' again and disarm() had no caller.",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -2710,17 +2612,6 @@
         }
       }
     },
-    "spot_detail.empty.no_predictions.headline": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No predictions for this station"
-          }
-        }
-      }
-    },
     "spot_detail.label.score": {
       "extractionState": "manual",
       "localizations": {
@@ -2728,39 +2619,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "score"
-          }
-        }
-      }
-    },
-    "spot_detail.readout.gust": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "gust %d kt"
-          }
-        }
-      }
-    },
-    "spot_detail.readout.height": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ m"
-          }
-        }
-      }
-    },
-    "spot_detail.readout.score": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%d"
           }
         }
       }
@@ -3213,6 +3071,7 @@
       }
     },
     "windows.armed.marker": {
+      "comment": "VoiceOver label for the armed-window glyph. It is the only cue distinguishing an armed row, so it must not be accessibilityHidden.",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -3230,18 +3089,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tides: NOAA CO-OPS · Weather: MET Norway (CC BY 4.0)"
-          }
-        }
-      }
-    },
-    "windows.day_header.format": {
-      "comment": "Day divider. The date is formatted in the station's time zone.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@"
           }
         }
       }
@@ -3275,72 +3122,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nothing in range"
-          }
-        }
-      }
-    },
-    "windows.empty.no_spots.body": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add the water you actually fish. TideWindow scores it against your rules."
-          }
-        }
-      }
-    },
-    "windows.empty.no_spots.cta": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add a Spot"
-          }
-        }
-      }
-    },
-    "windows.empty.no_spots.headline": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No spots yet"
-          }
-        }
-      }
-    },
-    "windows.empty.nothing_in_range.body": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No window in the next 7 days clears your rules for these spots."
-          }
-        }
-      }
-    },
-    "windows.empty.nothing_in_range.headline": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nothing in range"
-          }
-        }
-      }
-    },
-    "windows.empty.offline.headline": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No saved predictions yet"
           }
         }
       }
@@ -3384,7 +3165,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add a spot"
+            "value": "Add a Spot"
           }
         }
       }
@@ -3431,17 +3212,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tide only — no wind data"
-          }
-        }
-      }
-    },
-    "windows.retry": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Retry"
           }
         }
       }

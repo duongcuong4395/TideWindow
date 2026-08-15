@@ -154,14 +154,27 @@ private struct ConditionsLine: View {
         HStack(spacing: 6) {
             // AP-05 / R-1.2.2: a height never appears without its datum, and
             // that rule does not stop at the app's edge.
-            Text("\(context.state.tideHeightMeters, specifier: "%.1f") m \(context.attributes.datum)")
-            Text("·")
+            // AP-05: height + unit + datum as ONE string, never a bare
+            // numeral. The Lock Screen is where a naked score would be least
+            // checkable — the rejected reference app's exact failure.
+            Text(
+                String(
+                    format: String(localized: "activity.height.format", bundle: .main),
+                    context.state.tideHeightMeters, context.attributes.datum
+                )
+            )
+            Text(verbatim: "·")
             // AC12: the bearing is TEXT, never an arrow. An unmirrored arrow
             // glyph under RTL points at the opposite compass bearing.
-            Text("gust \(context.state.gustKnots) kt \(context.state.windFromCompass)")
+            Text(
+                String(
+                    format: String(localized: "activity.gust.format", bundle: .main),
+                    context.state.gustKnots, context.state.windFromCompass
+                )
+            )
 
             if context.state.isStale {
-                Text("·")
+                Text(verbatim: "·")
                 // AC2: the stale marker carries the FETCH TIME, so the user can
                 // judge the number rather than only being told to distrust it.
                 Text(context.state.fetchedAt, style: .time)

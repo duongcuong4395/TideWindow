@@ -67,7 +67,7 @@ struct RuleEditorView: View {
             ErrorStateView(
                 headline: error.errorDescription ?? String(localized: "windows.error.headline"),
                 message: nil,
-                retryTitle: String(localized: "windows.retry")
+                retryTitle: String(localized: "common.retry.button")
             ) {
                 Task { await start(force: true) }
             }

@@ -72,14 +72,28 @@ struct LocalizationTests {
     /// §14.6 ships final copy, not placeholders. If one of these regresses to a
     /// key, an empty state renders as gibberish at exactly the moment a
     /// first-run user is deciding whether to keep the app.
+    /// CORRECTED 2026-08-15 (TASK_6.4). This asserted `windows.empty.no_spots.*`
+    /// — a key family `WindowsView` does not use and never did; it renders
+    /// `windows.no_spots.*`. The test passed because the keys RESOLVED, not
+    /// because the screen showed them, so it was verifying copy no user could
+    /// reach while the real strings went unchecked.
+    ///
+    /// Found by the orphan sweep: those three keys were referenced by nothing
+    /// but this test.
     @Test("Empty-state copy resolves")
     func emptyStateCopyResolves() {
-        let headline = String(localized: "windows.empty.no_spots.headline")
-        let body = String(localized: "windows.empty.no_spots.body")
-        let cta = String(localized: "windows.empty.no_spots.cta")
+        let headline = String(localized: "windows.no_spots.headline")
+        let body = String(localized: "windows.no_spots.body")
+        let cta = String(localized: "windows.no_spots.cta")
 
-        #expect(headline == "No spots yet")
-        #expect(body.contains("TideWindow scores it against your rules"))
-        #expect(cta == "Add a Spot")
+        #expect(headline.hasPrefix("windows.") == false, "must resolve, not echo the key")
+        #expect(body.hasPrefix("windows.") == false)
+        #expect(cta == "Add a Spot", "same action, same spelling as the Spots empty state")
+
+        // The OTHER empty state — spots exist, but nothing scores. A different
+        // situation needing different copy and a different CTA.
+        let loosen = String(localized: "windows.empty.cta")
+        #expect(loosen.hasPrefix("windows.") == false)
+        #expect(loosen != cta, "two different nothings must not offer the same action")
     }
 }

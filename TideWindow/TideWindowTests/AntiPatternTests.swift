@@ -300,3 +300,79 @@ struct DarkModeTests {
         #expect(Self.hasDarkVariant(accent.json))
     }
 }
+
+@Suite("Interface writing — TASK_6.4")
+struct InterfaceWritingTests {
+
+    private static func catalogue() throws -> [String: String] {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "TideWindow/Resources/Localizable.xcstrings")
+        let json = try JSONSerialization.jsonObject(with: Data(contentsOf: url))
+        let strings = (json as? [String: Any])?["strings"] as? [String: Any] ?? [:]
+
+        return strings.compactMapValues { entry in
+            ((entry as? [String: Any])?["localizations"] as? [String: Any])
+                .flatMap { ($0["en"] as? [String: Any]) }
+                .flatMap { ($0["stringUnit"] as? [String: Any]) }
+                .flatMap { $0["value"] as? String }
+        }
+    }
+
+    /// Every key in the catalogue is referenced by some source file.
+    ///
+    /// An orphan is not merely dead weight — it is what an UNBUILT affordance
+    /// looks like from the catalogue's side. This sweep found `spot_detail.disarm`
+    /// orphaned, and that turned out to mean `ArmWindowViewModel.disarm()` was
+    /// implemented, tested, and unreachable: a user could commit to a window
+    /// and had no way to take it back.
+    @Test("No orphaned strings")
+    func noOrphanedStrings() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+
+        var source = ""
+        for target in ["TideWindow", "TideWindowWidget"] {
+            let urls = FileManager.default
+                .enumerator(at: root.appending(path: target), includingPropertiesForKeys: nil)?
+                .compactMap { $0 as? URL }
+                .filter { $0.pathExtension == "swift" } ?? []
+            for url in urls {
+                source += (try? String(contentsOf: url, encoding: .utf8)) ?? ""
+            }
+        }
+
+        let orphans = try Self.catalogue().keys.filter { source.contains("\"\($0)\"") == false }
+        #expect(orphans.isEmpty, "orphaned keys: \(orphans.sorted())")
+    }
+
+    /// UX-5: "Errors: actionable + cause". A message that names a failure
+    /// without a next step leaves the user with nothing to do.
+    @Test("Error copy is actionable, not a status report")
+    func errorCopyIsActionable() throws {
+        let catalogue = try Self.catalogue()
+        let banned = ["Error", "Failed", "Something went wrong", "Unknown error", "null", "nil"]
+
+        for (key, value) in catalogue where key.contains("error") || key.contains("offline") {
+            for phrase in banned {
+                #expect(
+                    value != phrase,
+                    "\(key) is a status report, not an instruction: \(value)"
+                )
+            }
+        }
+    }
+
+    /// The two spellings of one action that this audit found — "Add a Spot" on
+    /// the Spots empty state (E01-F01 AC1's verbatim copy) and "Add a spot" on
+    /// the Windows one. The same button in two places must read the same.
+    @Test("One action, one spelling")
+    func oneActionOneSpelling() throws {
+        let catalogue = try Self.catalogue()
+        let ctas = catalogue
+            .filter { $0.key.hasSuffix(".cta") && $0.value.lowercased().contains("add a spot") }
+            .map(\.value)
+
+        #expect(Set(ctas).count <= 1, "the add-spot CTA is spelled \(Set(ctas).sorted())")
+    }
+}

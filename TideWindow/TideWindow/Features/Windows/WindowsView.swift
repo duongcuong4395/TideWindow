@@ -74,7 +74,7 @@ struct WindowsView: View {
             ErrorStateView(
                 headline: error.errorDescription ?? String(localized: "windows.error.headline"),
                 message: nil,
-                retryTitle: String(localized: "windows.retry")
+                retryTitle: String(localized: "common.retry.button")
             ) {
                 Task { await viewModel?.refresh(manual: true) }
             }
@@ -172,7 +172,7 @@ struct WindowsView: View {
                 .foregroundStyle(AppColors.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
-            Button(String(localized: "windows.retry")) {
+            Button(String(localized: "common.retry.button")) {
                 Task { await viewModel?.refresh(manual: true) }
             }
             .font(AppFonts.footnote)

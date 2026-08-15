@@ -74,7 +74,12 @@ struct WindowRow: View {
                 Image(systemName: "bolt.horizontal.fill")
                     .font(AppFonts.caption)
                     .foregroundStyle(AppColors.accent)
-                    .accessibilityHidden(true)
+                    // NOT hidden. This glyph is the ONLY thing distinguishing
+                    // an armed window from any other row, and hiding it left a
+                    // VoiceOver user with no way to tell which window they had
+                    // committed to. A decorative symbol may be hidden; a
+                    // load-bearing one must be labelled.
+                    .accessibilityLabel(Text("windows.armed.marker"))
             }
 
             Text(ranked.spotName)

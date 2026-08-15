@@ -72,7 +72,7 @@ struct PaywallView: View {
         ErrorStateView(
             headline: String(localized: "paywall.offline.headline"),
             message: String(localized: "paywall.offline.body"),
-            retryTitle: String(localized: "windows.retry")
+            retryTitle: String(localized: "common.retry.button")
         ) {
             Task { await viewModel?.retry() }
         }

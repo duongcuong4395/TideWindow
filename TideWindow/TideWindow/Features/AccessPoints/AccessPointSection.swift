@@ -85,7 +85,7 @@ struct AccessPointSection: View {
             ErrorStateView(
                 headline: String(localized: "access.error.headline"),
                 message: nil,
-                retryTitle: String(localized: "access.retry")
+                retryTitle: String(localized: "common.retry.button")
             ) {
                 Task { await viewModel?.retry(for: spot) }
             }

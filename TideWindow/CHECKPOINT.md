@@ -2,7 +2,19 @@
 > LAST_UPDATED: 2026-08-14 09:45:00
 
 ## CURRENT_POSITION
-PHASE: 6 | TASK_ID: 6.3 | TASK_NAME: accessibility-audit | STATUS: ✅ DONE
+PHASE: 6 | TASK_ID: 6.4 | TASK_NAME: writing-for-interfaces | STATUS: ✅ DONE
+
+## TASK_6.4 — the string audit found UI defects, not just copy defects
+1. NO WAY TO DISARM. `spot_detail.disarm` was an orphaned key;
+   `ArmWindowViewModel.disarm()` had existed and been tested since F-004 with
+   NO caller. The Arm button said "Arm Window" even when armed.
+2. The armed-window glyph was `.accessibilityHidden(true)` — the only cue
+   distinguishing an armed row, invisible to VoiceOver.
+3. `ScaffoldPlaceholder` shipped "Phase 3 scaffold — screen not built yet" in
+   RELEASE. Now DEBUG-only, with real copy for users.
+4. The Live Activity's hardcoded English moved into the shared catalogue.
+5. `LocalizationTests` asserted a key family the app never rendered — it passed
+   because the keys RESOLVED, not because any screen showed them.
 
 ## TASK_6.3
 FW-6 PASS. H-04 fully satisfied — every animation respects Reduce Motion, the

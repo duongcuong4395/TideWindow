@@ -209,3 +209,73 @@ that direction is no longer implied by layout — which the labels now carry.
 Three captures to place them: clamping drew the peak's label on the curve
 stroke, auto-flipping put it across the descending flanks, and the fix was
 reserving headroom in the plot area so a high never sits at the canvas edge.
+
+---
+
+# TASK_6.4 — writing for interfaces (2026-08-15)
+
+## The audit's own "celebratory success" rule, rejected again
+
+*"Success: celebratory ('Saved!' 'Done!' 'All set!')"* is the third generic
+remedy this phase has prescribed that AP-04 forbids: **"No celebratory motion,
+ever… Arming a window records a preference; it does not achieve anything."** The
+copy follows the same rule as the motion. Saving a rule says nothing; the
+preview already showed the user what changed.
+
+## Two defects the STRING audit found in the UI
+
+An orphaned key is not dead weight — it is what an **unbuilt affordance** looks
+like from the catalogue's side. Sweeping for orphans found two.
+
+### 1. There was no way to disarm a window
+
+`spot_detail.disarm` was orphaned. `ArmWindowViewModel.disarm()` has existed and
+been tested since F-004 — and **nothing in the app called it**. The Arm button
+said "Arm Window" whether or not the window was already armed. A user could
+commit to a window and had no way to take it back short of letting it expire.
+
+The button now toggles, and the first-time explanation gives way to *"Armed. The
+countdown is on your Lock Screen."* once the countdown itself is the model.
+
+### 2. VoiceOver could not tell an armed window from any other
+
+`windows.armed.marker` was orphaned because the glyph carried
+`.accessibilityHidden(true)`. That symbol is the ONLY thing distinguishing an
+armed row — R-2.3.1 pins it to position 1, but position is not announced. A
+decorative symbol may be hidden; a load-bearing one must be labelled.
+
+## And developer copy that shipped
+
+`ScaffoldPlaceholder` renders **"Phase 3 scaffold — screen not built yet"** and
+was not `#if DEBUG`. Any route falling through reaches it — today `.accessPoints`,
+tomorrow whatever is added without wiring. DEBUG keeps the loud diagnostic
+because FW-16 must never mistake it for a designed screen; RELEASE now says
+"Not available yet · This part of TideWindow isn't ready in this version."
+
+## The Live Activity's hardcoded English is gone
+
+`"gust \(x) kt \(dir)"` and `"\(height) m \(datum)"` were literals. They had no
+catalogue to move into until F-007 shared one with the extension. Now
+`activity.gust.format` and `activity.height.format`, the latter binding value +
+unit + datum as one string — AP-05 on the surface where a naked number is least
+checkable.
+
+## Consistency
+
+- **"Add a Spot" vs "Add a spot"** on the same action, two screens. Aligned to
+  E01-F01 AC1's verbatim copy.
+- **Three keys for retry, two spellings** ("Retry" / "Try Again"). Consolidated
+  to one key, `common.retry.button` = "Try Again", used by seven screens —
+  actionable beats terse, and one key is how the two spellings stop recurring.
+- **28 orphaned keys removed.**
+
+## A test that verified copy no user could reach
+
+`LocalizationTests.emptyStateCopyResolves` asserted `windows.empty.no_spots.*` —
+a key family `WindowsView` does not use and never did; it renders
+`windows.no_spots.*`. The test passed because the keys RESOLVED, not because the
+screen showed them. Corrected to assert the strings actually rendered, plus that
+the two different empty states do not offer the same CTA.
+
+Three tests now enforce this task: no orphaned strings, error copy that is not a
+status report, and one spelling per action.
