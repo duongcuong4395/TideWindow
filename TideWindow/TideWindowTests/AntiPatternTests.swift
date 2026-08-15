@@ -449,3 +449,89 @@ struct MotionPolishTests {
         }
     }
 }
+
+@Suite("String catalogue — TASK_6.6")
+struct StringCatalogueTests {
+
+    private static func sources() -> [String] {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+        return ["TideWindow", "TideWindowWidget"].flatMap { target -> [String] in
+            let urls = FileManager.default
+                .enumerator(at: root.appending(path: target), includingPropertiesForKeys: nil)?
+                .compactMap { $0 as? URL }
+                .filter { $0.pathExtension == "swift" } ?? []
+            return urls.compactMap { try? String(contentsOf: $0, encoding: .utf8) }
+        }
+    }
+
+    private static func catalogueKeys() throws -> Set<String> {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "TideWindow/Resources/Localizable.xcstrings")
+        let json = try JSONSerialization.jsonObject(with: Data(contentsOf: url))
+        let strings = (json as? [String: Any])?["strings"] as? [String: Any] ?? [:]
+        return Set(strings.keys)
+    }
+
+    /// A key with no catalogue entry renders as ITSELF — the user sees
+    /// "windows.empty.headline" where the sentence should be. It is the one
+    /// localisation failure that is invisible in code review and unmissable on
+    /// screen, and it is exactly what `-screen factorBreakdown` showed once
+    /// when a route pointed at a scaffold.
+    @Test("Every key referenced in code exists in the catalogue")
+    func noMissingKeys() throws {
+        let catalogue = try Self.catalogueKeys()
+        var used: Set<String> = []
+
+        for source in Self.sources() {
+            for pattern in [
+                #"String\(localized:\s*"([^"]+)""#,
+                #"LocalizedStringKey\("([^"]+)"\)"#,
+                #"Text\("([a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+)""#,
+            ] {
+                let regex = try NSRegularExpression(pattern: pattern)
+                let range = NSRange(source.startIndex..., in: source)
+                for match in regex.matches(in: source, range: range) {
+                    if let r = Range(match.range(at: 1), in: source) {
+                        used.insert(String(source[r]))
+                    }
+                }
+            }
+        }
+
+        let missing = used.subtracting(catalogue).sorted()
+        #expect(missing.isEmpty, "keys with no catalogue entry render as themselves: \(missing)")
+        #expect(used.isEmpty == false, "the scan found no keys at all — the patterns are broken")
+    }
+
+    /// `NSLocalizedString` is the pre-Xcode-15 pattern. Mixing it with a String
+    /// Catalogue means two extraction mechanisms and one of them silently wins.
+    @Test("No NSLocalizedString anywhere")
+    func noLegacyLocalization() {
+        for source in Self.sources() {
+            #expect(source.contains("NSLocalizedString") == false)
+        }
+    }
+
+    /// UX-5: destructive confirmations name the CONSEQUENCE. "OK" on a
+    /// discard dialog tells the user nothing about what they are agreeing to.
+    @Test("Destructive confirmations name the consequence")
+    func destructiveConfirmationsAreSpecific() throws {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "TideWindow/Resources/Localizable.xcstrings")
+        let json = try JSONSerialization.jsonObject(with: Data(contentsOf: url))
+        let strings = (json as? [String: Any])?["strings"] as? [String: Any] ?? [:]
+
+        for (key, entry) in strings where key.contains("discard") || key.contains("confirm") {
+            let value = ((entry as? [String: Any])?["localizations"] as? [String: Any])
+                .flatMap { $0["en"] as? [String: Any] }
+                .flatMap { $0["stringUnit"] as? [String: Any] }
+                .flatMap { $0["value"] as? String } ?? ""
+
+            #expect(["OK", "Yes", "Confirm"].contains(value) == false,
+                    "\(key) = \(value) — name what happens, not that it happens")
+        }
+    }
+}

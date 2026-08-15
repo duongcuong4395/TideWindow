@@ -316,3 +316,34 @@ It is acknowledged, not congratulated.
 
 That is now a test, negative-controlled: swapping arming's impact for a success
 notification fails it.
+
+---
+
+# TASK_6.6 — string catalogue audit (2026-08-15)
+
+Largely pre-empted by TASK_6.4's orphan sweep, which checked catalogue → code.
+This task closes the OTHER direction and makes both enforceable.
+
+| Check | Result |
+|---|---|
+| Keys referenced in code with no catalogue entry | **0** of 255 |
+| `NSLocalizedString` anywhere | **0** |
+| Hardcoded English in a View body | **0** — the last two (the Live Activity's gust and height) moved in 6.4 |
+| Destructive confirmations naming the consequence | **Pass** — "Discard" / "Keep Editing", never "OK" |
+
+A missing key is the one localisation failure that is invisible in code review
+and unmissable on screen: the user sees `windows.empty.headline` where the
+sentence should be. Now a test, negative-controlled by renaming a key at one
+call site.
+
+## Copy items already settled
+
+- **Buttons verb-first** — audited in 6.4; "Add a Spot", "Move the pin",
+  "Restore Purchases", "Place my first spot", "Disarm".
+- **Errors actionable** — tested in 6.4: no key may read "Error" or "Failed".
+- **Onboarding benefit-led** — "Pick the water you actually fish", not "This app
+  scores tide windows".
+- **Loading informative** — there is no loading COPY at all. Every content
+  surface uses `TideSkeletonView`, which Q9 prefers to a spinner with a label.
+- **"Success moments: celebratory"** — rejected for the FIFTH time this phase.
+  AP-04 governs copy as it governs motion.
