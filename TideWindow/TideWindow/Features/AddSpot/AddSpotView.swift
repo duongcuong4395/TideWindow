@@ -19,6 +19,7 @@ import SwiftUI
 
 struct AddSpotView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.dismiss) private var dismiss
 
     @State private var viewModel: AddSpotViewModel
@@ -146,6 +147,13 @@ struct AddSpotView: View {
     // MARK: Step 1 — the pin
 
     private var placeSpotStep: some View {
+        // Scrolls, like steps 2 and 3 already did. At AX5 this was a plain
+        // VStack and the map — step 1's entire interaction — collapsed to ZERO
+        // height, because it is sized `maxHeight: .infinity` and the expanded
+        // text left nothing over. The screen said "Tap the map to drop a pin"
+        // with no map on it. The primary action is pinned separately by
+        // `.safeAreaInset`, so scrolling costs nothing.
+        ScrollView {
         VStack(alignment: .leading, spacing: Spacing.l) {
             stepHeader(
                 title: String(localized: "add_spot.step1.headline"),
@@ -223,7 +231,11 @@ struct AddSpotView: View {
                 }
             }
             .clipShape(.rect(cornerRadius: AppTheme.Radius.card))
-            .frame(maxHeight: .infinity)
+            // A MINIMUM, not just a maximum. `maxHeight: .infinity` alone means
+            // "take what is left", and at AX5 there is nothing left — the map
+            // rendered at zero height and vanished from a screen whose only
+            // instruction is to tap it.
+            .frame(minHeight: AppTheme.minimumMapHeight, maxHeight: .infinity)
 
             // ERR-GEO-001 / AC3 / AC6 must be surfaced HERE.
             //
@@ -262,6 +274,7 @@ struct AddSpotView: View {
         }
         .padding(.horizontal, Spacing.l)
         .padding(.top, Spacing.l)
+        }
     }
 
     /// R-1: flat rows on Tier 0, hairline between — NOT a card per result.
@@ -437,10 +450,26 @@ struct AddSpotView: View {
             Text(title)
                 .appTitle2()
                 .foregroundStyle(AppColors.textPrimary)
-            Text(caption)
-                .font(AppFonts.body)
-                .foregroundStyle(AppColors.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
+
+            // The caption is dropped at accessibility sizes.
+            //
+            // At AX5 the header alone consumed the whole screen and pushed the
+            // MAP — step 1's entire interaction — off the bottom. The screen
+            // said "Tap the map to drop a pin" with no map in sight, which is a
+            // functional failure, not a cosmetic one. The AX5 capture showed it.
+            //
+            // The headline already asks the question ("Where do you fish?"),
+            // and the map is self-evident once visible, so the caption is the
+            // redundant line and therefore the one to drop. Same call as the
+            // widget's row count: when everything cannot fit, the ESSENTIAL
+            // thing stays.
+            if dynamicTypeSize.isAccessibilitySize == false {
+                Text(caption)
+                    .font(AppFonts.body)
+                    .foregroundStyle(AppColors.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
@@ -465,7 +494,13 @@ struct AddSpotView: View {
         // AC4: disabled synchronously from the first tap.
         .disabled(isPrimaryDisabled)
         .padding(.horizontal, Spacing.l)
-        .padding(.bottom, Spacing.s)
+        .padding(.vertical, Spacing.s)
+        // An OPAQUE bar. `safeAreaInset` insets the scroll content beneath this
+        // view, but without a background the scrolled text shows straight
+        // through the button — at AX5 the "Location is off…" note rendered
+        // superimposed on "Next" and neither was readable. Step 1 only became
+        // scrollable in this task, so nothing had ever scrolled under it before.
+        .background(.bar)
     }
 
     private var primaryActionTitle: String {

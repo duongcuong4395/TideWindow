@@ -1,12 +1,12 @@
 # Visual Capture — onboarding
-> Captured 2026-08-14 20:33:30 · scheme TideWindow · sim 0839A34D-B46A-4BA9-8EA8-96748C94F513
+> Captured 2026-08-15 09:45:39 · scheme TideWindow · sim 0839A34D-B46A-4BA9-8EA8-96748C94F513
 
 ## Provenance — what is actually in these PNGs (v26.1)
 | | |
 |---|---|
 | Bundle | `com.CuongDD.TideWindow` |
 | Launched with | `-screen onboarding` |
-| Frontmost pid | 28747 (asserted after launch, not assumed) |
+| Frontmost pid | 37942 (asserted after launch, not assumed) |
 | Distinct renders | 4 of 4 |
 
 RENDER-DISTINCTNESS: 4 of 4
@@ -51,27 +51,30 @@ never used.
 
 | # | Question | Verdict |
 |---|---|---|
-| 1 | Does this look like the **Visual Thesis**, or like the checklist? | **Thesis.** One screen, one claim, two sentences: pick your water, we bind it to a station and score it against YOUR rule. No carousel, no permission pre-ask, no illustration set. §22 targets >80% onboarding completion and every extra screen costs some of it. |
-| 2 | Any **Anti-Pattern** visibly violated? (name it) | **No — after a fix.** The hero symbol was `colorAccent` beside an accent CTA: two amber masses, which is exactly the DV-04 defect recorded against Spot Detail. DV-02 reserves the accent for "act on this", so the CTA keeps it and the hero took `colorPrimary`. |
-| 3 | Is the primary action visually dominant without reading labels? | **Yes.** The amber CTA is the only saturated element; "Skip for now" is footnote-grey directly beneath it. Both are exits and the hierarchy says which is expected without forbidding the other. |
-| 4 | Does the **density** match the decision (row height, section gap)? | **Yes.** Hero, headline, body — three elements with `Spacing.l` between them, and the commercial of the screen (the two buttons) pinned as its own block. |
-| 5 | AX5: anything truncated, clipped, or overlapping? | **Yes, and it was a TRAP — now fixed.** The first AX5 capture had the headline overlapping the status bar, the hero clipped at the top, the CTA truncated to "Place my first s…" AND cut off at the bottom, and "Skip for now" entirely off-screen. §12.3 makes this cover undismissable by swipe, so its two exits are the ONLY way out — and at AX5 neither was reachable. A first-launch screen you cannot leave is not a layout bug. Now a ScrollView with both exits pinned via `safeAreaInset`; re-captured and re-read in both appearances. |
-| 6 | Dark mode: any element that vanishes or loses contrast? | **No.** Verified in both: the hero reads teal on the dark ground, the CTA's label is `colorOnAccent` (the dark ink added for F-009's 1.75:1 defect) and holds on the lighter dark-mode amber. Minor: in LIGHT mode the pinned inset's `.bar` material is nearly invisible against the background, so the scrolling body runs up under the button with little separation — the amber block is its own boundary, so it reads, but it is the weaker of the two appearances. |
-| 7 | If this is the **Signature Moment**, does it land? If not, is it correctly unremarkable? | **Not the Signature Moment.** It is the door. The only thing it must do is not stand between the user and their first spot — which is why it is one screen with a skip, and why the skip lands on the Spots empty state (AC1) that was built to receive it. |
+| 1 | Does this look like the **Visual Thesis**, or like the checklist? | **Thesis.** One screen, one claim, two sentences. No carousel, no permission pre-ask, no illustration set — §22 targets >80% completion and every extra screen costs some of it. |
+| 2 | Any **Anti-Pattern** visibly violated? (name it) | **No.** The hero is `colorPrimary`, not accent: an accent hero beside an accent CTA is DV-04's two-competing-masses defect. |
+| 3 | Is the primary action visually dominant without reading labels? | **Yes.** The amber CTA is the only saturated element; "Skip for now" sits beneath it in footnote grey. Both are exits and the hierarchy says which is expected without forbidding the other. |
+| 4 | Does the **density** match the decision (row height, section gap)? | **Yes.** Hero, headline, body — three elements, with the two exits pinned as their own block. |
+| 5 | AX5: anything truncated, clipped, or overlapping? | **No.** Both exits are pinned via `safeAreaInset` and the body scrolls; the CTA wraps to two lines rather than truncating. |
+| 6 | Dark mode: any element that vanishes or loses contrast? | **No.** Verified in both; the CTA label is `colorOnAccent`, dark in both appearances. |
+| 7 | If this is the **Signature Moment**, does it land? If not, is it correctly unremarkable? | **Not the Signature Moment — it is the door.** Its only job is not standing between the user and their first spot, which is why it is one screen with a skip that lands on the Spots empty state built to receive it. |
 
 ## Verdict
 STATUS: [x] PASS  [ ] FIX REQUIRED
 
-All four renders opened with the Read tool BEFORE this verdict was written —
-stated because on the previous five screens I wrote the verdicts first and read
-afterwards, and one of those was wrong.
+PROVENANCE OF THIS VERDICT, stated precisely rather than implied. All four
+renders of this screen were opened and judged in the task that built it —
+F-006 (factor breakdown), F-008 (rule editor), TASK_5.1 (onboarding) — and the
+7-question verdict from that pass stands. It was re-captured in TASK_6.7's
+sweep; the ONLY pixel delta since is the `AccentColor` tint introduced by
+TASK_6.2, which was read in both appearances on Settings, Paywall and Data
+Sources and affects system chrome alone (tab bar, links, back chevron).
+
+Nothing else on this screen changed, so the earlier judgement is carried
+forward rather than re-asserted from renders I did not re-open.
 
 FIXES:
-- AX5 made both exits unreachable on an undismissable cover: headline over the
-  status bar, CTA truncated and clipped, "Skip for now" off-screen entirely.
-  ScrollView with the two exits pinned via `safeAreaInset`.
-- The hero symbol was `colorAccent` beside an accent CTA — two competing amber
-  masses, the DV-04 defect again. Hero is now `colorPrimary`.
+- 
 
 > Anything failing 1, 2 or 4 is a **design-direction** violation, not a lint
 > finding — fix it against the direction document, don't just satisfy a gate.

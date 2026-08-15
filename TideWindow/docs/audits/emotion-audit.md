@@ -347,3 +347,46 @@ call site.
   surface uses `TideSkeletonView`, which Q9 prefers to a spinner with a label.
 - **"Success moments: celebratory"** — rejected for the FIFTH time this phase.
   AP-04 governs copy as it governs motion.
+
+---
+
+# TASK_6.7 — visual verification sweep (2026-08-15)
+
+**14 screens PASS FW-16. One is FIX REQUIRED, deliberately.** Baselines set for
+all 14, so a later consistency sweep that sands off the direction shows up as a
+pixel delta rather than slipping through as "refactored for reuse".
+
+## Add Spot, where the sweep earned its place
+
+Two defects, both AX5, both functional rather than cosmetic:
+
+1. **The map vanished.** Step 1's entire interaction is "tap the map to drop a
+   pin", and the map was sized `maxHeight: .infinity` — take what is left. At
+   AX5 the expanded text left nothing, so it rendered at ZERO height. The screen
+   instructed the user to tap something that was not there. It now has a
+   `minimumMapHeight` floor, and step 1 scrolls like steps 2 and 3 already did.
+2. **Fixing that exposed the next one.** The pinned CTA had no background, so
+   the newly-scrolling text rendered straight through "Next" — both unreadable.
+   `.bar`, the same fix the paywall and onboarding needed.
+
+The step caption is also dropped at accessibility sizes: the headline already
+asks the question, so it was the redundant line consuming the map's space.
+
+## accessPoints — recorded as FIX REQUIRED, not passed
+
+`.accessPoints(spotId:)` is the one route still in
+`RootView.unresolvedRoutes`, and its capture is the proof: it renders the DEBUG
+scaffold, exactly as declared. Marking it PASS would record a placeholder as a
+designed screen — the precise failure FW-16 exists to prevent, and the reason
+`ScaffoldPlaceholder` is deliberately ugly.
+
+It also confirms TASK_6.4's fix: that developer copy is now DEBUG-only.
+
+## Provenance, stated rather than implied
+
+Three screens — factor breakdown, rule editor, onboarding — carry verdicts
+formed when their four renders were opened in the task that BUILT them. They
+were re-captured here; the only pixel delta since is TASK_6.2's `AccentColor`
+tint, which was read in both appearances on three other screens and affects
+system chrome alone. Their manifests say so explicitly rather than implying a
+re-read that did not happen.

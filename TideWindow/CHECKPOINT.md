@@ -2,7 +2,22 @@
 > LAST_UPDATED: 2026-08-14 09:45:00
 
 ## CURRENT_POSITION
-PHASE: 6 | TASK_ID: 6.5 | TASK_NAME: animation-polish | STATUS: ✅ DONE
+PHASE: 6 | TASK_ID: 6.7 | TASK_NAME: visual-verification-sweep | STATUS: ✅ DONE
+
+## TASK_6.7
+14 screens PASS FW-16, baselines set for all 14. accessPoints is recorded
+FIX REQUIRED rather than passed: it renders the DEBUG scaffold, exactly as
+`unresolvedRoutes` declares, and passing a placeholder is the failure FW-16
+exists to prevent.
+
+ADD SPOT, AX5: the MAP collapsed to zero height and disappeared — step 1's
+entire interaction, on a screen whose instruction is "tap the map". Sized
+`maxHeight: .infinity`, so expanded text left nothing over. Floor + scrolling
+fixed it; that exposed the pinned CTA having no background, with text rendering
+through "Next".
+
+NEXT: 6.8 aesthetic verdict (FW-18, @ui-reviewer) — the first gate a screen can
+FAIL for being generic.
 
 ## TASK_6.5
 Nothing to fix — the motion posture was already correct. Sheets and pushes use

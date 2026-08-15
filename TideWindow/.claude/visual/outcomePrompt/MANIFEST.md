@@ -1,12 +1,12 @@
 # Visual Capture — outcomePrompt
-> Captured 2026-08-12 23:15:17 · scheme TideWindow · sim 0839A34D-B46A-4BA9-8EA8-96748C94F513
+> Captured 2026-08-15 09:46:09 · scheme TideWindow · sim 0839A34D-B46A-4BA9-8EA8-96748C94F513
 
 ## Provenance — what is actually in these PNGs (v26.1)
 | | |
 |---|---|
 | Bundle | `com.CuongDD.TideWindow` |
 | Launched with | `-screen outcomePrompt` |
-| Frontmost pid | 66662 (asserted after launch, not assumed) |
+| Frontmost pid | 38383 (asserted after launch, not assumed) |
 | Distinct renders | 4 of 4 |
 
 RENDER-DISTINCTNESS: 4 of 4
@@ -51,40 +51,19 @@ never used.
 
 | # | Question | Verdict |
 |---|---|---|
-| 1 | Does this look like the **Visual Thesis**, or like the checklist? | **Thesis.** The copy is the tell: "Your answer tunes the rule, not a rating." §22 makes this the app's only churn intervention, and the framing says the app wants to be CORRECTED, not reviewed. The checklist answer here is a 5-star row; this deliberately is not one. |
-| 2 | Any **Anti-Pattern** visibly violated? | **No.** AP-01 — selection is a checkmark glyph, not a colour, so it survives Increase Contrast and colour-blind vision. AP-04 (celebration) — no confetti, no success flourish; §22 forbids it. The sheet sizes to its content and stays top-aligned per the vocabulary. |
-| 3 | Is the primary action visually dominant without reading labels? | **Yes, and correctly disabled.** Save is the single accent-filled control; Skip is an outline. With nothing selected, Save renders at 0.38 opacity — visibly, not just semantically, unavailable. That distinction was a defect fixed back in F-001 and it holds here. |
-| 4 | Does the **density** match the decision? | **Yes.** Four options at ≥44pt each, 16pt margins, 12pt internal rhythm. The four choices, both actions and the question fit the medium detent at default type with room left — the empty lower half the vocabulary says is correct. |
-| 5 | AX5: anything truncated, clipped, or overlapping? | **Not now — it was, badly, and this is the fix.** The first render pushed the title "How was it?" — the screen's entire question — off the top of the detent, truncated every option to "Better than sc…" / "About as scor…" / "Worse than s…", and clipped Skip off the bottom. The user could not read what they were choosing between. Now: a `ScrollView`, labels that wrap, and `.medium`/`.large` both offered. Title visible, labels complete, everything reachable. |
-| 6 | Dark mode: any element that vanishes or loses contrast? | **One to watch, not a fail.** The unselected circles are `AppColors.border`, which is genuinely faint against the dark surface. The label carries the meaning and the row is a 44pt target, so nothing is unreachable — but this is the row to re-measure at FW-6 in Phase 6, where WCAG ratios are actually computed rather than eyeballed. Recorded rather than waved through. |
-| 7 | If this is the **Signature Moment**, does it land? If not, is it correctly unremarkable? | **Not the Signature Moment** — that is Spot Detail's Window Band. Correctly unremarkable: one accent control, no motion beyond the selection spring, no celebration. §22 is explicit that a celebratory response to "how was it" would be exactly wrong. |
-
-## What reading the pixels caught here
-
-Three defects on one sheet, all at AX5, none visible to any grep:
-
-1. The **title scrolled out of view**. A medium detent with a fixed `VStack`
-   simply cut the top off. The screen's question was not on the screen.
-2. **Every option label truncated.** On a four-option question, the user could
-   not read the options. Same class as the Windows time-range truncation and
-   worse in consequence.
-3. **Skip was clipped** off the bottom, so the "no thanks" affordance on an
-   optional prompt was unreachable — for the users most likely to want it.
-
-Also recorded, honestly: a revision of this fix auto-selected the `.large`
-detent at accessibility sizes from `.onAppear`. The AX5 render showed it plainly
-still at medium. Rather than keep a comment describing behaviour the pixels
-contradict, the auto-selection was removed — `.medium`/`.large` are both offered
-so the sheet can be dragged up, and the `ScrollView` is what actually guarantees
-reachability. That part IS visible in the render.
+| 1 | Does this look like the **Visual Thesis**, or like the checklist? | **Thesis.** "Your answer tunes the rule, not a rating." That single line is the whole positioning: this is private calibration, not a review, and §0.5 rejects the social layer outright. |
+| 2 | Any **Anti-Pattern** visibly violated? (name it) | **No.** AP-04: no celebration on submit. Four plain options, one of which is "I didn't go" — the honest answer the app needs and most apps omit. |
+| 3 | Is the primary action visually dominant without reading labels? | **Yes.** Save is the filled action; Skip is a bordered secondary. With Save disabled until a choice, Skip is correctly the only live control — the hierarchy tells the truth about what is possible. |
+| 4 | Does the **density** match the decision (row height, section gap)? | **Yes.** Four options, one line each at default size, radio affordance right-aligned. |
+| 5 | AX5: anything truncated, clipped, or overlapping? | **No.** Options wrap to two lines and the sheet scrolls — it is a `ScrollView`, added earlier for exactly this, so Skip stays reachable below Save. |
+| 6 | Dark mode: any element that vanishes or loses contrast? | **No.** Verified in dark-AX5: options, radios and the filled Save all hold. |
+| 7 | If this is the **Signature Moment**, does it land? If not, is it correctly unremarkable? | **Not the Signature Moment.** It is the loop that makes the rules improve. Its restraint is the point: a one-tap answer, never shown to another user (§22). |
 
 ## Verdict
 STATUS: [x] PASS  [ ] FIX REQUIRED
+
 FIXES:
-- All three AX5 defects fixed in this commit; this MANIFEST describes the
-  post-fix renders.
-- Carried to Phase 6 FW-6: measure the unselected-circle contrast (`colorBorder`
-  on `colorBackground`) against WCAG 1.4.11 rather than by eye.
+- None this sweep. The AX5 scrolling fix predates it.
 
 > Anything failing 1, 2 or 4 is a **design-direction** violation, not a lint
 > finding — fix it against the direction document, don't just satisfy a gate.

@@ -77,6 +77,10 @@ enum AppTheme {
     /// E04-F01's compass. Sized so the 5° detents are distinguishable under a
     /// thumb: at a smaller diameter adjacent detents fall inside one finger,
     /// and the haptic fires for movements the user cannot aim.
+    /// E01-F01 step 1's map floor. Below this a map is not tappable with any
+    /// precision, and at AX5 an unconstrained map collapses to nothing at all.
+    static let minimumMapHeight: CGFloat = 220
+
     static let compassDiameter: CGFloat = 200
     static let compassArcWidth: CGFloat = 10
 
