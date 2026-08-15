@@ -376,3 +376,76 @@ struct InterfaceWritingTests {
         #expect(Set(ctas).count <= 1, "the add-spot CTA is spelled \(Set(ctas).sorted())")
     }
 }
+
+@Suite("Motion & feedback — TASK_6.5")
+struct MotionPolishTests {
+
+    /// AP-04's specific case, in the feedback channel rather than the motion
+    /// one: "Arming a window records a preference; it does not achieve
+    /// anything."
+    ///
+    /// A `.success` notification haptic is the system's "you completed
+    /// something" signal. Arming completes nothing — the window has not
+    /// happened yet, and the app is forecasting. It gets a plain impact.
+    @Test("Arming is acknowledged, not congratulated")
+    func armingIsNotCelebrated() throws {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "TideWindow/Features/SpotDetail/SpotDetailView.swift")
+        let source = try String(contentsOf: url, encoding: .utf8)
+
+        guard let armButton = source.range(of: "private func armButton") else {
+            Issue.record("armButton not found — did it move?")
+            return
+        }
+        // The function body, up to the next `private func`.
+        let rest = source[armButton.upperBound...]
+        let body = rest.range(of: "\n    private ").map { String(rest[..<$0.lowerBound]) }
+            ?? String(rest)
+
+        #expect(
+            body.contains("notification(.success)") == false,
+            "AP-04: arming records a preference; it does not achieve anything"
+        )
+        #expect(body.contains("HapticFeedback.impact"), "it is still acknowledged")
+    }
+
+    /// PRD §14 specifies the error shake as ±8pt over 3 cycles. The token
+    /// (`AppMotion.errorShake`) carries the DURATION; these carry the
+    /// displacement, and nothing checked them until now.
+    @Test("The error shake matches the specified amplitude and cycles")
+    func errorShakeMatchesTheSpec() throws {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "TideWindow/UI/Components/Feedback/ShakeOnError.swift")
+        let source = try String(contentsOf: url, encoding: .utf8)
+
+        #expect(source.contains("amplitude: CGFloat = 8"), "PRD §14: ±8pt")
+        #expect(source.contains("shakes: CGFloat = 3"), "PRD §14: 3 cycles")
+    }
+
+    /// UX-4: "Sheet presentation: default iOS spring (never custom
+    /// `.move(edge:)` on sheet)" and "Navigation push: use default
+    /// NavigationStack transition". Custom presentation animation is a
+    /// violation, not a polish opportunity — which is what makes this a check
+    /// for the ABSENCE of something.
+    @Test("Presentation uses the system transitions")
+    func presentationIsSystemStandard() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "TideWindow")
+
+        let urls = FileManager.default
+            .enumerator(at: root, includingPropertiesForKeys: nil)?
+            .compactMap { $0 as? URL }
+            .filter { $0.pathExtension == "swift" } ?? []
+
+        for url in urls {
+            let source = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
+            #expect(
+                source.contains(".transition(.move(") == false,
+                "UX-4: sheets and pushes use the system transition — \(url.lastPathComponent)"
+            )
+        }
+    }
+}

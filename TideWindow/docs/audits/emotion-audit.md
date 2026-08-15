@@ -279,3 +279,40 @@ the two different empty states do not offer the same CTA.
 
 Three tests now enforce this task: no orphaned strings, error copy that is not a
 status report, and one spelling per action.
+
+---
+
+# TASK_6.5 — animation polish (2026-08-15)
+
+## The celebratory remedy, rejected a fourth time
+
+*"Success action → scale bounce (1.0→1.15→1.0) + checkmark + .success haptic"*.
+AP-04 again: **"No celebratory motion, ever… Arming a window records a
+preference; it does not achieve anything."** Everything this app emits is a
+forecast; a bounce on an unverified prediction is a trust violation dressed as
+delight. `AntiPatternTests` already fails on `successBounce` appearing anywhere.
+
+## What was audited, and what it found
+
+| Spec item | State |
+|---|---|
+| Every Button → `scaleEffect` + `buttonPress` + haptic | **Satisfied where it applies.** `PrimaryButtonStyle`/`SecondaryButtonStyle` carry all three. The five unstyled `Button`s are text buttons inside `List` rows and a banner, where iOS supplies the press highlight — UX-3 requires the system control, and a bespoke scale inside a `List` row fights the row's own highlight |
+| Every Toggle → spring state change | **N/A.** Zero toggles in the app |
+| Pull-to-refresh natural | **Satisfied.** `.refreshable` on both list screens; the system gesture |
+| Every List → stagger | **Satisfied.** Windows, Spots, Add Spot, Station Picker; capped per H-05 |
+| Every Sheet → `AppSpring.modal` | **Deliberately NOT overridden.** UX-4: "default iOS spring (never custom `.move(edge:)` on sheet)". All 10 sheets are system-presented |
+| Screen appear → meaningful entry | **Satisfied by the system push** plus list stagger. UX-4: "use default NavigationStack transition (never custom push animation)" |
+| Error → ±8pt × 3 + `.error` haptic | **Satisfied exactly.** `ShakeOnError` is 8pt over 3 cycles, matching PRD §14 — now asserted, because the token carried only the DURATION and nothing checked the displacement |
+
+## The distinction worth enforcing
+
+Four `.success` haptics exist, on: rule saved, outcome submitted, spot saved,
+purchase completed. Every one is a **write** the user initiated and completed.
+
+Arming is not among them — it uses `impact(.medium)`. That is exactly AP-04's
+line: a `.success` notification is the system's "you completed something"
+signal, and arming completes nothing, because the window has not happened yet.
+It is acknowledged, not congratulated.
+
+That is now a test, negative-controlled: swapping arming's impact for a success
+notification fails it.

@@ -2,7 +2,17 @@
 > LAST_UPDATED: 2026-08-14 09:45:00
 
 ## CURRENT_POSITION
-PHASE: 6 | TASK_ID: 6.4 | TASK_NAME: writing-for-interfaces | STATUS: ✅ DONE
+PHASE: 6 | TASK_ID: 6.5 | TASK_NAME: animation-polish | STATUS: ✅ DONE
+
+## TASK_6.5
+Nothing to fix — the motion posture was already correct. Sheets and pushes use
+system transitions BY DESIGN (UX-4 forbids overriding them); the five unstyled
+buttons are system controls in List rows where iOS supplies the press feedback.
+
+Rejected the spec's "Success → scale bounce" for the fourth time this phase
+(AP-04). The valuable output was making the distinction enforceable: four
+`.success` haptics all fire on WRITES; arming uses `impact(.medium)` because it
+completes nothing. Negative-controlled.
 
 ## TASK_6.4 — the string audit found UI defects, not just copy defects
 1. NO WAY TO DISARM. `spot_detail.disarm` was an orphaned key;

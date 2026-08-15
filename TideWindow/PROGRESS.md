@@ -138,7 +138,7 @@ PHASE_ORDER: 1 → 2 → 2.5 → 3 → 3.5 → 4 → 5 → 6 → 7 → 8 → 9 �
 | 6.2 | dark-mode-verify | ✅ DONE 2026-08-15 — AccentColor shipped EMPTY (iOS blue on all system chrome); populated with colorPrimary. Catalog now tested | context/design-system.md | - | - |
 | 6.3 | accessibility-audit | ✅ DONE 2026-08-15 — FW-6 PASS, H-04 verified; RTL sweep done (F-008 AC6 + Windows + flow); §5.4 extreme labels built | context/nfr-security.md | - | - |
 | 6.4 | writing-for-interfaces | ✅ DONE 2026-08-15 — orphan sweep found NO DISARM AFFORDANCE and an unlabelled armed marker; dev copy shipped in Release; 28 orphans removed | context/ux-behavior.md | - | - |
-| 6.5 | animation-polish | ⏳ PENDING | context/design-system.md | - | - |
+| 6.5 | animation-polish | ✅ DONE 2026-08-15 — audit found the posture already correct; success-bounce rejected (AP-04, 4th time); arming-vs-completion distinction now tested | context/design-system.md | - | - |
 | 6.6 | string-catalog-audit | ⏳ PENDING | context/ux-behavior.md | - | - |
 | 6.7 | visual-verification-sweep | ⏳ PENDING | context/design-direction.md | - | - |
 | 6.8 | ui-polish-pass | ⏳ PENDING | context/design-direction.md | - | - |
