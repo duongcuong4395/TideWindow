@@ -87,3 +87,6 @@ plugins/*/agents/
 #
 # The diff is only meaningful against the previous state of THIS working copy.
 .claude/context/.prd-snapshot/
+
+# Harness visual-check build output (Xcode DerivedData) – added 2026-12-17
+.claude/visual/.derived/
