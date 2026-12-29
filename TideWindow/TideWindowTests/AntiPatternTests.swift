@@ -40,6 +40,23 @@ struct AntiPatternTests {
         }
     }
 
+    /// App Store Connect refuses a build whose icon is missing, is not 1024
+    /// square, or has an alpha channel. The set was empty until 2026-12-29 and
+    /// nothing said so.
+    @Test("The app icon can be submitted")
+    func appIconIsComplete() throws {
+        let folder = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "TideWindow/Resources/Assets.xcassets/AppIcon.appiconset")
+        for name in ["AppIcon", "AppIcon-Dark", "AppIcon-Tinted"] {
+            let data = try Data(contentsOf: folder.appending(path: "\(name).png"))
+            let icon = try #require(UIImage(data: data)?.cgImage, "\(name)")
+            #expect(icon.width == 1024 && icon.height == 1024, "\(name)")
+            #expect([.none, .noneSkipFirst, .noneSkipLast].contains(icon.alphaInfo), "\(name) has alpha")
+        }
+        #expect(Bundle.main.object(forInfoDictionaryKey: "CFBundleIcons") != nil, "not built into the app")
+    }
+
     /// AP-04: "No celebratory motion, ever. No confetti, no bouncing checkmark,
     /// no streak, no milestone counter. `AppMotion.confettiBurst` is deleted and
     /// must not return."
