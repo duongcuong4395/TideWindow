@@ -29,14 +29,16 @@ struct SpotsViewModelTests {
     }
 
     private func makeViewModel(
-        _ spots: [Spot], entitlement: Entitlement = .free
+        _ spots: [Spot], entitlement: Entitlement = .free, windows: [TideWindow] = []
     ) -> (SpotsViewModel, MockSpotRepository) {
         let repository = MockSpotRepository(spots: spots)
         let viewModel = SpotsViewModel(
             spots: repository,
+            windows: MockWindowRepository(windows: windows),
             entitlements: EntitlementStore(
                 service: MockEntitlementService(entitlement: entitlement)
-            )
+            ),
+            clock: FixedClock(at: now)
         )
         return (viewModel, repository)
     }
@@ -120,6 +122,82 @@ struct SpotsViewModelTests {
         let remaining = await repository.spots
         #expect(remaining.count == 2, "nothing was deleted")
         #expect(remaining.first { $0.id == target.id }?.status == .archived)
+    }
+
+    @Test("Undo puts the spot back where it was, and tells the other screens")
+    func undoRestores() async throws {
+        let target = spot("Bodega Head")
+        let (viewModel, repository) = makeViewModel([target, spot("Other", index: 1)])
+        await viewModel.load()
+        let before = viewModel.state
+        await viewModel.archive(target)
+        try #require(viewModel.undoable?.name == "Bodega Head")
+        var changes = 0
+        viewModel.onSpotsChanged = { changes += 1 }
+
+        await viewModel.undoArchive()
+
+        #expect(viewModel.state == before)
+        #expect(viewModel.archived.isEmpty)
+        #expect(await repository.spots.allSatisfy { $0.status == .active })
+        #expect(viewModel.undoable == nil)
+        #expect(changes == 1)
+    }
+
+    /// Archiving disarms and Undo does not arm again, so the message says so.
+    @Test("The message knows whether a window was armed", arguments: [
+        (true, 3.0, true), (true, -3.0, false), (false, 3.0, false),
+    ])
+    func undoMentionsTheArmedWindow(onThisSpot: Bool, startsInHours: Double, expected: Bool) async {
+        let target = spot("Bodega Head"), other = spot("Other", index: 1)
+        let start = now.addingTimeInterval(startsInHours * 3600)
+        let armed = TideWindow(
+            id: UUID(), spotId: onThisSpot ? target.id : other.id,
+            startAt: start, endAt: start.addingTimeInterval(7200),
+            midHeightMeters: 1, score: 82, verdict: .go, confidence: .full, status: .armed,
+            tideFactor: 1, windFactor: 1, conditionFactor: 1, rationale: "", scoredAt: now
+        )
+        let (viewModel, _) = makeViewModel([target, other], windows: [armed])
+        await viewModel.load()
+
+        await viewModel.archive(target)
+
+        #expect(viewModel.undoable?.wasArmed == expected)
+    }
+
+    /// PRD 9: restore is guarded by the spot cap. The place may be taken since,
+    /// and with VoiceOver on, Undo waits as long as it takes.
+    @Test("Undo cannot take a free user past the cap", arguments: [true, false])
+    func undoRespectsTheCap(listHasReloaded: Bool) async throws {
+        let mine = (1...EntitlementLimits.freeSpotCap).map { spot("Spot \($0)", index: $0) }
+        let (viewModel, repository) = makeViewModel(mine)
+        await viewModel.load()
+        await viewModel.archive(mine[0])
+        try #require(viewModel.undoable != nil)
+        try await repository.save(spot("New", index: 9), station: nil)
+        if listHasReloaded {
+            await viewModel.load(forceRefresh: true)
+            #expect(viewModel.undoable == nil, "nothing to offer")
+        }
+
+        await viewModel.undoArchive()
+
+        let active = await repository.spots.filter { $0.status == .active }
+        #expect(active.count == EntitlementLimits.freeSpotCap)
+    }
+
+    @Test("One spot's time running out does not take the next one's Undo")
+    func expiryIsPerSpot() async {
+        let first = spot("Bodega Head"), second = spot("Other", index: 1)
+        let (viewModel, _) = makeViewModel([first, second])
+        await viewModel.load()
+        await viewModel.archive(first)
+        await viewModel.archive(second)
+
+        viewModel.expireUndo(first.id)
+        #expect(viewModel.undoable?.id == second.id)
+        viewModel.expireUndo(second.id)
+        #expect(viewModel.undoable == nil)
     }
 }
 

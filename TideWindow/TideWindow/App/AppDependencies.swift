@@ -110,7 +110,9 @@ final class AppDependencies {
     }
 
     func makeSpotsViewModel() -> SpotsViewModel {
-        let viewModel = SpotsViewModel(spots: spotRepository, entitlements: entitlements)
+        let viewModel = SpotsViewModel(
+            spots: spotRepository, windows: windows, entitlements: entitlements, clock: clock
+        )
         viewModel.onSpotsChanged = { [data] in data.spotsDidChange() }
         return viewModel
     }

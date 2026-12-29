@@ -69,6 +69,15 @@ actor SwiftDataSpotRepository: ModelActor, SpotRepository {
         try modelContext.save()
     }
 
+    func restore(id: UUID) async throws {
+        guard let persisted = try persistedSpot(id: id),
+              persisted.statusRaw == SpotStatus.archived.rawValue
+        else { return }
+        persisted.statusRaw = SpotStatus.active.rawValue
+        persisted.updatedAt = Date()
+        try modelContext.save()
+    }
+
     /// Upserts the station a spot binds to, so `save` can attach it. The station
     /// index is a read-only bundled snapshot, so this is the only place station
     /// rows are written.

@@ -105,6 +105,20 @@ struct SwiftDataSpotRepositoryTests {
         #expect(all[0].stationId == "9414290", "the binding survives archiving too")
     }
 
+    @Test("Restore undoes an archive, station and all")
+    func restoreUndoesArchive() async throws {
+        let sut = try makeSUT()
+        let spot = makeSpot()
+        try await sut.save(spot, station: station)
+        try await sut.archive(id: spot.id)
+
+        try await sut.restore(id: spot.id)
+
+        let restored = try await sut.fetch(id: spot.id)
+        #expect(restored.status == .active)
+        #expect(restored.stationId == "9414290")
+    }
+
     @Test("Delete removes the row")
     func deleteRemoves() async throws {
         let sut = try makeSUT()

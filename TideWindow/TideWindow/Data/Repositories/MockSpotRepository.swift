@@ -69,6 +69,12 @@ actor MockSpotRepository: SpotRepository {
         guard let index = spots.firstIndex(where: { $0.id == id }) else { return }
         spots[index].status = .archived
     }
+
+    func restore(id: UUID) async throws {
+        if let errorToThrow { throw errorToThrow }
+        guard let index = spots.firstIndex(where: { $0.id == id && $0.status == .archived }) else { return }
+        spots[index].status = .active
+    }
 }
 
 struct MockEntitlementService: EntitlementService {

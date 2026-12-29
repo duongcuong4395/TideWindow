@@ -29,6 +29,12 @@ struct SpotsView: View {
 
     var body: some View {
         content
+            // Below the empty screen too: the spot archived may be the only one.
+            .safeAreaInset(edge: .bottom, spacing: 0) { undoToast }
+            .animation(
+                AppMotion.respecting(AppMotion.screenEnter, reduceMotion: reduceMotion),
+                value: viewModel?.undoable
+            )
             .seaChrome()
             .navigationTitle(Text("spots.title"))
             .navigationBarTitleDisplayMode(.inline)
@@ -80,6 +86,25 @@ struct SpotsView: View {
             ) {
                 Task { await viewModel?.retry() }
             }
+        }
+    }
+
+    @ViewBuilder
+    private var undoToast: some View {
+        if let archived = viewModel?.undoable {
+            ToastView(
+                message: String(
+                    format: archived.wasArmed
+                        ? String(localized: "spots.archived.toast_armed.format")
+                        : String(localized: "spots.archived.toast.format"),
+                    archived.name
+                ),
+                action: String(localized: "common.undo.button"),
+                perform: { Task { await viewModel?.undoArchive() } },
+                onExpire: { viewModel?.expireUndo(archived.id) }
+            )
+            .id(archived.id)
+            .transition(.opacity)
         }
     }
 

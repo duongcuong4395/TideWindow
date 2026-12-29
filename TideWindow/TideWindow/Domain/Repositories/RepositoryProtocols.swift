@@ -27,6 +27,8 @@ protocol SpotRepository: Sendable {
     /// Archive rather than delete — a downgrade must never destroy user data
     /// (R-4.1.3), and archiving is reversible by design.
     func archive(id: UUID) async throws
+    /// The other direction. The caller answers for the spot cap (R-4.1.1).
+    func restore(id: UUID) async throws
 }
 
 // MARK: - Tide predictions (NOAA CO-OPS)

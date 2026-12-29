@@ -514,6 +514,18 @@
         }
       }
     },
+    "common.undo.button": {
+      "comment": "R-4.1.3 section header.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo"
+          }
+        }
+      }
+    },
     "common.selected": {
       "extractionState": "manual",
       "localizations": {
@@ -2890,6 +2902,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "Archived"
+          }
+        }
+      }
+    },
+    "spots.archived.toast.format": {
+      "comment": "R-4.1.3 section header.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ archived."
+          }
+        }
+      }
+    },
+    "spots.archived.toast_armed.format": {
+      "comment": "R-4.1.3 section header.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ archived. Its armed window was disarmed."
           }
         }
       }
