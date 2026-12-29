@@ -71,9 +71,7 @@ struct ScoringUseCaseImpl: ScoringUseCase {
         let outsideDawn = rule.lightPreference == .dawn
             && isLit(window: window, rule: rule, coordinate: coordinate) == false
 
-        let overlapping = samples.filter {
-            $0.validAt >= window.startAt && $0.validAt <= window.endAt
-        }
+        let overlapping = window.overlapping(samples)
 
         // R-2.2.3. No overlapping samples means tide-only — and the weights are
         // deliberately NOT renormalised. Renormalising would let a tide-only

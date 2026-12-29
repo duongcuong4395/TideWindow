@@ -313,7 +313,9 @@ final class WindowsViewModel {
             scored.conditionFactor = result.conditionFactor
             scored.status = .scored
             scored.scoredAt = now
-            scored.rationale = Self.rationale(for: result, rule: rule, samples: samples)
+            scored.rationale = Self.rationale(
+                for: result, rule: rule, samples: window.overlapping(samples)
+            )
             return scored
         }
 
@@ -357,6 +359,8 @@ final class WindowsViewModel {
     /// AC2 requires the tide-only case to begin exactly "Tide only — no wind
     /// data", because that string is what tells the user the score is missing
     /// 50% of its inputs rather than being a genuinely mediocre window.
+    ///
+    /// - Parameter samples: only those inside the window being described.
     static func rationale(
         for result: ScoredResult, rule: WindowRule, samples: [ForecastSample]
     ) -> String {
@@ -364,9 +368,12 @@ final class WindowsViewModel {
             return String(localized: "windows.rationale.tide_only")
         }
 
-        let gusts = samples.map { ($0.windGustMps ?? $0.windSpeedMps) * ScoringUseCaseImpl.metresPerSecondToKnots }
-        let peak = Int((gusts.max() ?? 0).rounded())
-        let bearing = samples.first?.windFromDegrees ?? 0
+        // Speed and bearing from the same sample: the strongest gust, which is
+        // also the one the score is based on.
+        func gust(_ sample: ForecastSample) -> Double { sample.windGustMps ?? sample.windSpeedMps }
+        let strongest = samples.max { gust($0) < gust($1) }
+        let peak = Int(((strongest.map(gust) ?? 0) * ScoringUseCaseImpl.metresPerSecondToKnots).rounded())
+        let bearing = strongest?.windFromDegrees ?? 0
 
         return String(
             format: String(localized: "windows.rationale.format"),

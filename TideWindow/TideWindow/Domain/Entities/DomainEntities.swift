@@ -123,6 +123,12 @@ struct TideWindow: Identifiable, Equatable, Sendable {
 
     var duration: TimeInterval { endAt.timeIntervalSince(startAt) }
 
+    /// The samples that fall inside this window. Scoring and the text that
+    /// explains a score both read these, so they cannot describe different wind.
+    func overlapping(_ samples: [ForecastSample]) -> [ForecastSample] {
+        samples.filter { $0.validAt >= startAt && $0.validAt <= endAt }
+    }
+
     /// R-2.1.1 step 5 — anything shorter is discarded during derivation.
     /// 1800 s is inclusive.
     static let minimumDuration: TimeInterval = 1800

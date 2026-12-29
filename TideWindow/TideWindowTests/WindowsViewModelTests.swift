@@ -86,6 +86,34 @@ struct WindowsViewModelTests {
         #expect(sut.nearestMissSpotId == nil)
     }
 
+    /// The line under each row is about THAT window. It used to quote the
+    /// strongest gust of the whole forecast on every row, so a calm `.go`
+    /// window was described with the gale three days later.
+    @Test("Each row quotes the wind of its own window")
+    func rationaleQuotesTheWindowsOwnWind() async throws {
+        // StubDerivation opens windows at 6 h, 12 h and 18 h. Only the last is windy.
+        let forecast = MockForecastRepository(
+            samples: MockForecastRepository.calmDay().map { sample in
+                guard sample.validAt >= Self.epoch.addingTimeInterval(18 * 3600) else { return sample }
+                return ForecastSample(
+                    id: sample.id, validAt: sample.validAt,
+                    windSpeedMps: 15, windGustMps: 20, windFromDegrees: 180,
+                    cloudAreaFractionPercent: 10, airTemperatureCelsius: 16,
+                    expiresAt: sample.expiresAt, fetchedAt: sample.fetchedAt
+                )
+            }
+        )
+        let sut = makeSUT(spots: [spot("Alpha")], forecast: forecast)
+        await sut.load()
+
+        let rows = try #require(sut.state.value).map(\.window)
+            .sorted { $0.startAt < $1.startAt }.map(\.rationale)
+        try #require(rows.count == 3)
+        #expect(rows[0].contains("gust 9 kt from NW"), "got \(rows[0])")
+        #expect(rows[1].contains("gust 9 kt from NW"), "got \(rows[1])")
+        #expect(rows[2].contains("gust 39 kt from S"), "got \(rows[2])")
+    }
+
     // MARK: - AC2 / AC6 — partial and rejected forecast
 
     /// AC2 OFFLINE. Losing the wind must not lose the answer: every window still

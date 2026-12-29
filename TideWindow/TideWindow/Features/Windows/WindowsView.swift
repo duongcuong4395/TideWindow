@@ -26,8 +26,9 @@ struct WindowsView: View {
     @State private var appeared = false
 
     /// AC10 INTERRUPTED_FLOW: restored after a 4-hour background so the list
-    /// comes back where the user left it rather than at the top.
-    @SceneStorage("windows.scrollAnchor") private var scrollAnchor: String = ""
+    /// comes back where the user left it rather than at the top. The id of the
+    /// row at the top edge, nil while the list is at its start.
+    @SceneStorage("windows.topRow") private var topRow: String?
 
     /// No `NavigationStack` of its own. RootView already owns one for the tab,
     /// and nesting a second would give this screen a private path that the
@@ -102,26 +103,37 @@ struct WindowsView: View {
     // MARK: - The ledger
 
     private func ledger(_ ranked: [RankedWindow]) -> some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0, pinnedViews: []) {
-                    if let banner = viewModel?.forecastBanner {
-                        forecastBanner(banner)
-                    }
-                    rows(ranked)
-                    attribution
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0, pinnedViews: []) {
+                if let banner = viewModel?.forecastBanner {
+                    forecastBanner(banner)
                 }
-                .padding(.horizontal, Spacing.l)
+                rows(ranked)
+                attribution
             }
-            .onAppear { restoreScroll(proxy) }
+            .scrollTargetLayout()
+            .padding(.horizontal, Spacing.l)
         }
+        .scrollPosition(id: topRowBinding(ranked), anchor: .top)
+    }
+
+    /// AC10: anchored to a row, not to an index that a re-sort has since moved.
+    ///
+    /// The first row is stored as nil. Holding on to it by id would keep it at
+    /// the top edge after a refresh ranked something better above it, and hide
+    /// the best window from a user who never scrolled.
+    private func topRowBinding(_ ranked: [RankedWindow]) -> Binding<String?> {
+        Binding(
+            get: { topRow },
+            set: { topRow = $0 == ranked.first?.id.uuidString ? nil : $0 }
+        )
     }
 
     /// Rows are separated by rhythm; only a DAY BOUNDARY earns a rule. The sort
     /// stays global — the day header groups visually without regrouping the
     /// ranking (R-2.3.1).
     private func rows(_ ranked: [RankedWindow]) -> some View {
-        ForEach(Array(ranked.enumerated()), id: \.element.id) { index, item in
+        ForEach(Array(ranked.enumerated()), id: \.element.id.uuidString) { index, item in
             VStack(alignment: .leading, spacing: 0) {
                 if Self.startsNewDay(at: index, in: ranked) {
                     dayHeader(item)
@@ -132,7 +144,6 @@ struct WindowsView: View {
                         onSelect(item)
                     }
             }
-            .id(item.id.uuidString)
             .opacity(appeared ? 1 : 0)
             .animation(
                 AppMotion.respecting(AppMotion.listItemAppear, reduceMotion: reduceMotion)
@@ -142,7 +153,6 @@ struct WindowsView: View {
                            ? Double(index) * AppMotion.staggerInterval : 0),
                 value: appeared
             )
-            .onAppear { scrollAnchor = item.id.uuidString }
         }
     }
 
@@ -235,14 +245,6 @@ struct WindowsView: View {
         }
         await viewModel?.load()
         appeared = true
-    }
-
-    /// AC10: rows update in place without jumping the scroll offset, so the
-    /// restore is anchored to the row that was on screen, not to an index that
-    /// a re-sort has since moved.
-    private func restoreScroll(_ proxy: ScrollViewProxy) {
-        guard scrollAnchor.isEmpty == false else { return }
-        proxy.scrollTo(scrollAnchor, anchor: .top)
     }
 
     /// True when this row opens a new calendar day — evaluated in EACH row's own
