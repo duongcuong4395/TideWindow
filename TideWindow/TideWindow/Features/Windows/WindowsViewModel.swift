@@ -114,6 +114,15 @@ final class WindowsViewModel {
         isRefreshing = true
         defer { isRefreshing = false }
 
+        // Its own task, so the refresh outlives the view that asked for it.
+        // SwiftUI cancels `.task` and `.refreshable` when the user changes tab,
+        // and a fan-out cancelled from outside produces nothing, which rendered
+        // as "No spots yet" and stayed there because `load()` runs only once.
+        // R-2.4.1's deadline still bounds the work.
+        await Task { await performRefresh(manual: manual) }.value
+    }
+
+    private func performRefresh(manual: Bool) async {
         forecastBanner = nil
 
         let spots: [Spot]
@@ -156,7 +165,8 @@ final class WindowsViewModel {
     // MARK: - R-2.4.1 fan-out
 
     /// One task per spot under a global deadline. On expiry the outstanding
-    /// tasks are cancelled and whatever landed is scored — R-2.2.3 covers the
+    /// tasks are cancelled and whatever landed is scored — a cancelled task that
+    /// already has its tides still reports them, and R-2.2.3 covers the
     /// spots whose forecast never arrived, so a slow network degrades the
     /// CONFIDENCE of the answer rather than withholding it.
     private func fanOut(
@@ -193,8 +203,9 @@ final class WindowsViewModel {
             for await event in group {
                 switch event {
                 case .deadlineReached:
+                    // Keep collecting: cancelled tasks finish at once, and the
+                    // group waits for them before returning either way.
                     group.cancelAll()
-                    return results
                 case .spotFinished(let result):
                     completed += 1
                     if let result {
@@ -250,6 +261,7 @@ final class WindowsViewModel {
 
         var samples: [ForecastSample] = []
         var rejection: AppError?
+        var wasInterrupted = false
         do {
             let span = DateInterval(
                 start: derived.map(\.startAt).min() ?? clock.now,
@@ -261,7 +273,9 @@ final class WindowsViewModel {
                 covering: span
             )
         } catch is CancellationError {
-            return nil
+            // The deadline. The tides landed and the wind did not.
+            rejection = .requestTimedOut(service: "MET Norway")
+            wasInterrupted = true
         } catch let error as AppError {
             // AC2 / AC6: no wind is not no answer. Every window still scores
             // under R-2.2.3 at `.tideOnly`, capped at `.marginal`.
@@ -301,6 +315,23 @@ final class WindowsViewModel {
             scored.scoredAt = now
             scored.rationale = Self.rationale(for: result, rule: rule, samples: samples)
             return scored
+        }
+
+        // R-2.4.1: a cancelled task never writes partial data. The forecast was
+        // slow, not absent, so scores saved with wind in them are still the
+        // better record. They keep their ids here so a tapped row still opens.
+        if wasInterrupted,
+           let saved = try? await windowRepository.windows(forSpot: spot.id),
+           saved.contains(where: { $0.confidence != .tideOnly }) {
+            return SpotResult(
+                windows: scoredWindows.map {
+                    RankedWindow(
+                        window: $0.identified(from: saved),
+                        spotName: spot.name, timeZoneIdentifier: zone
+                    )
+                },
+                forecastRejection: rejection
+            )
         }
 
         // PERSIST, and use what comes back. The repository matches on derived
@@ -397,5 +428,23 @@ final class WindowsViewModel {
             .filter { $0.window.verdict != .go }
             .max { $0.window.score < $1.window.score }?
             .window.spotId
+    }
+}
+
+private extension TideWindow {
+    /// This window under the id and status of the saved row for the same span.
+    /// Derivation mints a new id every time, so an unsaved window has none that
+    /// Spot Detail could look up. Unchanged when no saved row matches.
+    func identified(from saved: [TideWindow]) -> TideWindow {
+        guard let match = saved.first(where: {
+            abs($0.startAt.timeIntervalSince(startAt)) < 1 && abs($0.endAt.timeIntervalSince(endAt)) < 1
+        }) else { return self }
+        return TideWindow(
+            id: match.id, spotId: spotId, startAt: startAt, endAt: endAt,
+            midHeightMeters: midHeightMeters, score: score, verdict: verdict,
+            confidence: confidence, status: match.status,
+            tideFactor: tideFactor, windFactor: windFactor,
+            conditionFactor: conditionFactor, rationale: rationale, scoredAt: scoredAt
+        )
     }
 }

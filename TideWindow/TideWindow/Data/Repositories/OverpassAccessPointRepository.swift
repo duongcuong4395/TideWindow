@@ -45,7 +45,7 @@ actor OverpassAccessPointRepository: AccessPointRepository {
         let data: Data
         let response: URLResponse
         do {
-            (data, response) = try await session.data(for: request)
+            (data, response) = try await session.cancellableData(for: request)
         } catch is CancellationError {
             throw CancellationError()
         } catch {
