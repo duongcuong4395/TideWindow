@@ -47,9 +47,10 @@ enum AppDatabase {
 
     /// The app's real container.
     ///
-    /// CloudKit is `.automatic`: the data goes to the user's OWN private
-    /// database, which is why §20.4 does not declare `PreciseLocation` as
-    /// collected — it never reaches us.
+    /// CloudKit is `.automatic`, which syncs only once the app has an iCloud
+    /// entitlement. It has none, so the store stays on the device. With one, the
+    /// data would go to the user's OWN private database, and
+    /// `data_sources.privacy.body` would have to say so.
     static func makeContainer() throws -> ModelContainer {
         let configuration: ModelConfiguration
         if let appGroupURL {

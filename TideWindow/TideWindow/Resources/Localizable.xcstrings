@@ -783,7 +783,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your spots stay on your devices and in your own private iCloud. Coordinates are truncated to 4 decimals before any request leaves the app, and are never sent with a spot name."
+            "value": "Your spots are stored on this device and are not synced to your other devices. To look up weather and access points, their coordinates go to the services listed here, cut to 4 decimals and never with a spot name."
           }
         }
       }

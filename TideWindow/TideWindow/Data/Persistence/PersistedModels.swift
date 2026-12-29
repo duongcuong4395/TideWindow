@@ -31,8 +31,8 @@ final class PersistedSpot {
     @Attribute(.unique) var id: UUID
     var name: String
 
-    // §20.2: precise location is Sensitive. Encrypted at rest and synced only
-    // to the user's OWN private CloudKit database.
+    // §20.2: precise location is Sensitive. Encrypted at rest. If sync is ever
+    // turned on, only to the user's OWN private CloudKit database.
     @Attribute(.allowsCloudEncryption) var latitude: Double
     @Attribute(.allowsCloudEncryption) var longitude: Double
 

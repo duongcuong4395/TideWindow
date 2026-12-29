@@ -75,6 +75,21 @@ struct PrivacyManifestTests {
         #expect(try categories(usedIn: code(in: "TideWindowWidget")).isEmpty)
     }
 
+    /// The Data Sources screen said that spots were in the user's iCloud while
+    /// the app had no entitlement for it (G16).
+    @Test("The app speaks of iCloud only if it can sync")
+    func iCloudClaimMatchesEntitlements() throws {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "TideWindow/App/TideWindow.entitlements")
+        let plist = try PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil)
+        let entitlements = try #require(plist as? [String: Any])
+        let canSync = entitlements.keys.contains("com.apple.developer.icloud-services")
+        let text = String(localized: "data_sources.privacy.body")
+        #expect(text != "data_sources.privacy.body", "the text is missing")
+        #expect(text.contains("iCloud") == canSync, "\(text)")
+    }
+
     /// No analytics, no server of ours, no device location. If one is added,
     /// this has to change with it, and so does the App Store privacy label.
     @Test("The app declares no tracking and no collected data")
