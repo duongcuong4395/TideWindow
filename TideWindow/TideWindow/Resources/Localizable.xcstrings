@@ -3205,6 +3205,17 @@
         }
       }
     },
+    "windows.offline_empty.headline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No saved predictions yet"
+          }
+        }
+      }
+    },
     "windows.partial.badge": {
       "extractionState": "manual",
       "localizations": {

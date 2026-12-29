@@ -66,7 +66,7 @@ struct Station: Identifiable, Equatable, Sendable {
 }
 
 /// One published high or low. Heights are canonically metres above the datum.
-struct TideExtreme: Identifiable, Equatable, Sendable {
+struct TideExtreme: Identifiable, Equatable, Codable, Sendable {
     let id: UUID
     var timestamp: Date
     var heightMeters: Double

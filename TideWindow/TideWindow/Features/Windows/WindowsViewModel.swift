@@ -28,6 +28,10 @@ final class WindowsViewModel {
     /// the wind is unavailable throws away the half of the answer we have.
     private(set) var forecastBanner: AppError?
 
+    /// ERR-TID-001: set when a spot's tides could not be fetched and the list
+    /// has something else to show. With nothing to show it is `state == .error`.
+    private(set) var tideBanner: AppError?
+
     /// AC4: `.refreshable` already serialises gestures, but a foreground
     /// refresh and a pull can still overlap. Set synchronously.
     private(set) var isRefreshing = false
@@ -124,6 +128,7 @@ final class WindowsViewModel {
 
     private func performRefresh(manual: Bool) async {
         forecastBanner = nil
+        tideBanner = nil
 
         let spots: [Spot]
         let rules: [UUID: WindowRule]
@@ -159,7 +164,19 @@ final class WindowsViewModel {
         )
 
         nearestMissSpotId = Self.nearestMiss(among: scored)
-        state = ranked.isEmpty ? .empty : .loaded(ranked)
+        guard ranked.isEmpty else {
+            state = .loaded(ranked)
+            return
+        }
+
+        // Three reasons for an empty list, and only the last one is about the
+        // rule: no spots (above), no answer from NOAA, nothing in range.
+        if let tideBanner {
+            state = .error(tideBanner)
+        } else {
+            nearestMissSpotId = nearestMissSpotId ?? spots.first?.id
+            state = .empty
+        }
     }
 
     // MARK: - R-2.4.1 fan-out
@@ -210,9 +227,8 @@ final class WindowsViewModel {
                     completed += 1
                     if let result {
                         results.append(contentsOf: result.windows)
-                        if result.forecastRejection != nil, forecastBanner == nil {
-                            forecastBanner = result.forecastRejection
-                        }
+                        forecastBanner = forecastBanner ?? result.forecastRejection
+                        tideBanner = tideBanner ?? result.tideFailure
                     }
                 }
                 if completed == spots.count {
@@ -225,9 +241,8 @@ final class WindowsViewModel {
     }
 
     private enum FanOutEvent: Sendable {
-        /// nil when that spot produced nothing usable — a cancelled task or a
-        /// tide outage. It still counts as finished, or the group would wait for
-        /// a spot that is never coming.
+        /// nil when the view model is gone. It still counts as finished, or the
+        /// group would wait for a spot that is never coming.
         case spotFinished(SpotResult?)
         case deadlineReached
     }
@@ -236,7 +251,9 @@ final class WindowsViewModel {
         let windows: [RankedWindow]
         /// AC6: carried out rather than thrown, because a 403 must not take the
         /// spot's tide-only windows down with it.
-        let forecastRejection: AppError?
+        var forecastRejection: AppError?
+        /// ERR-TID-001: `windows` are the saved ones, if there were any.
+        var tideFailure: AppError?
     }
 
     private func score(
@@ -247,16 +264,17 @@ final class WindowsViewModel {
             derived = try await derivation.deriveWindows(
                 for: spot, rule: rule, horizonDays: horizonDays
             )
-        } catch is CancellationError {
-            return nil
         } catch {
             // R-2.4.1 exception: a cancelled or failed task writes nothing
             // partial. One spot's tide outage must not empty the whole list.
-            return nil
+            return SpotResult(
+                windows: await savedWindows(for: spot),
+                tideFailure: Self.tideFailure(from: error)
+            )
         }
 
         guard derived.isEmpty == false else {
-            return SpotResult(windows: [], forecastRejection: nil)
+            return SpotResult(windows: [])
         }
 
         var samples: [ForecastSample] = []
@@ -287,17 +305,7 @@ final class WindowsViewModel {
         let coordinate = Coordinate(latitude: spot.latitude, longitude: spot.longitude)
         let now = clock.now
 
-        // R-2.3.1 day grouping. A station lookup failure costs the day header
-        // its correct zone, never the window — GMT is the honest fallback,
-        // because guessing the device's zone would file a Maine window under a
-        // California date with nothing to signal it.
-        let zone: String
-        if let stationId = spot.stationId,
-           let station = try? await stationIndex.station(id: stationId) {
-            zone = station.timeZoneIdentifier
-        } else {
-            zone = "GMT"
-        }
+        let zone = await timeZoneIdentifier(for: spot)
 
         let scoredWindows: [TideWindow] = derived.map { window in
             let result = scoring.score(
@@ -349,6 +357,42 @@ final class WindowsViewModel {
         }
 
         return SpotResult(windows: windows, forecastRejection: rejection)
+    }
+
+    /// R-2.3.1 day grouping. A station lookup failure costs the day header its
+    /// correct zone, never the window — GMT is the honest fallback, because
+    /// guessing the device's zone would file a Maine window under a California
+    /// date with nothing to signal it.
+    private func timeZoneIdentifier(for spot: Spot) async -> String {
+        guard let stationId = spot.stationId,
+              let station = try? await stationIndex.station(id: stationId)
+        else { return "GMT" }
+        return station.timeZoneIdentifier
+    }
+
+    // MARK: - Tide outage
+
+    /// AC6: "previously cached windows for that spot remain visible marked
+    /// `.stale`". Marked for display only; the saved rows are not touched.
+    private func savedWindows(for spot: Spot) async -> [RankedWindow] {
+        guard let saved = try? await windowRepository.windows(forSpot: spot.id) else { return [] }
+        let now = clock.now
+        let zone = await timeZoneIdentifier(for: spot)
+        return saved
+            // Scored before the spot was last edited: these may be another
+            // station's tides, and a wrong time is worse than none.
+            .filter { $0.scoredAt >= spot.updatedAt }
+            .map {
+                RankedWindow(
+                    window: $0.markedStale(now: now),
+                    spotName: spot.name, timeZoneIdentifier: zone
+                )
+            }
+    }
+
+    private static func tideFailure(from error: any Error) -> AppError {
+        // Anything else is the deadline, or a reply that could not be read.
+        error as? AppError ?? .requestTimedOut(service: "NOAA CO-OPS")
     }
 
     // MARK: - Rationale
@@ -439,6 +483,20 @@ final class WindowsViewModel {
 }
 
 private extension TideWindow {
+    /// R-2.5.2 applied to a saved window: stale at once, because the refresh
+    /// that would have renewed it failed, and no longer a Go after 12 hours.
+    func markedStale(now: Date) -> TideWindow {
+        guard confidence != .tideOnly, confidence != .veryStale else { return self }
+        var marked = self
+        if now.timeIntervalSince(scoredAt) > ScoringUseCaseImpl.veryStaleAfter {
+            marked.confidence = .veryStale
+            if verdict == .go { marked.verdict = .marginal }
+        } else {
+            marked.confidence = .stale
+        }
+        return marked
+    }
+
     /// This window under the id and status of the saved row for the same span.
     /// Derivation mints a new id every time, so an unsaved window has none that
     /// Spot Detail could look up. Unchanged when no saved row matches.

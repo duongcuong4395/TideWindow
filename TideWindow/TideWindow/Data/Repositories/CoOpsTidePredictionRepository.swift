@@ -82,6 +82,8 @@ actor CoOpsTidePredictionRepository: TidePredictionRepository {
             (data, response) = try await session.cancellableData(for: request)
         } catch is CancellationError {
             throw CancellationError()
+        } catch let error as URLError where Self.offlineCodes.contains(error.code) {
+            throw AppError.networkUnavailable
         } catch {
             throw AppError.requestTimedOut(service: "NOAA CO-OPS")
         }
@@ -92,6 +94,11 @@ actor CoOpsTidePredictionRepository: TidePredictionRepository {
 
         return try Self.parse(data, stationId: stationId, datum: station.datum)
     }
+
+    /// The device has no connection, as opposed to NOAA not answering.
+    private static let offlineCodes: Set<URLError.Code> = [
+        .notConnectedToInternet, .dataNotAllowed, .internationalRoamingOff,
+    ]
 
     // MARK: - Parsing
 

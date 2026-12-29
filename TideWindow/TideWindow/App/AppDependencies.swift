@@ -174,9 +174,12 @@ final class AppDependencies {
     static func live() -> AppDependencies {
         do {
             let container = try AppDatabase.makeContainer()
+            let stationIndex = BundledStationIndex()
             return AppDependencies(
+                stationIndex: stationIndex,
                 spotRepository: SwiftDataSpotRepository(modelContainer: container),
                 ruleRepository: SwiftDataRuleRepository(modelContainer: container),
+                tidePredictions: liveTidePredictions(stationIndex: stationIndex),
                 outcomes: SwiftDataOutcomeRepository(modelContainer: container),
                 windows: SwiftDataWindowRepository(modelContainer: container),
                 entitlement: StoreKitEntitlementService(),
@@ -185,6 +188,24 @@ final class AppDependencies {
         } catch {
             AppLogger.data.error("Persistent store unavailable; running in memory this session")
             return inMemoryFallback()
+        }
+    }
+
+    /// NOAA behind the saved tables. If the cache cannot be opened the app
+    /// still works, it just asks NOAA every time.
+    private static func liveTidePredictions(
+        stationIndex: any StationIndex
+    ) -> any TidePredictionRepository {
+        let noaa = CoOpsTidePredictionRepository(stationIndex: stationIndex)
+        do {
+            return CachingTidePredictionRepository(
+                upstream: noaa,
+                cache: TidePredictionCache(modelContainer: try TidePredictionCache.makeContainer()),
+                clock: SystemClock()
+            )
+        } catch {
+            AppLogger.data.error("Tide cache unavailable; every refresh will call NOAA")
+            return noaa
         }
     }
 

@@ -71,6 +71,16 @@ struct WindowsView: View {
                 Spacer(minLength: 0)
             }
             .padding(.top, AppTheme.sectionGap)
+        case .error(.networkUnavailable):
+            // §14.6. The error's own copy says "showing your last saved
+            // windows", and here there are none.
+            ErrorStateView(
+                symbol: "wifi.slash",
+                headline: String(localized: "windows.offline_empty.headline"),
+                retryTitle: String(localized: "common.retry.button")
+            ) {
+                Task { await viewModel?.refresh(manual: true) }
+            }
         case .error(let error):
             ErrorStateView(
                 headline: error.errorDescription ?? String(localized: "windows.error.headline"),
@@ -105,8 +115,11 @@ struct WindowsView: View {
     private func ledger(_ ranked: [RankedWindow]) -> some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0, pinnedViews: []) {
-                if let banner = viewModel?.forecastBanner {
-                    forecastBanner(banner)
+                if let message = viewModel?.tideBanner?.errorDescription {
+                    banner(symbol: "water.waves.slash", message: message)
+                }
+                if viewModel?.forecastBanner != nil {
+                    banner(symbol: "wind", message: String(localized: "windows.forecast_banner"))
                 }
                 rows(ranked)
                 attribution
@@ -172,12 +185,12 @@ struct WindowsView: View {
     /// AC6: a `colorWarning` outline above a working list. `errorShake` and the
     /// `.error` haptic fire once, on arrival — not on every re-render, which
     /// would buzz the phone through a whole refresh cycle.
-    private func forecastBanner(_ error: AppError) -> some View {
+    private func banner(symbol: String, message: String) -> some View {
         HStack(alignment: .top, spacing: Spacing.s) {
-            Image(systemName: "wind")
+            Image(systemName: symbol)
                 .foregroundStyle(AppColors.warning)
                 .accessibilityHidden(true)
-            Text(String(localized: "windows.forecast_banner"))
+            Text(message)
                 .font(AppFonts.footnote)
                 .foregroundStyle(AppColors.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
