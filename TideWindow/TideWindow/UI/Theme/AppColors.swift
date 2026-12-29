@@ -58,6 +58,11 @@ enum AppColors {
     /// cover it, which is now fixed too.
     static let onAccent = Color("colorOnAccent")
 
+    /// Ink for anything sitting on the primary fill. White on the deep blue of
+    /// light mode, dark on the light blue of dark mode: `onAccent` is dark in
+    /// both, and measured 2.46:1 on the Arm button.
+    static let onPrimary = Color("colorOnPrimary")
+
     // MARK: - Restricted signal colours
 
     /// System feedback ONLY — save confirmed, sync complete.

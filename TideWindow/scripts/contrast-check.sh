@@ -177,6 +177,7 @@ PAIRS = [
     # amber in dark, so a label that follows the appearance inverts into
     # near-white on light amber.
     ("colorOnAccent",      "colorAccent",     3.0, "large text on a fill (1.4.3)"),
+    ("colorOnPrimary",     "colorPrimary",    3.0, "large text on a fill (1.4.3)"),
 ]
 
 fails = 0

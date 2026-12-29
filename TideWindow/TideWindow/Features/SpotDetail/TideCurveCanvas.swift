@@ -34,9 +34,8 @@ struct TideCurveCanvas: View {
     /// must be in the station's zone rather than the device's — the same rule
     /// R-2.3.1 applies to every other time in the app.
     var timeZoneIdentifier: String?
-    /// nil = "now". The vertical rule tracks it.
-    let scrubbedAt: Date?
-    let now: Date
+    /// The instant the readouts beneath describe. The vertical rule marks it.
+    let readoutAt: Date
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -204,14 +203,13 @@ struct TideCurveCanvas: View {
         return "\(extreme.timestamp.formatted(style)) · \(String(format: "%.1f", extreme.heightMeters)) m"
     }
 
-    /// The scrub position, or now. A hairline, not a handle: §12 says direct
+    /// The time being read. A hairline, not a handle: §12 says direct
     /// manipulation, and a draggable-looking knob on a chart that responds to
     /// touch anywhere would suggest the knob is the only place that works.
     private func drawScrubRule(in context: inout GraphicsContext, bounds: Bounds) {
-        let at = scrubbedAt ?? now
-        guard at >= bounds.start, at <= bounds.end else { return }
+        guard readoutAt >= bounds.start, readoutAt <= bounds.end else { return }
 
-        let x = bounds.x(at)
+        let x = bounds.x(readoutAt)
         var rule = Path()
         rule.move(to: CGPoint(x: x, y: 0))
         rule.addLine(to: CGPoint(x: x, y: bounds.size.height))

@@ -175,8 +175,7 @@ struct SpotDetailView: View {
                 window: loaded.window,
                 bracketing: loaded.bracketing,
                 timeZoneIdentifier: loaded.station?.timeZoneIdentifier,
-                scrubbedAt: viewModel?.scrubbedAt,
-                now: viewModel?.now ?? .now
+                readoutAt: viewModel?.readoutTime(in: loaded) ?? loaded.window.startAt
             )
             .contentShape(.rect)
             // §12: direct manipulation, no handle. Dragging anywhere on the
@@ -194,7 +193,7 @@ struct SpotDetailView: View {
 
     private func readouts(_ loaded: SpotDetailContent) -> some View {
         let readout = viewModel?.readout(
-            at: viewModel?.scrubbedAt ?? viewModel?.now ?? .now, content: loaded
+            at: viewModel?.readoutTime(in: loaded) ?? loaded.window.startAt, content: loaded
         )
         // Side by side at normal sizes; stacked at accessibility sizes.
         //
@@ -353,7 +352,7 @@ struct SpotDetailView: View {
             // competing amber masses. Raising the band's opacity to out-weigh
             // an accent CTA only made the two match exactly, which the render
             // showed plainly; the hue is the lever, not the opacity.
-            .buttonStyle(PrimaryButtonStyle(fill: AppColors.primary, reduceMotion: reduceMotion))
+            .buttonStyle(PrimaryButtonStyle(fill: .primary, reduceMotion: reduceMotion))
             .disabled(arm?.isArming == true)
 
             // §5.6: a one-time caption the first time a GO appears. It explains

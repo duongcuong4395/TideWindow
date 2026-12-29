@@ -16,6 +16,7 @@
 //
 
 import Foundation
+import SwiftUI
 import Testing
 @testable import TideWindow
 
@@ -275,6 +276,21 @@ struct DarkModeTests {
                 "\(name) has no dark appearance — it will render identically in both"
             )
         }
+    }
+
+    /// §19.3: 3.0:1 for a headline. The Arm button was 2.46:1 in light mode
+    /// (G34), because it took the primary fill and kept the accent's ink.
+    @Test("Every primary button can be read", arguments: PrimaryButtonStyle.Fill.allCases, [ColorScheme.light, .dark])
+    func buttonInkIsReadable(fill: PrimaryButtonStyle.Fill, scheme: ColorScheme) {
+        var environment = EnvironmentValues()
+        environment.colorScheme = scheme
+        func luminance(_ color: Color) -> Double {
+            let c = color.resolve(in: environment)
+            return 0.2126 * Double(c.linearRed) + 0.7152 * Double(c.linearGreen) + 0.0722 * Double(c.linearBlue)
+        }
+        let pair = [luminance(fill.color), luminance(fill.ink)].sorted()
+        let ratio = (pair[1] + 0.05) / (pair[0] + 0.05)
+        #expect(ratio >= 3.0, "\(fill) in \(scheme): \(ratio)")
     }
 
     /// `AccentColor` is the SYSTEM tint: tab-bar selection, links, the back

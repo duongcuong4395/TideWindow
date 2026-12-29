@@ -53,8 +53,8 @@ final class SpotDetailViewModel {
 
     private(set) var state: ViewState<SpotDetailContent> = .idle
 
-    /// The scrubber position. `nil` means "now" — the screen opens showing the
-    /// present, not an arbitrary edge of the window.
+    /// The scrubber position. `nil` until the user touches the chart; see
+    /// `readoutTime(in:)` for what is shown until then.
     var scrubbedAt: Date?
 
     /// AC11 (E02-F02): set when the user arrived from a deep link to a window
@@ -112,9 +112,13 @@ final class SpotDetailViewModel {
                 to: window.endAt.addingTimeInterval(12 * 3600)
             )
 
+            // The whole chart, because every point on it can be scrubbed to.
             let samples = (try? await forecast.samples(
                 latitude: spot.forecastLatitude, longitude: spot.forecastLongitude,
-                covering: window.forecastSpan
+                covering: DateInterval(
+                    start: min(window.forecastSpan.start, extremes.first?.timestamp ?? .distantFuture),
+                    end: max(window.forecastSpan.end, extremes.last?.timestamp ?? .distantPast)
+                )
             )) ?? []
 
             state = .loaded(
@@ -202,13 +206,29 @@ final class SpotDetailViewModel {
         let windFromCompass: String?
     }
 
+    /// The instant the readouts describe: where the user scrubbed to, or now, or
+    /// the start of the window when the chart does not reach today.
+    func readoutTime(in content: SpotDetailContent) -> Date {
+        if let scrubbedAt { return scrubbedAt }
+        guard let first = content.curve.first?.time, let last = content.curve.last?.time,
+              now >= first, now <= last
+        else { return content.window.startAt }
+        return now
+    }
+
     func readout(at date: Date, content: SpotDetailContent) -> Readout {
         let height = content.curve
             .min { abs($0.time.timeIntervalSince(date)) < abs($1.time.timeIntervalSince(date)) }?
             .heightMeters ?? 0
 
+        // Half of the widest step reaches every instant between two forecast
+        // times. Further than that is past the end of the forecast, and the wind
+        // there is unknown rather than whatever came last.
         let sample = content.samples
             .min { abs($0.validAt.timeIntervalSince(date)) < abs($1.validAt.timeIntervalSince(date)) }
+            .flatMap {
+                abs($0.validAt.timeIntervalSince(date)) <= TideWindow.widestForecastStep / 2 ? $0 : nil
+            }
 
         return Readout(
             time: date,

@@ -226,4 +226,67 @@ struct SpotDetailViewModelTests {
         #expect(readout.time == point.time)
         #expect(abs(readout.heightMeters - point.heightMeters) < 0.001)
     }
+
+    // MARK: - G33: a number belongs to the time written under it
+
+    /// `load` with four days of tides and wind, and the window `hours` from now.
+    private func loaded(
+        windowIn hours: Double, samples: [ForecastSample]? = nil
+    ) async throws -> (SpotDetailViewModel, SpotDetailContent) {
+        let subject = spot()
+        let tides = (0..<20).map { index in
+            extreme(
+                at: now.addingTimeInterval(Double(index - 2) * 6 * 3600),
+                height: index.isMultiple(of: 2) ? 0.2 : 1.8, kind: index.isMultiple(of: 2) ? .low : .high
+            )
+        }
+        let viewModel = SpotDetailViewModel(
+            spots: MockSpotRepository(spots: [subject]),
+            windows: MockWindowRepository(windows: [window(subject.id, startsInHours: hours)]),
+            rules: MockRuleRepository(rules: [:]),
+            stationIndex: MockStationIndex(),
+            predictions: MockTidePredictionRepository(extremes: tides),
+            forecast: MockForecastRepository(
+                samples: samples ?? MockForecastRepository.calmDay(from: now, hours: 96)
+            ),
+            clock: FixedClock(at: now)
+        )
+        await viewModel.load(spotId: subject.id, focusWindow: nil)
+        return (viewModel, try #require(viewModel.state.value))
+    }
+
+    @Test("Three days ahead, the screen opens on the window, not on today's clock")
+    func opensOnADistantWindow() async throws {
+        let (viewModel, content) = try await loaded(windowIn: 72)
+        try #require(content.curve.first.map { $0.time > now } == true, "now is off the chart")
+        #expect(viewModel.readoutTime(in: content) == content.window.startAt)
+    }
+
+    @Test("When the chart includes now, it opens on now; a scrub wins over both")
+    func opensOnNow() async throws {
+        let (viewModel, content) = try await loaded(windowIn: 3)
+        #expect(viewModel.readoutTime(in: content) == now)
+        let touched = now.addingTimeInterval(1800)
+        viewModel.scrubbedAt = touched
+        #expect(viewModel.readoutTime(in: content) == touched)
+    }
+
+    @Test("The whole chart has its own wind, not the window's")
+    func windAcrossTheChart() async throws {
+        let (viewModel, content) = try await loaded(windowIn: 36)
+        for point in [content.curve[2], content.curve[content.curve.count - 3]] {
+            let nearest = try #require(content.samples.map { abs($0.validAt.timeIntervalSince(point.time)) }.min())
+            #expect(nearest <= 1800, "no forecast within half an hour of \(point.time)")
+            #expect(viewModel.readout(at: point.time, content: content).gustKnots != nil)
+        }
+    }
+
+    @Test("Past the end of the forecast there is no wind to show")
+    func noBorrowedWind() async throws {
+        let short = MockForecastRepository.calmDay(from: now.addingTimeInterval(30 * 3600), hours: 9)
+        let (viewModel, content) = try await loaded(windowIn: 36, samples: short)
+        let last = try #require(short.last?.validAt)
+        #expect(viewModel.readout(at: last.addingTimeInterval(2 * 3600), content: content).gustKnots != nil)
+        #expect(viewModel.readout(at: last.addingTimeInterval(4 * 3600), content: content).gustKnots == nil)
+    }
 }

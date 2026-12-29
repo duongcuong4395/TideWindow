@@ -23,7 +23,16 @@ struct PrimaryButtonStyle: ButtonStyle {
     ///
     /// The button stays FILLED, so UX-3's "primary actions use filled button
     /// style" still holds; only the hue moves. See DV-04.
-    var fill: Color = AppColors.accent
+    var fill: Fill = .accent
+
+    /// A fill comes with the ink that can be read on it.
+    enum Fill: CaseIterable {
+        case accent, primary
+
+        var color: Color { self == .accent ? AppColors.accent : AppColors.primary }
+        var ink: Color { self == .accent ? AppColors.onAccent : AppColors.onPrimary }
+    }
+
     /// A custom `ButtonStyle` does NOT get a disabled appearance for free —
     /// `.disabled(true)` blocks the tap and changes nothing visually. Caught by
     /// reading the FW-16 capture of Add Spot step 1, where "Next" was correctly
@@ -43,10 +52,10 @@ struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(AppFonts.headline)
-            .foregroundStyle(AppColors.onAccent)
+            .foregroundStyle(fill.ink)
             .frame(maxWidth: .infinity, minHeight: AppTheme.minimumTapTarget)
             .padding(.vertical, Spacing.l)
-            .background(fill)
+            .background(fill.color)
             .clipShape(.rect(cornerRadius: AppTheme.Radius.button))
             // 0.98, not 0.96: an instrument acknowledges, it does not deform.
             // AC7 (E03-F01): "no bounce or scale animation occurs anywhere in
@@ -66,7 +75,7 @@ struct PrimaryButtonStyle: ButtonStyle {
                 if isLoading {
                     // The one sanctioned spinner (H-07): a submit-button state,
                     // never content loading.
-                    ProgressView().tint(AppColors.textPrimary)
+                    ProgressView().tint(fill.ink)
                 }
             }
             .opacity(opacity)
