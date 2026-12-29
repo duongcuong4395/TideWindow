@@ -20,7 +20,7 @@ the App Group, widget-extension and Live Activity identifiers in Phase 6 must de
 **Architecture**: MVVM + Clean Architecture (Domain / Data / Feature / UI). Domain imports no SwiftUI and no SwiftData
 **UI Framework**: SwiftUI iOS 17+ — `@Observable`, `NavigationStack`, `Canvas`, `TimelineView`
 **Persistence**: SwiftData (`@Model`, `#Predicate`) + private CloudKit sync (`.automatic`)
-**Backend**: None — no first-party server, no account. Three key-free public APIs: NOAA CO-OPS (tides), MET Norway Locationforecast 2.0 (wind/gust/cloud), Overpass/OSM (access points)
+**Backend**: None — no first-party server, no account. Four key-free public APIs: NOAA CO-OPS (tides), US National Weather Service (wind/gust/cloud), MET Norway Locationforecast 2.0 (fallback, no gusts for the US), Overpass/OSM (access points)
 **Authentication**: None — no accounts anywhere in the app
 **IAP**: StoreKit 2, one subscription group — Pro $4.99/mo or $39.99/yr, 7-day trial. On-device verification, no receipt server
 **Third-party**: **Zero third-party SDKs** — deliberate, keeps PrivacyInfo.xcprivacy short and truthful. Crash reporting is MetricKit/Xcode Organizer only

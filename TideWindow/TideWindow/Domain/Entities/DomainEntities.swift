@@ -140,11 +140,20 @@ struct TideWindow: Identifiable, Equatable, Sendable {
     /// The ones inside it, or the one on each side when it falls between two
     /// forecast times. Never one side alone: that is past the end of the
     /// forecast, and there the honest answer is that there is no wind data.
+    ///
+    /// Estimated when it falls between two times, or when a gust is missing:
+    /// the rules are written in gusts, and sustained wind says less than that.
     func forecast(
         from samples: [ForecastSample]
     ) -> (samples: [ForecastSample], isEstimated: Bool) {
-        let inside = samples.filter { $0.validAt >= startAt && $0.validAt <= endAt }
-        guard inside.isEmpty else { return (inside, false) }
+        let inside = samples.filter { sample in
+            guard sample.validAt <= endAt else { return false }
+            if let validUntil = sample.validUntil { return validUntil > startAt }
+            return sample.validAt >= startAt
+        }
+        guard inside.isEmpty else {
+            return (inside, inside.contains { $0.windGustMps == nil })
+        }
 
         guard let before = samples.filter({ $0.validAt < startAt }).max(by: { $0.validAt < $1.validAt }),
               let after = samples.filter({ $0.validAt > endAt }).min(by: { $0.validAt < $1.validAt }),
@@ -173,6 +182,9 @@ struct ForecastSample: Identifiable, Equatable, Sendable {
     /// optimisation (R-2.5.1).
     var expiresAt: Date
     var fetchedAt: Date
+    /// Set when the values hold for a span starting at `validAt`, as the
+    /// National Weather Service publishes them. Nil when they describe an instant.
+    var validUntil: Date?
 }
 
 /// Parking, ramps and paths near a spot, from OpenStreetMap via Overpass.

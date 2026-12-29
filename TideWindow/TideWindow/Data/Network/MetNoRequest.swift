@@ -35,8 +35,10 @@ enum MetNoRequest {
     /// on 100% of samples and the app would label sustained wind as gust on the
     /// number the user makes a go/no-go call on.
     ///
-    /// That fallback exists for the real omission case: gust is unavailable
-    /// beyond +60 h even on `/complete`, which is days 3–7 of our horizon.
+    /// `/complete` turned out not to have them either: gusts are published for
+    /// the Nordic area only, and none came back for a US coast (2026-12-29).
+    /// The National Weather Service is asked first for that reason, and a score
+    /// made from this source is an estimate (R-2.2.1).
     ///
     /// Same host, same TOS, same key-free access — the only cost is payload
     /// size. Logged for PO sign-off in `.claude/agent-memory/known-issues.md`.

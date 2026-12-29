@@ -77,10 +77,20 @@ struct SparseForecastTests {
     @Test("A sample inside the window is used alone")
     func sampleInsideWins() {
         let result = score([
-            Self.sample(at: 0, wind: 30), Self.sample(at: 3, wind: 5), Self.sample(at: 6, wind: 30),
+            Self.sample(at: 0, wind: 30), Self.sample(at: 3, wind: 5, gust: 8),
+            Self.sample(at: 6, wind: 30),
         ])
         #expect(result.confidence == .full)
         #expect(result.verdict == .go)
+    }
+
+    /// The rules are gust limits. Without a gust the app cannot know they hold.
+    @Test("Sustained wind alone is never a Go, however calm")
+    func noGustIsNeverGo() {
+        let result = score([Self.sample(at: 3, wind: 2)])
+        #expect(result.confidence == .estimated)
+        #expect(result.verdict == .marginal)
+        #expect(result.score < ScoringUseCaseImpl.goThreshold)
     }
 
     @Test("One side only is not enough: past the end of the forecast stays tide-only")

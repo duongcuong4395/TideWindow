@@ -292,7 +292,7 @@ final class WindowsViewModel {
             )
         } catch is CancellationError {
             // The deadline. The tides landed and the wind did not.
-            rejection = .requestTimedOut(service: "MET Norway")
+            rejection = .requestTimedOut(service: "forecast")
             wasInterrupted = true
         } catch let error as AppError {
             // AC2 / AC6: no wind is not no answer. Every window still scores
@@ -419,8 +419,8 @@ final class WindowsViewModel {
         let peak = Int(((strongest.map(gust) ?? 0) * ScoringUseCaseImpl.metresPerSecondToKnots).rounded())
         let bearing = strongest?.windFromDegrees ?? 0
 
-        // MET Norway publishes gusts for the Nordic area only, so on a US coast
-        // this is sustained wind, and calling it a gust would understate it.
+        // Without a gust this is sustained wind, and calling it a gust would
+        // understate it. That is the fallback source (G32).
         let format = strongest?.windGustMps == nil
             ? String(localized: "windows.rationale.no_gust_format")
             : String(localized: "windows.rationale.format")

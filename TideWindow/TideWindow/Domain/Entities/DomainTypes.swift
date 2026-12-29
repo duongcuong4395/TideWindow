@@ -102,8 +102,8 @@ enum WindowConfidence: String, Codable, Sendable {
     /// No forecast overlapped the window (R-2.2.3). Score is capped at 50, so a
     /// tide-only window can never reach the `.go` band.
     case tideOnly
-    /// No forecast inside the window, but one on each side of it. Scored from
-    /// the stronger of the two and scaled to stay below the `.go` band.
+    /// There is wind data, but no gusts, or no forecast time inside the window.
+    /// Scored from what there is and scaled to stay below the `.go` band.
     case estimated
     /// Forecast older than 3 h (R-2.5.2). Past 12 h the verdict re-caps at
     /// `.marginal`.

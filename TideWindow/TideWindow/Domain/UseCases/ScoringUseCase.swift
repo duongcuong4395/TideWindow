@@ -54,7 +54,7 @@ struct ScoringUseCaseImpl: ScoringUseCase {
     static let goThreshold = 70
     static let marginalThreshold = 40
 
-    /// A perfect score for a window that falls between two forecast times.
+    /// A perfect score for a window whose wind is only estimated.
     /// Below `.go` by SCORE, not only by verdict: the list ranks by score, and
     /// an estimate must not sit above a Go the forecast covers. Scaled rather
     /// than capped, or every estimate would tie.

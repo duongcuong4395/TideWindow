@@ -448,6 +448,17 @@
         }
       }
     },
+    "attribution.nws": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weather data from the US National Weather Service"
+          }
+        }
+      }
+    },
     "attribution.osm": {
       "extractionState": "manual",
       "localizations": {
@@ -635,6 +646,17 @@
         }
       }
     },
+    "data_sources.nws.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wind, gust and cloud for US coasts. Public domain. TideWindow is not affiliated with or endorsed by the National Weather Service."
+          }
+        }
+      }
+    },
     "data_sources.privacy.body": {
       "comment": "R-1.1.2 and §20.2 stated plainly on the screen where a user goes looking for what leaves their device.",
       "extractionState": "manual",
@@ -690,7 +712,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wind, gust and cloud come from MET Norway's Locationforecast. Required credit under CC BY 4.0."
+            "value": "Used outside the US, or when the National Weather Service does not answer. It has no gusts there, so those scores are marked as estimates. Required credit under CC BY 4.0."
           }
         }
       }
@@ -703,6 +725,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Weather"
+          }
+        }
+      }
+    },
+    "data_sources.weather_backup.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup weather"
           }
         }
       }
@@ -923,7 +956,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This window falls between two forecast times, so wind is taken from the stronger of the two and the total is scaled down to stay below Go."
+            "value": "The forecast has no gusts for this window, or no time inside it. Wind is an estimate, so the total is scaled down to stay below Go."
           }
         }
       }
@@ -3123,7 +3156,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tides: NOAA CO-OPS · Weather: MET Norway (CC BY 4.0)"
+            "value": "Tides: NOAA CO-OPS · Weather: US National Weather Service, MET Norway (CC BY 4.0)"
           }
         }
       }

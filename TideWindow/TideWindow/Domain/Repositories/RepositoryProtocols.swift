@@ -40,7 +40,7 @@ protocol TidePredictionRepository: Sendable {
     func refresh(stationId: String, horizonDays: Int) async throws
 }
 
-// MARK: - Forecast (MET Norway)
+// MARK: - Forecast (National Weather Service, then MET Norway)
 
 protocol ForecastRepository: Sendable {
     /// Implementations own the compliant `User-Agent` and the 4-decimal

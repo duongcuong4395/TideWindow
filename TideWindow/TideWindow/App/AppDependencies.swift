@@ -60,7 +60,9 @@ final class AppDependencies {
         spotRepository: any SpotRepository,
         ruleRepository: any RuleRepository,
         tidePredictions: (any TidePredictionRepository)? = nil,
-        forecast: any ForecastRepository = MetNoForecastRepository(),
+        forecast: any ForecastRepository = FallbackForecastRepository(
+            primary: NWSForecastRepository(), fallback: MetNoForecastRepository()
+        ),
         outcomes: any OutcomeRepository,
         windows: any WindowRepository,
         accessPoints: any AccessPointRepository = OverpassAccessPointRepository(),

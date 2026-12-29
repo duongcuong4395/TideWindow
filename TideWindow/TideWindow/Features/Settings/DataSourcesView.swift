@@ -24,6 +24,12 @@ struct DataSourcesView: View {
             )
             source(
                 titleKey: "data_sources.weather.title",
+                attributionKey: "attribution.nws",
+                bodyKey: "data_sources.nws.body",
+                url: Self.nwsURL
+            )
+            source(
+                titleKey: "data_sources.weather_backup.title",
                 attributionKey: "attribution.met_norway",
                 bodyKey: "data_sources.weather.body",
                 url: Self.metNoURL
@@ -85,6 +91,8 @@ struct DataSourcesView: View {
     // would crash the page that proves compliance.
     private static let noaaURL =
         URL(string: "https://tidesandcurrents.noaa.gov/") ?? URL(fileURLWithPath: "/")
+    private static let nwsURL =
+        URL(string: "https://www.weather.gov/disclaimer") ?? URL(fileURLWithPath: "/")
     private static let metNoURL =
         URL(string: "https://api.met.no/doc/License") ?? URL(fileURLWithPath: "/")
     private static let osmURL =
