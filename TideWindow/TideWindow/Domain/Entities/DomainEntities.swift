@@ -190,7 +190,7 @@ struct ForecastSample: Identifiable, Equatable, Sendable {
 /// Parking, ramps and paths near a spot, from OpenStreetMap via Overpass.
 /// Coordinates are co-located with a private spot, so they are encrypted and
 /// never logged (§20.2).
-struct AccessPoint: Identifiable, Equatable, Sendable {
+struct AccessPoint: Identifiable, Equatable, Codable, Sendable {
     /// OSM element identity, e.g. "node/1234567".
     let id: String
     var kind: AccessKind

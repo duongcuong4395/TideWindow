@@ -38,14 +38,21 @@ struct SavedTidePredictions: Sendable {
     let extremes: [TideExtreme]
 }
 
-@ModelActor
-actor TidePredictionCache {
+actor TidePredictionCache: ModelActor {
+    nonisolated let modelContainer: ModelContainer
+    nonisolated let modelExecutor: any ModelExecutor
+
+    init(modelContainer: ModelContainer) {
+        self.modelContainer = modelContainer
+        modelExecutor = BackgroundModelExecutor(modelContainer)
+    }
 
     /// Tables that ended this long ago belong to stations no spot uses (R-4.2.2).
     static let retention: TimeInterval = 7 * 86_400
 
+    /// Shared with `AccessPointCache`: every store opened adds to launch time.
     static func makeContainer(inMemory: Bool = false) throws -> ModelContainer {
-        let schema = Schema([PersistedTidePredictions.self])
+        let schema = Schema([PersistedTidePredictions.self, PersistedAccessPoints.self])
         // Named, or it would open the same default file as the main store.
         let configuration = ModelConfiguration(
             "TideCache", schema: schema,

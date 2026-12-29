@@ -2,7 +2,7 @@
 //  SwiftDataRuleRepository.swift
 //  TideWindow
 //
-//  The real `RuleRepository`. `@ModelActor` for the same reason as
+//  The real `RuleRepository`. A model actor for the same reason as
 //  SwiftDataSpotRepository: the R-2.4.1 fan-out calls this from a TaskGroup, so
 //  store work must not run on the main actor.
 //
@@ -10,8 +10,14 @@
 import Foundation
 import SwiftData
 
-@ModelActor
-actor SwiftDataRuleRepository: RuleRepository {
+actor SwiftDataRuleRepository: ModelActor, RuleRepository {
+    nonisolated let modelContainer: ModelContainer
+    nonisolated let modelExecutor: any ModelExecutor
+
+    init(modelContainer: ModelContainer) {
+        self.modelContainer = modelContainer
+        modelExecutor = BackgroundModelExecutor(modelContainer)
+    }
 
     func rule(forSpot spotId: UUID) async throws -> WindowRule? {
         try persistedRule(forSpot: spotId)?.domain

@@ -136,13 +136,39 @@ actor NWSForecastRepository: ForecastRepository {
     static func interval(_ text: String) -> DateInterval? {
         let parts = text.split(separator: "/")
         guard parts.count == 2, let start = timestamp.date(from: String(parts[0])),
-              let match = parts[1].wholeMatch(of: /P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?/)
+              let seconds = duration(parts[1]), seconds > 0
         else { return nil }
-
-        func number(_ text: Substring?) -> Double { text.flatMap { Double($0) } ?? 0 }
-        let seconds = number(match.1) * 86_400 + number(match.2) * 3600 + number(match.3) * 60
-        guard seconds > 0 else { return nil }
         return DateInterval(start: start, duration: seconds)
+    }
+
+    /// Read by hand: a forecast has some 250 of these, and a regular expression
+    /// took a quarter of a millisecond for each.
+    private static func duration(_ text: Substring) -> TimeInterval? {
+        guard text.first == "P" else { return nil }
+        var seconds = 0.0
+        var number = ""
+        var isTime = false
+        for character in text.dropFirst() {
+            switch character {
+            case "0"..."9":
+                number.append(character)
+                continue
+            case "T" where isTime == false && number.isEmpty:
+                isTime = true
+                continue
+            default:
+                break
+            }
+            guard let value = Double(number) else { return nil }
+            switch character {
+            case "D" where isTime == false: seconds += value * 86_400
+            case "H" where isTime: seconds += value * 3600
+            case "M" where isTime: seconds += value * 60
+            default: return nil
+            }
+            number = ""
+        }
+        return number.isEmpty ? seconds : nil
     }
 
     private static let timestamp: DateFormatter = {

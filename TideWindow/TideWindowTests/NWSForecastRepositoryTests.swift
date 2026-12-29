@@ -70,7 +70,9 @@ struct NWSParsingTests {
         #expect(interval == DateInterval(start: Self.hour("17"), duration: seconds))
     }
 
-    @Test("Malformed intervals are refused", arguments: ["", "2026-12-31T17:00:00+00:00", "x/PT1H", "2026-12-31T17:00:00+00:00/PT0H"])
+    @Test("Malformed intervals are refused", arguments: ["", "2026-12-31T17:00:00+00:00", "x/PT1H", "2026-12-31T17:00:00+00:00/PT0H",
+        "2026-12-31T17:00:00+00:00/P1M", "2026-12-31T17:00:00+00:00/PT5", "2026-12-31T17:00:00+00:00/3H",
+    ])
     func malformedIntervals(text: String) {
         #expect(NWSForecastRepository.interval(text) == nil)
     }

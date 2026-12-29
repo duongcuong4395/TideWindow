@@ -128,6 +128,8 @@ struct WindowsView: View {
             .padding(.horizontal, Spacing.l)
         }
         .scrollPosition(id: topRowBinding(ranked), anchor: .top)
+        // Here and not after `load()`, which goes on refreshing behind the list.
+        .onAppear { appeared = true }
     }
 
     /// AC10: anchored to a row, not to an index that a re-sort has since moved.
@@ -257,7 +259,6 @@ struct WindowsView: View {
             viewModel = deps.makeWindowsViewModel()
         }
         await viewModel?.load()
-        appeared = true
     }
 
     /// True when this row opens a new calendar day — evaluated in EACH row's own

@@ -6,8 +6,14 @@
 import Foundation
 import SwiftData
 
-@ModelActor
-actor SwiftDataWindowRepository: WindowRepository {
+actor SwiftDataWindowRepository: ModelActor, WindowRepository {
+    nonisolated let modelContainer: ModelContainer
+    nonisolated let modelExecutor: any ModelExecutor
+
+    init(modelContainer: ModelContainer) {
+        self.modelContainer = modelContainer
+        modelExecutor = BackgroundModelExecutor(modelContainer)
+    }
 
     /// Matched on the DERIVED IDENTITY — spot plus start plus end — not on the
     /// UUID. R-2.1.1 recomputes windows from the extremes on every refresh and

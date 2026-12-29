@@ -6,8 +6,14 @@
 import Foundation
 import SwiftData
 
-@ModelActor
-actor SwiftDataOutcomeRepository: OutcomeRepository {
+actor SwiftDataOutcomeRepository: ModelActor, OutcomeRepository {
+    nonisolated let modelContainer: ModelContainer
+    nonisolated let modelExecutor: any ModelExecutor
+
+    init(modelContainer: ModelContainer) {
+        self.modelContainer = modelContainer
+        modelExecutor = BackgroundModelExecutor(modelContainer)
+    }
 
     /// AC9: a dismissal counts. The question is "has this window been asked
     /// about", not "does an answer exist" — otherwise the prompt reappears on

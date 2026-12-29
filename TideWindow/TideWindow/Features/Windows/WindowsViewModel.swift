@@ -157,11 +157,22 @@ final class WindowsViewModel {
         }
 
         let horizonDays = await horizonDays()
+        let horizon = Double(horizonDays) * 86_400
+
+        // §20.1: the first list comes from what was saved, not from the network.
+        // Only the first: later the list on screen is already this good.
+        if state == .loading {
+            var saved: [RankedWindow] = []
+            for spot in spots {
+                saved += await savedWindows(for: spot) { $0.aged(now: $1) }
+            }
+            let ranked = ranking.rank(saved, now: clock.now, horizon: horizon)
+            if ranked.isEmpty == false { state = .loaded(ranked) }
+        }
+
         let scored = await fanOut(spots: spots, rules: rules, horizonDays: horizonDays)
 
-        let ranked = ranking.rank(
-            scored, now: clock.now, horizon: Double(horizonDays) * 86_400
-        )
+        let ranked = ranking.rank(scored, now: clock.now, horizon: horizon)
 
         nearestMissSpotId = Self.nearestMiss(among: scored)
         guard ranked.isEmpty else {
@@ -268,7 +279,7 @@ final class WindowsViewModel {
             // R-2.4.1 exception: a cancelled or failed task writes nothing
             // partial. One spot's tide outage must not empty the whole list.
             return SpotResult(
-                windows: await savedWindows(for: spot),
+                windows: await savedWindows(for: spot) { $0.markedStale(now: $1) },
                 tideFailure: Self.tideFailure(from: error)
             )
         }
@@ -370,11 +381,14 @@ final class WindowsViewModel {
         return station.timeZoneIdentifier
     }
 
-    // MARK: - Tide outage
+    // MARK: - Saved windows
 
-    /// AC6: "previously cached windows for that spot remain visible marked
-    /// `.stale`". Marked for display only; the saved rows are not touched.
-    private func savedWindows(for spot: Spot) async -> [RankedWindow] {
+    /// Shown while a refresh runs, and when it fails (AC6: "previously cached
+    /// windows for that spot remain visible marked `.stale`"). `marked` applies
+    /// to the display only; the saved rows are not touched.
+    private func savedWindows(
+        for spot: Spot, marked: (TideWindow, Date) -> TideWindow
+    ) async -> [RankedWindow] {
         guard let saved = try? await windowRepository.windows(forSpot: spot.id) else { return [] }
         let now = clock.now
         let zone = await timeZoneIdentifier(for: spot)
@@ -384,7 +398,7 @@ final class WindowsViewModel {
             .filter { $0.scoredAt >= spot.updatedAt }
             .map {
                 RankedWindow(
-                    window: $0.markedStale(now: now),
+                    window: marked($0, now),
                     spotName: spot.name, timeZoneIdentifier: zone
                 )
             }
@@ -488,6 +502,11 @@ final class WindowsViewModel {
 }
 
 private extension TideWindow {
+    /// R-2.5.2 by age alone, for a saved window whose refresh is still running.
+    func aged(now: Date) -> TideWindow {
+        now.timeIntervalSince(scoredAt) > ScoringUseCaseImpl.staleAfter ? markedStale(now: now) : self
+    }
+
     /// R-2.5.2 applied to a saved window: stale at once, because the refresh
     /// that would have renewed it failed, and no longer a Go after 12 hours.
     func markedStale(now: Date) -> TideWindow {

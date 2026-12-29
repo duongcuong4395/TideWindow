@@ -6,7 +6,7 @@
 //  until this existed the app bound to `MockSpotRepository` and nothing survived
 //  a launch.
 //
-//  `@ModelActor` gives it its own ModelContext on its own executor, so SwiftData
+//  `BackgroundModelExecutor` gives it its own ModelContext on its own queue, so SwiftData
 //  work never runs on the main actor and the repository stays callable from the
 //  `TaskGroup` fan-out in R-2.4.1.
 //
@@ -14,8 +14,14 @@
 import Foundation
 import SwiftData
 
-@ModelActor
-actor SwiftDataSpotRepository: SpotRepository {
+actor SwiftDataSpotRepository: ModelActor, SpotRepository {
+    nonisolated let modelContainer: ModelContainer
+    nonisolated let modelExecutor: any ModelExecutor
+
+    init(modelContainer: ModelContainer) {
+        self.modelContainer = modelContainer
+        modelExecutor = BackgroundModelExecutor(modelContainer)
+    }
 
     func fetchAll() async throws -> [Spot] {
         let descriptor = FetchDescriptor<PersistedSpot>(

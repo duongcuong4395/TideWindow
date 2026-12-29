@@ -177,13 +177,15 @@ final class AppDependencies {
         do {
             let container = try AppDatabase.makeContainer()
             let stationIndex = BundledStationIndex()
+            let (tides, accessPoints) = livePublicData(stationIndex: stationIndex)
             return AppDependencies(
                 stationIndex: stationIndex,
                 spotRepository: SwiftDataSpotRepository(modelContainer: container),
                 ruleRepository: SwiftDataRuleRepository(modelContainer: container),
-                tidePredictions: liveTidePredictions(stationIndex: stationIndex),
+                tidePredictions: tides,
                 outcomes: SwiftDataOutcomeRepository(modelContainer: container),
                 windows: SwiftDataWindowRepository(modelContainer: container),
+                accessPoints: accessPoints,
                 entitlement: StoreKitEntitlementService(),
                 purchases: StoreKitPurchaseService()
             )
@@ -193,21 +195,28 @@ final class AppDependencies {
         }
     }
 
-    /// NOAA behind the saved tables. If the cache cannot be opened the app
-    /// still works, it just asks NOAA every time.
-    private static func liveTidePredictions(
+    /// NOAA and OpenStreetMap behind what was saved from them. If the cache
+    /// cannot be opened the app still works, it just asks them every time.
+    private static func livePublicData(
         stationIndex: any StationIndex
-    ) -> any TidePredictionRepository {
+    ) -> (any TidePredictionRepository, any AccessPointRepository) {
         let noaa = CoOpsTidePredictionRepository(stationIndex: stationIndex)
+        let overpass = OverpassAccessPointRepository()
         do {
-            return CachingTidePredictionRepository(
-                upstream: noaa,
-                cache: TidePredictionCache(modelContainer: try TidePredictionCache.makeContainer()),
-                clock: SystemClock()
+            let container = try TidePredictionCache.makeContainer()
+            return (
+                CachingTidePredictionRepository(
+                    upstream: noaa,
+                    cache: TidePredictionCache(modelContainer: container), clock: SystemClock()
+                ),
+                CachingAccessPointRepository(
+                    upstream: overpass,
+                    cache: AccessPointCache(modelContainer: container), clock: SystemClock()
+                )
             )
         } catch {
-            AppLogger.data.error("Tide cache unavailable; every refresh will call NOAA")
-            return noaa
+            AppLogger.data.error("Public data cache unavailable; NOAA and Overpass are asked every time")
+            return (noaa, overpass)
         }
     }
 
