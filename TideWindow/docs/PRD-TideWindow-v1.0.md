@@ -1618,9 +1618,9 @@ enum OnboardingStep: Int, Hashable { case placeSpot = 1, confirmStation = 2, cho
 
 | API Category | APIs Used / Purpose |
 |---|---|
-| `NSPrivacyAccessedAPITypes` | `NSPrivacyAccessedAPICategoryUserDefaults` — reason `CA92.1` (access only to app's own defaults) │ `NSPrivacyAccessedAPICategoryFileTimestamp` — reason `C617.1` (display file timestamps to the user: cache fetch times shown in the UI) │ `NSPrivacyAccessedAPICategorySystemBootTime` — reason `35F9.1` (measure elapsed time for the refresh deadline). **No DiskSpace API is used** |
-| `NSPrivacyCollectedDataTypes` | `NSPrivacyCollectedDataTypeProductInteraction` — linked to user: **NO**, used for tracking: **NO**, purposes: `Analytics`, `AppFunctionality`. Collected only when `UserSettings.analyticsOptIn == true` (opt-in, default off) │ `NSPrivacyCollectedDataTypeCrashData` — via MetricKit / Xcode Organizer, linked: NO, tracking: NO, purpose: `AppFunctionality`. **`NSPrivacyCollectedDataTypePreciseLocation` is NOT declared** because spot coordinates never leave the device except into the user's own private CloudKit database, which is not collection by the developer |
-| `NSPrivacyTrackingUsage` | `false` — no tracking, no ATT prompt, no advertising identifier, no third-party SDK. `NSPrivacyTrackingDomains` is therefore empty |
+| `NSPrivacyAccessedAPITypes` | `NSPrivacyAccessedAPICategoryUserDefaults` — reason `CA92.1` (access only to app's own defaults). No other category is used, and the widget uses none. `PrivacyManifestTests` compares the manifest with the source |
+| `NSPrivacyCollectedDataTypes` | Empty. No analytics and no MetricKit code exists, and the app does not read the device's location. The coordinates of a spot the user picked go to NWS, MET Norway and Overpass, only to answer that request, and to no server of ours. Adding analytics means declaring it here and on the App Store privacy label |
+| `NSPrivacyTracking` | `false` — no tracking, no ATT prompt, no advertising identifier, no third-party SDK. `NSPrivacyTrackingDomains` is therefore empty |
 | Third-party SDK manifests | None — V1 ships zero third-party SDKs, which is a deliberate decision to keep this manifest short and truthful (Section 8, Crash Reporting row) |
 
 ### 20.5 Scalability & Reliability
