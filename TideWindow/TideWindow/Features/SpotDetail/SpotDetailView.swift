@@ -208,14 +208,14 @@ struct SpotDetailView: View {
         return layout {
             // AP-05, now through the component the direction has required
             // since Phase 2.5 rather than by hand: value, unit, datum and
-            // observation time bound into ONE accessibility element, so
-            // VoiceOver reads "1.2 metres above MLLW, observed 09:42" instead
+            // prediction time bound into ONE accessibility element, so
+            // VoiceOver reads "1.2 metres above MLLW, predicted, at 09:42" instead
             // of landing on a bare "1.2".
             MeasurementText(
                 value: String(format: "%.1f", readout?.heightMeters ?? 0),
                 unit: "m",
                 datum: loaded.station?.datum,
-                observedAt: readout?.time,
+                predictedFor: readout?.time,
                 timeZoneIdentifier: loaded.station?.timeZoneIdentifier,
                 emphasis: .prominent
             )

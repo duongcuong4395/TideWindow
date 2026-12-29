@@ -1133,7 +1133,7 @@ enum OnboardingStep: Int, Hashable { case placeSpot = 1, confirmStation = 2, cho
 | `TideSkeletonView` | `View` | `phase: CGFloat` (0→1) | `isAccessibilityElement = false` (decorative). Flat baseline stroke that resolves into the curve — never a spinner (H-07) |
 | `PartialBadge` | `View` | `confidence: WindowConfidence` | label = "Tide only, no wind data" / "Data from [time]"; trait = `.staticText`; `colorWarning` outline, `.caption` |
 | `StationChip` | `View` | `isStale: Bool` | label = "Station [name], [id], [distance]"; hint = "Double-tap for datum and source"; trait = `.button` |
-| `MeasurementText` | `View` | `value: Double`, `unit: Unit`, `datum: String?`, `observedAt: Date?` | **Enforces AP-05.** Renders value with `.monospacedDigit()`, unit in `.footnote` `colorTextSecondary`, and combines value + unit + datum + timestamp into one accessibility element. No other component may render a bare numeral |
+| `MeasurementText` | `View` | `value: Double`, `unit: Unit`, `datum: String?`, `predictedFor: Date?` | **Enforces AP-05.** Renders value with `.monospacedDigit()`, unit in `.footnote` `colorTextSecondary`, and combines value + unit + datum + timestamp into one accessibility element. No other component may render a bare numeral |
 | `EmptyStateView` | `View` | `appeared: Bool` | label = headline; hint = CTA description; trait = `.staticText`. Symbol always explicitly named — never "an appropriate icon" |
 | `ErrorStateView` | `View` | `error: AppError` | label = error description; hint = "Double-tap to retry"; trait = `.button` |
 | `OfflineBanner` | `View` | `isVisible: Bool` | `colorWarning`; VoiceOver announces once on appear via `.accessibilityAddTraits(.updatesFrequently)` and an `AccessibilityNotification.Announcement` |

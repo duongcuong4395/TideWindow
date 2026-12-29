@@ -15,7 +15,7 @@
 //  the next numeral being written bare, which is exactly what the component was
 //  specified to prevent by making the styled form the path of least resistance.
 //
-//  SCOPE. This is for MEASUREMENTS: an observed or predicted quantity that
+//  SCOPE. This is for MEASUREMENTS: a predicted quantity that
 //  carries a unit and, for heights, a datum. A score is NOT a measurement — it
 //  is derived, dimensionless, and the factor breakdown is where it justifies
 //  itself. Wrapping a score here would attach a provenance it does not have.
@@ -49,9 +49,9 @@ struct MeasurementText: View {
     /// knots has no datum, and inventing one would be worse than omitting it.
     var datum: String?
 
-    /// When the value was observed or fetched. R-2.5.2 makes this the
-    /// difference between a number and a stale number.
-    var observedAt: Date?
+    /// The time the value is predicted for. The app has no gauge readings, so
+    /// this is never the time something was measured.
+    var predictedFor: Date?
     var timeZoneIdentifier: String?
 
     var emphasis: Emphasis = .inline
@@ -71,14 +71,14 @@ struct MeasurementText: View {
             }
             .fixedSize(horizontal: false, vertical: true)
 
-            if let caption = observedCaption {
+            if let caption = timeCaption {
                 Text(verbatim: caption)
                     .font(AppFonts.footnote)
                     .foregroundStyle(AppColors.textSecondary)
             }
         }
         // The whole point: ONE element. VoiceOver reads "1.2 metres above MLLW,
-        // observed 09:42" as a sentence, rather than landing on a bare "1.2"
+        // predicted, at 09:42" as a sentence, rather than landing on a bare "1.2"
         // and requiring the user to swipe twice to learn what it measures.
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: accessibilityDescription))
@@ -91,8 +91,8 @@ struct MeasurementText: View {
         return "\(unit) \(datum)"
     }
 
-    private var observedCaption: String? {
-        guard let observedAt else { return nil }
+    private var timeCaption: String? {
+        guard let predictedFor else { return nil }
         // R-2.3.1: times are shown in the SPOT'S STATION zone, not the device's.
         // A user in California reading a Maine spot must see the Maine time, or
         // the number describes a moment they cannot act on.
@@ -104,20 +104,20 @@ struct MeasurementText: View {
         if let timeZoneIdentifier, let zone = TimeZone(identifier: timeZoneIdentifier) {
             formatter.timeZone = zone
         }
-        return observedAt.formatted(formatter)
+        return predictedFor.formatted(formatter)
     }
 
     /// Spelled out rather than abbreviated: VoiceOver reads "m" as the letter
     /// and "kt" as "kaytee", neither of which is a unit.
     private var accessibilityDescription: String {
-        var parts = ["\(value) \(Self.spokenUnit(unit))"]
+        var spoken = "\(value) \(Self.spokenUnit(unit))"
         if let datum, datum.isEmpty == false {
-            parts.append(String(format: String(localized: "measurement.above.format"), datum))
+            spoken += " " + String(format: String(localized: "measurement.above.format"), datum)
         }
-        if let caption = observedCaption {
-            parts.append(String(format: String(localized: "measurement.observed.format"), caption))
+        if let caption = timeCaption {
+            spoken += ", " + String(format: String(localized: "measurement.predicted.format"), caption)
         }
-        return parts.joined(separator: ", ")
+        return spoken
     }
 
     // MARK: - Test seams
@@ -127,7 +127,7 @@ struct MeasurementText: View {
     // three derived strings so the rule can be asserted instead of eyeballed.
 
     var unitAndDatumForTesting: String { unitAndDatum }
-    var observedCaptionForTesting: String? { observedCaption }
+    var timeCaptionForTesting: String? { timeCaption }
     var accessibilityDescriptionForTesting: String { accessibilityDescription }
 
     static func spokenUnit(_ unit: String) -> String {

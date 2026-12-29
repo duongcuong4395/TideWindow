@@ -1113,14 +1113,14 @@
         }
       }
     },
-    "measurement.observed.format": {
-      "comment": "AP-05: the observation time, spoken. R-2.5.2 makes this the difference between a number and a stale number.",
+    "measurement.predicted.format": {
+      "comment": "§19.1: the time a predicted height is for, spoken after 'above MLLW'.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "observed %@"
+            "value": "predicted, at %@"
           }
         }
       }

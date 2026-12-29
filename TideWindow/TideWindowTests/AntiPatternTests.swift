@@ -175,7 +175,7 @@ struct MeasurementTextTests {
     func heightCarriesItsDatum() {
         let subject = MeasurementText(
             value: "1.2", unit: "m", datum: "MLLW",
-            observedAt: now, timeZoneIdentifier: "America/Los_Angeles"
+            predictedFor: now, timeZoneIdentifier: "America/Los_Angeles"
         )
         #expect(subject.unitAndDatumForTesting == "m MLLW")
 
@@ -204,33 +204,34 @@ struct MeasurementTextTests {
         let spoken = gust.accessibilityDescriptionForTesting
         #expect(spoken.contains("knots"))
         #expect(spoken.contains("above") == false)
-        #expect(spoken.contains("observed") == false)
+        #expect(spoken.contains("predicted") == false)
     }
 
-    /// R-2.5.2 makes the observation time the difference between a number and a
-    /// stale number, so it belongs in the same element as the value.
-    @Test("An observation time is spoken with the value")
-    func observationTimeIsSpoken() {
+    /// §19.1 gives the exact sentence. It said "observed", which claims a tide
+    /// gauge reading for a number that is a prediction (G35).
+    @Test("A height is spoken as a prediction, with its time")
+    func predictionIsSpoken() throws {
         let subject = MeasurementText(
             value: "1.2", unit: "m", datum: "MLLW",
-            observedAt: now, timeZoneIdentifier: "America/Los_Angeles"
+            predictedFor: now, timeZoneIdentifier: "America/Los_Angeles"
         )
-        #expect(subject.accessibilityDescriptionForTesting.contains("observed"))
+        let time = try #require(subject.timeCaptionForTesting)
+        #expect(subject.accessibilityDescriptionForTesting == "1.2 metres above MLLW, predicted, at \(time)")
     }
 
     /// R-2.3.1: times render in the SPOT'S STATION zone, not the device's. A
     /// user in California reading a Maine spot must see the Maine time, or the
     /// number describes a moment they cannot act on.
-    @Test("The observation time uses the station's zone, not the device's")
-    func observationTimeUsesTheStationZone() {
+    @Test("The prediction time uses the station's zone, not the device's")
+    func predictionTimeUsesTheStationZone() {
         let pacific = MeasurementText(
-            value: "1.2", unit: "m", observedAt: now,
+            value: "1.2", unit: "m", predictedFor: now,
             timeZoneIdentifier: "America/Los_Angeles"
-        ).observedCaptionForTesting
+        ).timeCaptionForTesting
         let eastern = MeasurementText(
-            value: "1.2", unit: "m", observedAt: now,
+            value: "1.2", unit: "m", predictedFor: now,
             timeZoneIdentifier: "America/New_York"
-        ).observedCaptionForTesting
+        ).timeCaptionForTesting
 
         #expect(pacific != eastern, "the same instant reads differently in two zones")
     }
