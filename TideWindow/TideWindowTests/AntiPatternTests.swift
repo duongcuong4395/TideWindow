@@ -139,6 +139,21 @@ struct AntiPatternTests {
         )
     }
 
+    /// §19.1: a window row is a button. A tap gesture alone does not say so
+    /// (G37). The map takes a tap at a location, which is not a button.
+    @Test("Everything that opens on a tap is announced as a button")
+    func tappableRowsAreButtons() throws {
+        var found = 0
+        for source in try Self.appSources() {
+            for tail in source.text.components(separatedBy: ".onTapGesture {").dropFirst()
+            where tail.hasPrefix(" point in") == false {
+                found += 1
+                #expect(tail.prefix(300).contains(".accessibilityAddTraits(.isButton)"), "\(source.path)")
+            }
+        }
+        #expect(found > 0, "the scan found no tap gestures")
+    }
+
     /// AP-07 / the Type decision: "No proportional digits on any value that
     /// ticks or sits in a column." `AppFonts.numeric(_:)` exists so the styled
     /// form is the path of least resistance.
@@ -205,6 +220,18 @@ struct MeasurementTextTests {
         #expect(spoken.contains("knots"))
         #expect(spoken.contains("above") == false)
         #expect(spoken.contains("predicted") == false)
+    }
+
+    /// The wind on Spot Detail was handed over as "13 kt S" (G36).
+    @Test("Wind is spoken in words, with its time")
+    func windIsSpokenInWords() throws {
+        let gust = MeasurementText(
+            value: "13", unit: "kt", from: "S", predictedFor: now,
+            timeZoneIdentifier: "America/Los_Angeles", showsTime: false
+        )
+        let time = try #require(gust.timeCaptionForTesting)
+        #expect(gust.unitAndDatumForTesting == "kt S", "the screen keeps the short form")
+        #expect(gust.accessibilityDescriptionForTesting == "13 knots from south, predicted, at \(time)")
     }
 
     /// §19.1 gives the exact sentence. It said "observed", which claims a tide

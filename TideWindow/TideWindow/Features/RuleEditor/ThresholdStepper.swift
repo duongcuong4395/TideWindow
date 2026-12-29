@@ -70,8 +70,10 @@ struct ThresholdStepper: View {
             }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityValue(Text(verbatim: formatted))
+        .accessibilityValue(Text(verbatim: spokenValue))
     }
+
+    var spokenValue: String { SpokenWind.expand(formatted) }
 
     private var formatted: String {
         format.contains("%d")

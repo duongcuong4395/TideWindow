@@ -144,11 +144,21 @@ struct RuleEditorTests {
     /// AC5 bans a numeric bearing field from the SCREEN. VoiceOver is not the
     /// screen — a dial with no spoken value is unusable without sight, so the
     /// accessibility value carries the number the sighted user is spared.
-    @Test("The compass speaks a compass point, not a raw bearing")
+    @Test("The compass speaks a direction, not a raw bearing")
     func compassSpeaksItsValue() {
         let spoken = BearingArcControl.spokenValue(315, arc: 90)
-        #expect(spoken.contains("NW"))
+        #expect(spoken.contains("northwest"))
         #expect(spoken.contains("90"))
+    }
+
+    /// §19.1: the gust steppers have a mandatory value of "[N] knots".
+    @Test("A gust limit is spoken in knots")
+    func gustLimitIsSpokenInKnots() {
+        let stepper = ThresholdStepper(
+            title: "Gust cutoff", value: 20,
+            format: String(localized: "rule_editor.knots.format"), onChange: { _ in }
+        )
+        #expect(stepper.spokenValue == "20 knots")
     }
 
     /// A rule with no direction preference must not announce one. The first
@@ -159,7 +169,7 @@ struct RuleEditorTests {
     func noPreferenceIsNotNorth() {
         let spoken = BearingArcControl.spokenValue(nil, arc: 90)
         #expect(spoken.contains("Any direction"))
-        #expect(spoken.contains("N,") == false)
+        #expect(spoken.contains("north") == false)
         #expect(spoken.contains("90") == false, "there is no arc width to report")
     }
 }

@@ -526,6 +526,18 @@
         }
       }
     },
+    "compass.e.spoken": {
+      "comment": "§19.1: the direction as a word, for VoiceOver.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "east"
+          }
+        }
+      }
+    },
     "compass.n": {
       "comment": "Compass point, spoken by VoiceOver as a direction. AC12: described textually so RTL never mirrors a bearing.",
       "extractionState": "manual",
@@ -534,6 +546,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "N"
+          }
+        }
+      }
+    },
+    "compass.n.spoken": {
+      "comment": "§19.1: the direction as a word, for VoiceOver.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "north"
           }
         }
       }
@@ -550,6 +574,18 @@
         }
       }
     },
+    "compass.ne.spoken": {
+      "comment": "§19.1: the direction as a word, for VoiceOver.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "northeast"
+          }
+        }
+      }
+    },
     "compass.nw": {
       "comment": "Compass point, spoken by VoiceOver as a direction. AC12: described textually so RTL never mirrors a bearing.",
       "extractionState": "manual",
@@ -558,6 +594,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "NW"
+          }
+        }
+      }
+    },
+    "compass.nw.spoken": {
+      "comment": "§19.1: the direction as a word, for VoiceOver.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "northwest"
           }
         }
       }
@@ -574,6 +622,18 @@
         }
       }
     },
+    "compass.s.spoken": {
+      "comment": "§19.1: the direction as a word, for VoiceOver.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "south"
+          }
+        }
+      }
+    },
     "compass.se": {
       "comment": "Compass point, spoken by VoiceOver as a direction. AC12: described textually so RTL never mirrors a bearing.",
       "extractionState": "manual",
@@ -582,6 +642,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "SE"
+          }
+        }
+      }
+    },
+    "compass.se.spoken": {
+      "comment": "§19.1: the direction as a word, for VoiceOver.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "southeast"
           }
         }
       }
@@ -598,6 +670,18 @@
         }
       }
     },
+    "compass.sw.spoken": {
+      "comment": "§19.1: the direction as a word, for VoiceOver.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "southwest"
+          }
+        }
+      }
+    },
     "compass.w": {
       "comment": "Compass point, spoken by VoiceOver as a direction. AC12: described textually so RTL never mirrors a bearing.",
       "extractionState": "manual",
@@ -606,6 +690,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "W"
+          }
+        }
+      }
+    },
+    "compass.w.spoken": {
+      "comment": "§19.1: the direction as a word, for VoiceOver.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "west"
           }
         }
       }
@@ -1109,6 +1205,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "above %@"
+          }
+        }
+      }
+    },
+    "measurement.from.format": {
+      "comment": "§19.1: the wind direction as a word, spoken after the speed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "from %@"
           }
         }
       }

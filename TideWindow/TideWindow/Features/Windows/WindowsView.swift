@@ -158,6 +158,7 @@ struct WindowsView: View {
                         HapticFeedback.impact(.light)
                         onSelect(item)
                     }
+                    .accessibilityAddTraits(.isButton)
             }
             .opacity(appeared ? 1 : 0)
             .animation(

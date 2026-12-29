@@ -225,7 +225,11 @@ struct SpotDetailView: View {
                 // direction rides with the unit because they are one fact.
                 MeasurementText(
                     value: "\(gust)",
-                    unit: "kt \(readout?.windFromCompass ?? "")",
+                    unit: "kt",
+                    from: readout?.windFromCompass,
+                    predictedFor: readout?.time,
+                    timeZoneIdentifier: loaded.station?.timeZoneIdentifier,
+                    showsTime: false,
                     emphasis: .prominent
                 )
             }

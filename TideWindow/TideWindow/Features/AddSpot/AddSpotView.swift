@@ -423,6 +423,7 @@ struct AddSpotView: View {
                     // §5.6: preset names use the user's vocabulary and state the
                     // exact thresholds, so the rule is never opaque.
                     Text(preset.thresholds)
+                        .accessibilityLabel(SpokenWind.expand(preset.thresholds))
                         .font(AppFonts.numeric(AppFonts.footnote))
                         .foregroundStyle(AppColors.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)

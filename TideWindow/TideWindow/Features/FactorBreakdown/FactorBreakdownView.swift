@@ -138,7 +138,7 @@ struct FactorBreakdownView: View {
             .accessibilityHidden(true)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(title), \(earned) of \(maximum) points. \(detail)")
+        .accessibilityLabel("\(title), \(earned) of \(maximum) points. \(SpokenWind.expand(detail))")
     }
 
     /// R-2.2.2: a score in the `.go` band that is not a `.go`, on data the app

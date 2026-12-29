@@ -46,6 +46,8 @@ struct WindowRow: View {
         .accessibilityValue(accessibilityValue)
         .accessibilityHint(String(localized: "windows.row.hint"))
         .onAppear { fillTrack() }
+        // A refresh replaces the saved list in place, so the row never reappears.
+        .onChange(of: window.score) { fillTrack() }
     }
 
     // MARK: - Header
@@ -197,10 +199,10 @@ struct WindowRow: View {
         "\(ranked.spotName), \(window.verdict.localizedDescription)"
     }
 
-    private var accessibilityValue: String {
+    var accessibilityValue: String {
         String(
             format: String(localized: "windows.row.a11y_value"),
-            window.score, timeRange, window.rationale
+            window.score, timeRange, SpokenWind.expand(window.rationale)
         )
     }
 }

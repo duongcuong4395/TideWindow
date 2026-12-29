@@ -167,7 +167,7 @@ struct BearingArcControl: View {
         guard let bearing else { return String(localized: "rule_editor.arc.a11y.any") }
         return String(
             format: String(localized: "rule_editor.arc.a11y.format"),
-            WindowsViewModel.compass(bearing), Int(arc.rounded())
+            SpokenWind.expand(WindowsViewModel.compass(bearing)), Int(arc.rounded())
         )
     }
 

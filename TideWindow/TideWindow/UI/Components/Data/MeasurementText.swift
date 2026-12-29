@@ -49,10 +49,16 @@ struct MeasurementText: View {
     /// knots has no datum, and inventing one would be worse than omitting it.
     var datum: String?
 
+    /// For wind: the compass point it blows from, as written on screen.
+    var from: String?
+
     /// The time the value is predicted for. The app has no gauge readings, so
     /// this is never the time something was measured.
     var predictedFor: Date?
     var timeZoneIdentifier: String?
+    /// Off when the reading beside it already shows the same time. The time is
+    /// spoken either way, because each reading is its own element (AP-05).
+    var showsTime = true
 
     var emphasis: Emphasis = .inline
 
@@ -71,7 +77,7 @@ struct MeasurementText: View {
             }
             .fixedSize(horizontal: false, vertical: true)
 
-            if let caption = timeCaption {
+            if showsTime, let caption = timeCaption {
                 Text(verbatim: caption)
                     .font(AppFonts.footnote)
                     .foregroundStyle(AppColors.textSecondary)
@@ -87,8 +93,8 @@ struct MeasurementText: View {
     /// Visually the datum rides with the unit — "m MLLW" — because they are one
     /// fact: a height is meaningless without the zero it is measured from.
     private var unitAndDatum: String {
-        guard let datum, datum.isEmpty == false else { return unit }
-        return "\(unit) \(datum)"
+        guard let detail = datum ?? from, detail.isEmpty == false else { return unit }
+        return "\(unit) \(detail)"
     }
 
     private var timeCaption: String? {
@@ -114,6 +120,9 @@ struct MeasurementText: View {
         if let datum, datum.isEmpty == false {
             spoken += " " + String(format: String(localized: "measurement.above.format"), datum)
         }
+        if let from {
+            spoken += " " + String(format: String(localized: "measurement.from.format"), SpokenWind.expand(from))
+        }
         if let caption = timeCaption {
             spoken += ", " + String(format: String(localized: "measurement.predicted.format"), caption)
         }
@@ -133,9 +142,8 @@ struct MeasurementText: View {
     static func spokenUnit(_ unit: String) -> String {
         switch unit {
         case "m":  return String(localized: "unit.metres.spoken")
-        case "kt": return String(localized: "unit.knots.spoken")
         case "%":  return String(localized: "unit.percent.spoken")
-        default:   return unit
+        default:   return SpokenWind.expand(unit)
         }
     }
 }

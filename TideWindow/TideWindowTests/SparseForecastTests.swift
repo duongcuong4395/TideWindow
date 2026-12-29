@@ -155,6 +155,32 @@ struct SparseForecastTests {
         let gusty = try await rows(windows: [2], samples: [Self.sample(at: 3, wind: 9, gust: 14)])
         #expect(gusty[0].rationale.contains("gust 14 kt from NW"), "got \(gusty[0].rationale)")
     }
+
+    /// §19.1: "falling tide, gust 9 knots from northwest" (G36).
+    @Test("A row is spoken in words, with or without a gust")
+    @MainActor
+    func rowIsSpokenInWords() async throws {
+        let sustained = try await rows(windows: [2], samples: [Self.sample(at: 3, wind: 9)])
+        let gusty = try await rows(windows: [2], samples: [Self.sample(at: 3, wind: 9, gust: 14)])
+        for (window, ending) in [(sustained[0], "wind 9 knots from northwest"), (gusty[0], "gust 14 knots from northwest")] {
+            let row = WindowRow(ranked: RankedWindow(window: window, spotName: "Alpha"), isFirst: true)
+            #expect(row.accessibilityValue.hasSuffix(", \(ending)"), "got \(row.accessibilityValue)")
+        }
+    }
+
+    @Test("Every direction the app can write has a spoken name", arguments: zip(
+        [0.0, 45, 90, 135, 180, 225, 270, 315],
+        ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"]
+    ))
+    func everyDirection(degrees: Double, name: String) {
+        #expect(SpokenWind.expand("gust 8 kt from \(WindowsViewModel.compass(degrees))") == "gust 8 knots from \(name)")
+    }
+
+    /// The tide-only sentence, a height and a spot of plain text have no wind in them.
+    @Test("Text without wind is left alone", arguments: ["Tide only — no wind data", "Any direction", "1.2 m"])
+    func otherTextIsUntouched(text: String) {
+        #expect(SpokenWind.expand(text) == text)
+    }
 }
 
 private struct FixedWindows: WindowDerivationServicing {
