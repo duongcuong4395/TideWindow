@@ -3093,6 +3093,54 @@
         }
       }
     },
+    "tide_chart.a11y.format": {
+      "comment": "§19.1: the tide chart's name for VoiceOver. 1 and 2: the window's start and end.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tide curve, %1$@ to %2$@ window"
+          }
+        }
+      }
+    },
+    "tide_chart.high": {
+      "comment": "Spoken before the height and time of a high tide.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "High tide"
+          }
+        }
+      }
+    },
+    "tide_chart.low": {
+      "comment": "Spoken before the height and time of a low tide.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Low tide"
+          }
+        }
+      }
+    },
+    "tide_chart.time": {
+      "comment": "Name of the time axis in the Audio Graph.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time"
+          }
+        }
+      }
+    },
     "unit.knots.spoken": {
       "comment": "VoiceOver reads 'kt' as 'kaytee'.",
       "extractionState": "manual",

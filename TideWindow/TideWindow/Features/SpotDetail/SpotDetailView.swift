@@ -175,7 +175,12 @@ struct SpotDetailView: View {
                 window: loaded.window,
                 bracketing: loaded.bracketing,
                 timeZoneIdentifier: loaded.station?.timeZoneIdentifier,
-                readoutAt: viewModel?.readoutTime(in: loaded) ?? loaded.window.startAt
+                readoutAt: viewModel?.readoutTime(in: loaded) ?? loaded.window.startAt,
+                spokenReadout: readout(in: loaded).map { readout in
+                    [heightReadout(readout, loaded), windReadout(readout, loaded)]
+                        .compactMap { $0?.accessibilityDescription }.joined(separator: ". ")
+                } ?? "",
+                onStep: { viewModel?.step($0, in: loaded) }
             )
             .contentShape(.rect)
             // §12: direct manipulation, no handle. Dragging anywhere on the
@@ -191,10 +196,48 @@ struct SpotDetailView: View {
         .frame(height: AppTheme.curveHeight)
     }
 
-    private func readouts(_ loaded: SpotDetailContent) -> some View {
-        let readout = viewModel?.readout(
-            at: viewModel?.readoutTime(in: loaded) ?? loaded.window.startAt, content: loaded
+    // AP-05, now through the component the direction has required since Phase
+    // 2.5 rather than by hand: value, unit, datum and prediction time bound into
+    // ONE accessibility element, so VoiceOver reads "1.2 metres above MLLW,
+    // predicted, at 09:42" instead of landing on a bare "1.2".
+    private func heightReadout(
+        _ readout: SpotDetailViewModel.Readout, _ loaded: SpotDetailContent
+    ) -> MeasurementText {
+        MeasurementText(
+            value: String(format: "%.1f", readout.heightMeters),
+            unit: "m",
+            datum: loaded.station?.datum,
+            predictedFor: readout.time,
+            timeZoneIdentifier: loaded.station?.timeZoneIdentifier,
+            emphasis: .prominent
         )
+    }
+
+    // No datum: a gust in knots has no vertical reference, and inventing one
+    // would be worse than omitting it. The compass direction rides with the unit
+    // because they are one fact.
+    private func windReadout(
+        _ readout: SpotDetailViewModel.Readout, _ loaded: SpotDetailContent
+    ) -> MeasurementText? {
+        readout.gustKnots.map { gust in
+            MeasurementText(
+                value: "\(gust)",
+                unit: "kt",
+                from: readout.windFromCompass,
+                predictedFor: readout.time,
+                timeZoneIdentifier: loaded.station?.timeZoneIdentifier,
+                showsTime: false,
+                emphasis: .prominent
+            )
+        }
+    }
+
+    private func readout(in loaded: SpotDetailContent) -> SpotDetailViewModel.Readout? {
+        viewModel.map { $0.readout(at: $0.readoutTime(in: loaded), content: loaded) }
+    }
+
+    private func readouts(_ loaded: SpotDetailContent) -> some View {
+        let readout = readout(in: loaded)
         // Side by side at normal sizes; stacked at accessibility sizes.
         //
         // At AX5 the three-column HStack truncated the VALUES — "… m…" and
@@ -206,32 +249,9 @@ struct SpotDetailView: View {
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.xl))
 
         return layout {
-            // AP-05, now through the component the direction has required
-            // since Phase 2.5 rather than by hand: value, unit, datum and
-            // prediction time bound into ONE accessibility element, so
-            // VoiceOver reads "1.2 metres above MLLW, predicted, at 09:42" instead
-            // of landing on a bare "1.2".
-            MeasurementText(
-                value: String(format: "%.1f", readout?.heightMeters ?? 0),
-                unit: "m",
-                datum: loaded.station?.datum,
-                predictedFor: readout?.time,
-                timeZoneIdentifier: loaded.station?.timeZoneIdentifier,
-                emphasis: .prominent
-            )
-            if let gust = readout?.gustKnots {
-                // No datum: a gust in knots has no vertical reference, and
-                // inventing one would be worse than omitting it. The compass
-                // direction rides with the unit because they are one fact.
-                MeasurementText(
-                    value: "\(gust)",
-                    unit: "kt",
-                    from: readout?.windFromCompass,
-                    predictedFor: readout?.time,
-                    timeZoneIdentifier: loaded.station?.timeZoneIdentifier,
-                    showsTime: false,
-                    emphasis: .prominent
-                )
+            if let readout {
+                heightReadout(readout, loaded)
+                windReadout(readout, loaded)
             }
             // §5.6: "No score is ever shown without that breakdown one tap
             // away." The score readout IS the affordance — a separate "why?"

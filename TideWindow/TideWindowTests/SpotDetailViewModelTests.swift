@@ -271,6 +271,19 @@ struct SpotDetailViewModelTests {
         #expect(viewModel.readoutTime(in: content) == touched)
     }
 
+    @Test("VoiceOver steps by half an hour and stops at the ends of the chart")
+    func stepsThroughTheChart() async throws {
+        let (viewModel, content) = try await loaded(windowIn: 72)
+        viewModel.step(1, in: content)
+        #expect(viewModel.scrubbedAt == content.window.startAt.addingTimeInterval(1800))
+        viewModel.step(-2, in: content)
+        #expect(viewModel.scrubbedAt == content.window.startAt.addingTimeInterval(-1800))
+        viewModel.step(1000, in: content)
+        #expect(viewModel.scrubbedAt == content.curve.last?.time)
+        viewModel.step(-1000, in: content)
+        #expect(viewModel.scrubbedAt == content.curve.first?.time)
+    }
+
     @Test("The whole chart has its own wind, not the window's")
     func windAcrossTheChart() async throws {
         let (viewModel, content) = try await loaded(windowIn: 36)

@@ -115,7 +115,7 @@ struct MeasurementText: View {
 
     /// Spelled out rather than abbreviated: VoiceOver reads "m" as the letter
     /// and "kt" as "kaytee", neither of which is a unit.
-    private var accessibilityDescription: String {
+    var accessibilityDescription: String {
         var spoken = "\(value) \(Self.spokenUnit(unit))"
         if let datum, datum.isEmpty == false {
             spoken += " " + String(format: String(localized: "measurement.above.format"), datum)

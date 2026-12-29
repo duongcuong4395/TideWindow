@@ -36,6 +36,10 @@ struct TideCurveCanvas: View {
     var timeZoneIdentifier: String?
     /// The instant the readouts beneath describe. The vertical rule marks it.
     let readoutAt: Date
+    /// The readouts in words. This is what VoiceOver says after each step.
+    let spokenReadout: String
+    /// VoiceOver's scrub: one step later (+1) or earlier (-1).
+    let onStep: (Int) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -48,10 +52,37 @@ struct TideCurveCanvas: View {
             drawExtremes(in: &context, bounds: bounds)
             drawScrubRule(in: &context, bounds: bounds)
         }
-        // Decorative as a whole: the readouts beneath carry every number, with
-        // units and datum, in text VoiceOver can read. A Canvas cannot be
-        // navigated, so duplicating it as one long label would be worse.
-        .accessibilityHidden(true)
+        // DP-7: one element that can be moved through time and heard as a graph.
+        // Its value is what the readouts beneath show, so a step reads out the
+        // same numbers a drag would.
+        .accessibilityElement()
+        .accessibilityLabel(Text(verbatim: spokenTitle))
+        .accessibilityValue(Text(verbatim: spokenReadout))
+        .accessibilityAdjustableAction(adjust)
+        .accessibilityChartDescriptor(chartDescriptor)
+    }
+
+    func adjust(_ direction: AccessibilityAdjustmentDirection) {
+        switch direction {
+        case .increment: onStep(1)
+        case .decrement: onStep(-1)
+        @unknown default: break
+        }
+    }
+
+    var chartDescriptor: TideChartDescriptor {
+        TideChartDescriptor(
+            title: spokenTitle, curve: curve,
+            bracketing: bracketing, timeZoneIdentifier: timeZoneIdentifier
+        )
+    }
+
+    private var spokenTitle: String {
+        String(
+            format: String(localized: "tide_chart.a11y.format"),
+            Self.time(window.startAt, zone: timeZoneIdentifier),
+            Self.time(window.endAt, zone: timeZoneIdentifier)
+        )
     }
 
     // MARK: - Geometry
@@ -196,11 +227,17 @@ struct TideCurveCanvas: View {
     /// "09:42 · 1.8 m" — the published time and height, which is what §5.4
     /// means by showing the derivation.
     static func extremeLabel(_ extreme: TideExtreme, zone: String?) -> String {
-        var style = Date.FormatStyle.dateTime.hour().minute()
+        "\(time(extreme.timestamp, zone: zone)) · \(String(format: "%.1f", extreme.heightMeters)) m"
+    }
+
+    static func time(
+        _ date: Date, zone: String?, style: Date.FormatStyle = .dateTime.hour().minute()
+    ) -> String {
+        var style = style
         if let zone, let timeZone = TimeZone(identifier: zone) {
             style.timeZone = timeZone
         }
-        return "\(extreme.timestamp.formatted(style)) · \(String(format: "%.1f", extreme.heightMeters)) m"
+        return date.formatted(style)
     }
 
     /// The time being read. A hairline, not a handle: §12 says direct

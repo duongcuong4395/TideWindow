@@ -240,6 +240,15 @@ final class SpotDetailViewModel {
         )
     }
 
+    /// VoiceOver's scrub: one swipe is half an hour.
+    static let scrubStep: TimeInterval = 1800
+
+    func step(_ steps: Int, in content: SpotDetailContent) {
+        scrubbedAt = clampedScrub(
+            readoutTime(in: content).addingTimeInterval(Double(steps) * Self.scrubStep), content: content
+        )
+    }
+
     /// Clamped to the curve's own span: a scrub gesture that runs off the edge
     /// must stop at the last real datum rather than extrapolate one.
     func clampedScrub(_ date: Date, content: SpotDetailContent) -> Date {
