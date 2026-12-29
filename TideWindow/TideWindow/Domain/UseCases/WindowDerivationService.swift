@@ -72,6 +72,12 @@ struct WindowDerivationService: WindowDerivationServicing {
         // aspirational — otherwise a cancelled task still computes and returns.
         try Task.checkCancellation()
 
+        // No tide to read is not "the rule makes nothing", which clears what was
+        // saved, the armed window included.
+        guard extremes.count >= 2 else {
+            throw AppError.predictionsUnavailable(stationId: stationId)
+        }
+
         return derivation.derive(
             extremes: extremes, rule: rule, spotId: spot.id,
             coordinate: Coordinate(latitude: spot.latitude, longitude: spot.longitude),

@@ -290,6 +290,8 @@ final class ArmWindowViewModel {
         await activities.end(windowId: windowId, immediately: true)
         await notifications.cancelLead()
         armedWindowId = nil
+        // Once it is over, its going is not news.
+        guard window.endAt > clock.now else { return }
         invalidatedNotice = .dataInvalidated(reason: "predictions changed")
     }
 
@@ -308,7 +310,17 @@ final class ArmWindowViewModel {
     /// edit or purged. Reconciling on launch is the only chance to catch it.
     func reconcileOnLaunch() async {
         let running = await activities.runningActivityWindowIds()
-        armedWindowId = (try? await windows.armedWindow())?.id
+        do {
+            armedWindowId = try await windows.armedWindow()?.id
+        } catch {
+            // Not "nothing is armed". Ending the countdown or the reminder on a
+            // store that would not open could cost the user their window.
+            return
+        }
+
+        // R-3.2.1 allows one reminder, and it is for the armed window. With
+        // nothing armed it is for a window that is gone.
+        if armedWindowId == nil { await notifications.cancelLead() }
 
         for windowId in running {
             let window = try? await windows.window(id: windowId)

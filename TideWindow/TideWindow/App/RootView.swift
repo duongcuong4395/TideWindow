@@ -143,6 +143,11 @@ struct RootView: View {
                 break
             }
         }
+        // New scores can void the armed window, whichever screen is open. Its
+        // reminder and countdown go at once, not at the next launch.
+        .onChange(of: dependencies.data.savedScoresRevision) {
+            Task { await dependencies.makeArmWindowViewModel().reconcileOnLaunch() }
+        }
         .onChange(of: hasCompletedOnboarding) { _, completed in
             guard completed, let queued = queuedDeepLink else { return }
             queuedDeepLink = nil

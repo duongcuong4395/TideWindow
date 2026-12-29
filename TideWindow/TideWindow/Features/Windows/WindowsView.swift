@@ -35,6 +35,11 @@ struct WindowsView: View {
     /// router — and therefore every deep link in §17.3 — cannot push onto.
     var body: some View {
         content
+            // Above the list and above an empty screen: the rule that voided
+            // the armed window may well have left nothing else either.
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if viewModel?.armedWindowWasVoided == true { voidedNotice }
+            }
             // The frame BEFORE the background, and both before the title: with
             // the background applied to content alone it painted only behind the
             // empty state, leaving a grey band floating in a white screen. Not a
@@ -189,6 +194,28 @@ struct WindowsView: View {
     /// `.error` haptic fire once, on arrival — not on every re-render, which
     /// would buzz the phone through a whole refresh cycle.
     private func banner(symbol: String, message: String) -> some View {
+        banner(symbol: symbol, message: message, action: String(localized: "common.retry.button")) {
+            Task { await viewModel?.refresh(manual: true) }
+        }
+    }
+
+    /// ERR-DAT-001, in the catalogue's own words.
+    private var voidedNotice: some View {
+        banner(
+            symbol: "bell.slash",
+            message: AppError.dataInvalidated(reason: "").errorDescription ?? "",
+            action: String(localized: "common.dismiss.button")
+        ) {
+            viewModel?.dismissVoidedNotice()
+        }
+        .padding(.horizontal, Spacing.l)
+        .padding(.bottom, Spacing.s)
+        .background(AppColors.background)
+    }
+
+    private func banner(
+        symbol: String, message: String, action: String, perform: @escaping () -> Void
+    ) -> some View {
         HStack(alignment: .top, spacing: Spacing.s) {
             Image(systemName: symbol)
                 .foregroundStyle(AppColors.warning)
@@ -198,12 +225,10 @@ struct WindowsView: View {
                 .foregroundStyle(AppColors.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
-            Button(String(localized: "common.retry.button")) {
-                Task { await viewModel?.refresh(manual: true) }
-            }
-            .font(AppFonts.footnote)
-            .foregroundStyle(AppColors.primary)
-            .frame(minWidth: AppTheme.minimumTapTarget, minHeight: AppTheme.minimumTapTarget)
+            Button(action, action: perform)
+                .font(AppFonts.footnote)
+                .foregroundStyle(AppColors.primary)
+                .frame(minWidth: AppTheme.minimumTapTarget, minHeight: AppTheme.minimumTapTarget)
         }
         .padding(Spacing.m)
         .overlay(

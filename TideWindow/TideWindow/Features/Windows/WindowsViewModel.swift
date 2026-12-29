@@ -41,6 +41,15 @@ final class WindowsViewModel {
     /// first spot alphabetically.
     private(set) var nearestMissSpotId: UUID?
 
+    /// ERR-DAT-001: a refresh no longer makes the window the user armed. They
+    /// counted on its reminder, so its going has to be said, on the screen they
+    /// come back to and until they have seen it.
+    private(set) var armedWindowWasVoided = false
+
+    func dismissVoidedNotice() {
+        armedWindowWasVoided = false
+    }
+
     /// Called once a refresh has written its scores, for the screens that show
     /// one of these windows.
     var onScoresSaved: () -> Void = {}
@@ -148,6 +157,10 @@ final class WindowsViewModel {
     private func performRefresh(manual: Bool) async {
         forecastBanner = nil
         tideBanner = nil
+        // Armed again: the user has seen it and moved on.
+        if let armed = try? await windowRepository.armedWindow(), armed.endAt > clock.now {
+            armedWindowWasVoided = false
+        }
 
         let spots: [Spot]
         let rules: [UUID: WindowRule]
@@ -305,7 +318,13 @@ final class WindowsViewModel {
         }
 
         guard derived.isEmpty == false else {
-            return SpotResult(windows: [])
+            // The rule makes nothing here. That is an answer as well, and what
+            // was saved under the old rule has to go with it.
+            let kept = await save([], for: spot)
+            let zone = await timeZoneIdentifier(for: spot)
+            return SpotResult(windows: kept.map {
+                RankedWindow(window: $0, spotName: spot.name, timeZoneIdentifier: zone)
+            })
         }
 
         var samples: [ForecastSample] = []
@@ -380,8 +399,7 @@ final class WindowsViewModel {
         // mints fresh on every derivation, so a window keeps the id a deep link
         // or a Live Activity is holding — and an ARMED window comes back armed
         // instead of being reset to `.scored` by this very refresh.
-        let persisted = (try? await windowRepository.upsert(scoredWindows, forSpot: spot.id))
-            ?? scoredWindows
+        let persisted = await save(scoredWindows, for: spot)
 
         let windows = persisted.map {
             RankedWindow(window: $0, spotName: spot.name, timeZoneIdentifier: zone)
@@ -402,6 +420,27 @@ final class WindowsViewModel {
     }
 
     // MARK: - Saved windows
+
+    private func save(_ windows: [TideWindow], for spot: Spot) async -> [TideWindow] {
+        var windows = windows
+        var armed = try? await windowRepository.armedWindow()
+        // Once it is over, its going is not news.
+        if armed?.spotId != spot.id || (armed?.endAt ?? .distantPast) <= clock.now { armed = nil }
+
+        // R-2.1.1 only makes windows that have not begun. The one the user is
+        // standing in is missing for that reason, not because the tide changed.
+        if let underWay = armed, underWay.startAt < clock.now {
+            windows.append(underWay)
+        }
+
+        guard let saved = try? await windowRepository.upsert(windows, forSpot: spot.id) else {
+            return windows
+        }
+        if let armed, (try? await windowRepository.window(id: armed.id))?.status == .voided {
+            armedWindowWasVoided = true
+        }
+        return saved
+    }
 
     /// Shown while a refresh runs, and when it fails (AC6: "previously cached
     /// windows for that spot remain visible marked `.stale`"). `marked` applies

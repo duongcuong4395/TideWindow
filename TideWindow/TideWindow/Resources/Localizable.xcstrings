@@ -481,6 +481,17 @@
         }
       }
     },
+    "common.dismiss.button": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dismiss"
+          }
+        }
+      }
+    },
     "common.retry.button": {
       "extractionState": "manual",
       "localizations": {
