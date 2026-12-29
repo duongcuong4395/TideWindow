@@ -55,8 +55,8 @@ struct AddSpotView: View {
         _viewModel = State(initialValue: viewModel)
         self.onSaved = onSaved
         self.onPaywall = onPaywall
-        // AC5: with permission denied the map centres on the continental US
-        // rather than requesting location.
+        // The app never reads the device's location, so without a coordinate the
+        // map centres on the continental US.
         let centre = initialCoordinate
             ?? Coordinate(latitude: 39.5, longitude: -98.35)
         _cameraPosition = State(initialValue: .region(MKCoordinateRegion(
@@ -260,16 +260,6 @@ struct AddSpotView: View {
                 // §16.5: no .alert anywhere in this app — every error has an
                 // inline recovery surface, and the recovery here is literally
                 // "move the pin", which the map above already affords.
-            }
-
-            if viewModel.isLocationAuthorised == false {
-                // AC5: appears ONCE as an inline footnote, never as an alert,
-                // and the "Use my location" button is hidden entirely rather
-                // than shown-and-failing.
-                Text(String(localized: "error.geo.location_denied"))
-                    .font(AppFonts.footnote)
-                    .foregroundStyle(AppColors.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(.horizontal, Spacing.l)

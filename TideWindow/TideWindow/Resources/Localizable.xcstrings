@@ -1873,7 +1873,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tide predictions are computed from this station's published constituents and do not need a network connection."
+            "value": "The station's details come with the app. Its tide predictions are downloaded from NOAA and saved, so you can still see them offline."
           }
         }
       }

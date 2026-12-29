@@ -184,11 +184,10 @@ struct AddSpotViewModelTests {
     // MARK: - AC5 PERMISSION
 
     /// Derivation and binding depend only on the placed coordinate, never on
-    /// CLLocationManager, so a denied permission must not block the flow.
-    @Test("Binding succeeds with location permission denied")
+    /// CLLocationManager.
+    @Test("Binding needs the pin and nothing else")
     func bindingWorksWithoutLocationPermission() async {
         let (sut, _) = makeSUT()
-        sut.isLocationAuthorised = false
         sut.coordinate = pin
 
         await sut.bindStation()

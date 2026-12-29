@@ -90,6 +90,26 @@ struct PrivacyManifestTests {
         #expect(text.contains("iCloud") == canSync, "\(text)")
     }
 
+    /// Add Spot always said "Location is off", to users whose location was on:
+    /// the app never asks for it (G5).
+    @Test("No screen says that location is off while the app never reads it")
+    func locationClaimMatchesTheCode() throws {
+        let readsLocation = try ["CLLocationManager", "CLLocationUpdate"]
+            .contains(where: code(in: "TideWindow").contains)
+        let screens = try code(in: "TideWindow/Features")
+        let saysItIsOff = ["error.geo.location_denied", "locationPermissionDenied"]
+            .contains(where: screens.contains)
+        #expect(saysItIsOff == false || readsLocation)
+    }
+
+    /// Provenance said that predictions need no network. They come from NOAA (G20).
+    @Test("Provenance says that predictions are downloaded")
+    func provenanceNamesTheDownload() {
+        let text = String(localized: "provenance.checked.footer")
+        #expect(text.contains("downloaded from NOAA"), "\(text)")
+        #expect(text.contains("do not need a network") == false, "\(text)")
+    }
+
     /// No analytics, no server of ours, no device location. If one is added,
     /// this has to change with it, and so does the App Store privacy label.
     @Test("The app declares no tracking and no collected data")

@@ -29,11 +29,6 @@ final class AddSpotViewModel {
     var name: String = ""
     var coordinate: Coordinate?
 
-    /// AC5: when location permission is denied the "Use my location" button is
-    /// HIDDEN entirely rather than shown-and-failing, and the explanation
-    /// appears once as an inline footnote — never as an alert.
-    var isLocationAuthorised: Bool = false
-
     // MARK: Place search (§16.3)
 
     var searchQuery: String = ""
