@@ -400,7 +400,7 @@ struct ArmRemainingACTests {
             notifications: MockNotificationScheduler(authorized: true),
             entitlement: MockEntitlementService(entitlement: .pro),
             stationIndex: MockStationIndex(), clock: FixedClock(at: Self.epoch),
-            armLeadMinutes: 180
+            armLeadMinutes: { 180 }
         )
 
         await sut.arm(windowId: w.id)

@@ -2593,7 +2593,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "How long before a window opens the alert arrives. Capped at 8 hours by iOS (HIG-01)."
+            "value": "How long before the window opens the alert arrives. If a window is already armed, its alert moves too."
           }
         }
       }

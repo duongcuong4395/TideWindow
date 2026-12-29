@@ -17,11 +17,16 @@ import Observation
 @MainActor
 final class UserSettingsStore {
 
-    /// R-3.1.1. `ArmWindowViewModel` already takes this as a parameter with the
-    /// PRD's default; this is the screen that finally supplies the real value.
+    /// R-3.1.1. Read by `ArmWindowViewModel` each time it arms.
     var armLeadMinutes: Int {
-        didSet { defaults.set(armLeadMinutes, forKey: Keys.armLeadMinutes) }
+        didSet {
+            defaults.set(armLeadMinutes, forKey: Keys.armLeadMinutes)
+            if armLeadMinutes != oldValue { onLeadMinutesChanged() }
+        }
     }
+
+    /// A window may already be armed with the old lead time.
+    @ObservationIgnored var onLeadMinutesChanged: () -> Void = {}
 
     /// R-4.1.2. Free tier is capped at 7 days; Pro chooses up to the CO-OPS
     /// documented maximum. Stored unclamped and clamped at READ time by

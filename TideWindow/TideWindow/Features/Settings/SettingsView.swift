@@ -22,9 +22,7 @@ struct SettingsView: View {
 
         List {
             Section {
-                // R-3.1.1. `ArmWindowViewModel` has taken this as a parameter
-                // since F-004, carrying the PRD default; this is the screen
-                // that supplies the user's real value.
+                // R-3.1.1.
                 Stepper(value: $settings.armLeadMinutes, in: 5...240, step: 5) {
                     ThresholdLabel(
                         title: String(localized: "settings.lead.label"),

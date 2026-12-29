@@ -28,7 +28,8 @@ final class AppDependencies {
     let entitlement: any EntitlementService
     let purchases: any PurchaseService
     /// R-3.1.1 / R-4.1.2. Owned here so the arm flow and Settings read one value.
-    let settings = UserSettingsStore()
+    let settings: UserSettingsStore
+    @ObservationIgnored private var reminderUpdate: Task<Void, Never>?
 
     /// TASK_5.2. One entitlement, one revision ledger — both `@Observable`, both
     /// injected with these dependencies, so no screen keeps a private copy of a
@@ -70,8 +71,10 @@ final class AppDependencies {
         notifications: any NotificationScheduling = UserNotificationScheduler(),
         entitlement: any EntitlementService,
         purchases: any PurchaseService,
-        placeSearch: any PlaceSearchService = MapKitPlaceSearchService()
+        placeSearch: any PlaceSearchService = MapKitPlaceSearchService(),
+        settings: UserSettingsStore? = nil
     ) {
+        self.settings = settings ?? UserSettingsStore()
         self.clock = clock
         self.stationIndex = stationIndex
         self.spotRepository = spotRepository
@@ -91,6 +94,18 @@ final class AppDependencies {
         self.entitlements = EntitlementStore(service: entitlement)
         self.lifecycle = AppLifecycle(clock: clock)
         self.placeSearch = placeSearch
+        self.settings.onLeadMinutesChanged = { [weak self] in self?.updateReminder() }
+    }
+
+    /// Waits for the stepper to come to rest: holding it down passes through
+    /// every value, and only the last one is the user's.
+    private func updateReminder() {
+        reminderUpdate?.cancel()
+        reminderUpdate = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(300))
+            guard Task.isCancelled == false else { return }
+            await self?.makeArmWindowViewModel().rescheduleReminder()
+        }
     }
 
     func makeSpotDetailViewModel() -> SpotDetailViewModel {
@@ -135,7 +150,8 @@ final class AppDependencies {
         let viewModel = ArmWindowViewModel(
             windows: windows, spots: spotRepository,
             activities: liveActivities, notifications: notifications,
-            entitlement: entitlement, stationIndex: stationIndex, clock: clock
+            entitlement: entitlement, stationIndex: stationIndex, clock: clock,
+            armLeadMinutes: { [settings] in settings.armLeadMinutes }
         )
         // TASK_5.2: arming re-ranks the Windows list (R-2.3.1 pins an armed
         // window to position 1). Wired here so every construction site gets it.

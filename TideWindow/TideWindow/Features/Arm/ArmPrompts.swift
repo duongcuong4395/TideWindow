@@ -51,7 +51,7 @@ private struct ArmPrompts: ViewModifier {
             .sheet(isPresented: .constant(isPrePrompt)) {
                 if case .notificationPrePrompt(let incoming) = arm?.prompt {
                     NotificationPrePromptSheet(
-                        leadMinutes: ArmWindowViewModel.defaultLeadMinutes,
+                        leadMinutes: arm?.leadMinutes ?? ArmWindowViewModel.defaultLeadMinutes,
                         onAllow: { Task { await arm?.proceedAfterPrePrompt(incoming: incoming, allow: true) } },
                         onNotNow: { Task { await arm?.proceedAfterPrePrompt(incoming: incoming, allow: false) } }
                     )

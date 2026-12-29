@@ -75,11 +75,13 @@ final class ArmWindowViewModel {
     /// real number rather than a second literal that could drift from it.
     static let defaultLeadMinutes = 60
 
-    /// R-3.1.1 uses `UserSettings.armLeadMinutes`. No settings screen exists
-    /// yet, so this carries the PRD's stated default (60) as a parameter rather
-    /// than a literal at the call site — the settings feature wires the real
-    /// value in without touching this type.
-    private let armLeadMinutes: Int
+    /// R-3.1.1's `UserSettings.armLeadMinutes`. Asked for each time, not copied:
+    /// Spot Detail stays alive behind the Settings tab, and a copy taken when it
+    /// opened would arm with the old choice.
+    private let armLeadMinutes: @MainActor () -> Int
+
+    /// What the user chose, for the copy that promises it.
+    var leadMinutes: Int { armLeadMinutes() }
 
     /// AC5: "the app never re-prompts". Once the system prompt has been shown,
     /// a denial is final for the lifetime of the install.
@@ -93,7 +95,7 @@ final class ArmWindowViewModel {
         entitlement: any EntitlementService,
         stationIndex: any StationIndex,
         clock: any AppClock = SystemClock(),
-        armLeadMinutes: Int = ArmWindowViewModel.defaultLeadMinutes
+        armLeadMinutes: @escaping @MainActor () -> Int = { ArmWindowViewModel.defaultLeadMinutes }
     ) {
         self.windows = windows
         self.spots = spots
@@ -197,7 +199,7 @@ final class ArmWindowViewModel {
     /// The four side effects, in the order the ACs require.
     private func commitArm(_ window: TideWindow) async {
         let activity = ArmWindowUseCase.activityWindow(
-            for: window, armLeadMinutes: armLeadMinutes, now: clock.now
+            for: window, armLeadMinutes: leadMinutes, now: clock.now
         )
         let name = await spotName(for: window.spotId) ?? ""
 
@@ -218,14 +220,7 @@ final class ArmWindowViewModel {
         // 2. The lead notification. AC6: this happens even when Live Activities
         //    are unavailable, because it is the part the user actually relies on.
         if await notifications.isAuthorized {
-            let fireAt = window.startAt.addingTimeInterval(-Double(armLeadMinutes) * 60)
-            try? await notifications.scheduleLeadOnly(
-                LeadNotificationContent.make(
-                    spotName: name, spotId: window.spotId,
-                    window: window, fireAt: fireAt
-                ),
-                fireAt: fireAt
-            )
+            await scheduleReminder(for: window, spotName: name, fireAt: reminderTime(for: window))
         }
 
         // 3. The Activity, which is allowed to fail.
@@ -248,6 +243,35 @@ final class ArmWindowViewModel {
         } catch {
             liveActivityNotice = .liveActivityUnavailable(reason: "request failed")
         }
+    }
+
+    // MARK: - The reminder
+
+    private func reminderTime(for window: TideWindow) -> Date {
+        window.startAt.addingTimeInterval(-Double(leadMinutes) * 60)
+    }
+
+    private func scheduleReminder(for window: TideWindow, spotName: String, fireAt: Date) async {
+        try? await notifications.scheduleLeadOnly(
+            LeadNotificationContent.make(
+                spotName: spotName, spotId: window.spotId, window: window, fireAt: fireAt
+            ),
+            fireAt: fireAt
+        )
+    }
+
+    /// The lead time changed in Settings: the window already armed follows it.
+    ///
+    /// When the new time has passed there is nothing to move the reminder to,
+    /// and it stays where it was. A late reminder is worth more than none.
+    func rescheduleReminder() async {
+        guard await notifications.isAuthorized,
+              let armed = try? await windows.armedWindow()
+        else { return }
+        let name = await spotName(for: armed.spotId) ?? ""
+        let fireAt = reminderTime(for: armed)
+        guard fireAt > clock.now else { return }
+        await scheduleReminder(for: armed, spotName: name, fireAt: fireAt)
     }
 
     // MARK: - Disarm
