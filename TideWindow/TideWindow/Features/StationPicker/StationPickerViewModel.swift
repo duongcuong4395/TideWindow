@@ -22,6 +22,9 @@ final class StationPickerViewModel {
     /// rather than pretending it is current.
     private(set) var indexLastChecked: Date?
 
+    /// TASK_5.2. The Windows list scores this spot, and is on another tab.
+    var onSpotsChanged: () -> Void = {}
+
     private let spotId: UUID
     private let spots: any SpotRepository
     private let stationIndex: any StationIndex
@@ -101,6 +104,7 @@ final class StationPickerViewModel {
             spot.updatedAt = Date()
             try await spots.save(spot, station: candidate.station)
             selectedId = candidate.station.id
+            onSpotsChanged()
         } catch let error as AppError {
             state = .error(error)
         } catch {

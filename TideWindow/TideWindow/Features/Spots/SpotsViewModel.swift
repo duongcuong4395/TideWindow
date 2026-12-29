@@ -34,6 +34,9 @@ final class SpotsViewModel {
 
     private(set) var activeCount = 0
 
+    /// TASK_5.2. The Windows list scores this spot, and is on another tab.
+    var onSpotsChanged: () -> Void = {}
+
     private let spots: any SpotRepository
 
     init(spots: any SpotRepository, entitlements: EntitlementStore) {
@@ -74,6 +77,7 @@ final class SpotsViewModel {
     func archive(_ spot: Spot) async {
         do {
             try await spots.archive(id: spot.id)
+            onSpotsChanged()
             await load(forceRefresh: true)
         } catch let error as AppError {
             state = .error(error)

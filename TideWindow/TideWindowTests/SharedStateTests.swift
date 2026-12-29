@@ -118,6 +118,35 @@ struct SharedStateTests {
         #expect(data.windowsRevision == before + 1)
     }
 
+    /// G19. Through the real factories, because the wiring is what was missing.
+    @Test("Archiving a spot tells the other screens")
+    func archivingReportsAChange() async throws {
+        let deps = AppDependencies.fixture()
+        let spots = deps.makeSpotsViewModel()
+        await spots.load()
+        let target = try #require(spots.state.value?.first)
+        let before = (deps.data.spotsRevision, deps.data.windowsRevision)
+
+        await spots.archive(target)
+
+        #expect(deps.data.spotsRevision > before.0)
+        #expect(deps.data.windowsRevision > before.1)
+    }
+
+    @Test("Changing a spot's station tells the other screens")
+    func changingStationReportsAChange() async throws {
+        let deps = AppDependencies.fixture()
+        let spot = try #require(try await deps.spotRepository.fetchAll().first)
+        let picker = deps.makeStationPickerViewModel(spotId: spot.id)
+        await picker.load()
+        let other = try #require(picker.state.value?.first { $0.station.id != spot.stationId && $0.isWithinBindingRange })
+        let before = deps.data.windowsRevision
+
+        await picker.select(other)
+
+        #expect(deps.data.windowsRevision > before)
+    }
+
     /// R-2.2.1: the rule IS the scoring input. A rule saved without
     /// invalidating windows leaves every list showing scores computed against
     /// thresholds the user has since edited — the most confusing possible

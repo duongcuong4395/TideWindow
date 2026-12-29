@@ -47,9 +47,11 @@ struct VoidedWindowTests {
         return (store, id)
     }
 
-    private func list(_ store: any WindowRepository, deriving windows: [TideWindow]) -> WindowsViewModel {
+    private func list(
+        _ store: any WindowRepository, deriving windows: [TideWindow], spots: [Spot]? = nil
+    ) -> WindowsViewModel {
         WindowsViewModel(
-            spotRepository: MockSpotRepository(spots: [spot]),
+            spotRepository: MockSpotRepository(spots: spots ?? [spot]),
             ruleRepository: MockRuleRepository(rules: [spot.id: RulePresets.lastOfTheEbb()]),
             windowRepository: store, derivation: Derived(windows: windows),
             forecast: MockForecastRepository(), entitlement: MockEntitlementService(entitlement: .pro),
@@ -145,6 +147,32 @@ struct VoidedWindowTests {
         #expect(try await store.window(id: id)?.status == .voided)
         #expect(list.armedWindowWasVoided)
         #expect(list.state == .empty)
+    }
+
+    /// An archived spot is not refreshed, so nothing would ever void its window:
+    /// it would go on reminding, and stand in the way of arming another.
+    @Test("Archiving a spot disarms its window", arguments: [false, true])
+    func archivingDisarms(anotherSpotIsLeft: Bool) async throws {
+        let (store, id) = try await store(arming: window(startsInHours: 6))
+        var archived = spot
+        archived.status = .archived
+        let other = Spot(
+            id: UUID(), name: "Drakes", latitude: 38, longitude: -123, status: .active,
+            createdAt: Self.epoch, updatedAt: Self.epoch, sortIndex: 1, stationId: "9415020"
+        )
+        let list = list(
+            store, deriving: [window(startsInHours: 9)],
+            spots: anotherSpotIsLeft ? [archived, other] : [archived]
+        )
+        var saves = 0
+        list.onScoresSaved = { saves += 1 }
+
+        await list.load()
+
+        #expect(try await store.armedWindow() == nil)
+        #expect(try await store.window(id: id)?.status == .scored, "disarmed, as if by hand")
+        #expect(saves == 1, "the reminder is cancelled on this signal")
+        #expect(list.armedWindowWasVoided == false, "the user did this themselves")
     }
 
     /// The derivation only makes windows that have not begun, so every refresh

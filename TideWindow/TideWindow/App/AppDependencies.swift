@@ -102,11 +102,17 @@ final class AppDependencies {
     }
 
     func makeStationPickerViewModel(spotId: UUID) -> StationPickerViewModel {
-        StationPickerViewModel(spotId: spotId, spots: spotRepository, stationIndex: stationIndex)
+        let viewModel = StationPickerViewModel(
+            spotId: spotId, spots: spotRepository, stationIndex: stationIndex
+        )
+        viewModel.onSpotsChanged = { [data] in data.spotsDidChange() }
+        return viewModel
     }
 
     func makeSpotsViewModel() -> SpotsViewModel {
-        SpotsViewModel(spots: spotRepository, entitlements: entitlements)
+        let viewModel = SpotsViewModel(spots: spotRepository, entitlements: entitlements)
+        viewModel.onSpotsChanged = { [data] in data.spotsDidChange() }
+        return viewModel
     }
 
     func makePaywallViewModel(context: PaywallContext) -> PaywallViewModel {

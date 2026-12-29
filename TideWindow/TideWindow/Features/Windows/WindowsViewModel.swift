@@ -175,12 +175,21 @@ final class WindowsViewModel {
             return
         }
 
+        // An archived spot is not refreshed, so nothing below would ever take its
+        // window back: it would go on reminding, and stand in the way of arming
+        // another. The user removed the spot, so this is a disarm and not news.
+        if let armed = try? await windowRepository.armedWindow(),
+           spots.contains(where: { $0.id == armed.spotId }) == false {
+            try? await windowRepository.setStatus(.scored, forWindow: armed.id)
+        }
+
         guard spots.isEmpty == false else {
             // No spots is not "nothing in range" — it is a different screen with
             // different copy, and E01-F01 owns it. Empty here, and the View
             // picks the right message from the spot count.
             state = .empty
             nearestMissSpotId = nil
+            onScoresSaved()
             return
         }
 
