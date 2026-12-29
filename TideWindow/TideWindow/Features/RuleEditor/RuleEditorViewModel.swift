@@ -138,19 +138,15 @@ final class RuleEditorViewModel {
         guard let first = previewWindows.first, let last = previewWindows.last else { return }
         let samples = (try? await forecast.samples(
             latitude: coordinate.latitude, longitude: coordinate.longitude,
-            covering: DateInterval(start: first.startAt, end: last.endAt)
+            covering: DateInterval(start: first.forecastSpan.start, end: last.forecastSpan.end)
         )) ?? []
 
         // Bucketed once, by window, so scoring does not re-scan the whole
         // forecast array per window on every keystroke.
         samplesByWindow = Dictionary(
-            grouping: samples.flatMap { sample in
-                previewWindows
-                    .filter { $0.startAt <= sample.validAt && sample.validAt <= $0.endAt }
-                    .map { ($0.id, sample) }
-            },
-            by: { $0.0 }
-        ).mapValues { $0.map(\.1) }
+            previewWindows.map { ($0.id, $0.forecast(from: samples).samples) },
+            uniquingKeysWith: { first, _ in first }
+        )
     }
 
     // MARK: - Editing

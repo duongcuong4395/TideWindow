@@ -577,7 +577,7 @@ Ultimate Template v6.3 · Senior PO Edition
 | | Pre-cond | Window has `midHeightMeters`; `WindowRule` is non-nil |
 | | Behavior | **T (tide factor):** if `rule.heightMinMeters`/`heightMaxMeters` are both nil, `T = 1.0`. Else if `midHeightMeters` ∈ [min, max], `T = 1.0`. Else `T = max(0, 1 − (distanceOutsideBandMeters / 0.1524))` — i.e. linear falloff to zero across 0.5 ft outside the band. **W (wind factor):** `W = speedFactor × directionFactor`. `maxGust` = max of `windGustMps` (falling back to `windSpeedMps` where gust is null) across all samples overlapping the window, converted to knots. `speedFactor = 1.0` if `maxGust ≤ rule.gustComfortKnots`; `= (rule.gustCutoffKnots − maxGust) / (rule.gustCutoffKnots − rule.gustComfortKnots)` between comfort and cutoff; `= 0.0` at or above cutoff. `meanBearing` = circular mean of `windFromDegrees` across overlapping samples. `directionFactor = 1.0` if `rule.preferredBearingDegrees` is nil, or if the circular difference ≤ `rule.bearingArcDegrees / 2`; `= 0.5` if ≤ `rule.bearingArcDegrees / 2 + 45`; `= 0.0` otherwise. **C (condition factor):** `cloudOK = meanCloudPercent ≤ rule.cloudMaxPercent`; `lightOK = rule.lightPreference == .any`, or the fraction of the window falling in the preferred light period (civil twilight boundaries at the spot's coordinate; for `.dawn`, sunrise to sunrise + 3 h) ≥ 0.5. `C = 1.0` if both, `0.5` if exactly one, `0.0` if neither. **Score** `= round(100 × (0.50 × T + 0.30 × W + 0.20 × C))`, clamped to 0…100 |
 | | Post-cond | `score ∈ [0, 100]`; `tideFactor`, `windFactor`, `conditionFactor` all persisted; the same inputs always produce the same score (pure function, no clock read inside the formula — the clock is an injected parameter) |
-| | Exception | No forecast samples overlap the window → apply R-2.2.3 (Partial Scoring) instead of substituting defaults. Never substitute a "typical" wind value |
+| | Exception | No sample overlaps the window, but there is one on each side at most 6 h apart (MET Norway's step from about day 3) → score from those two, using the stronger wind, set `confidence = .estimated`, and scale the total by 0.69 so an estimate ranks below every `.go`. Otherwise no forecast samples → apply R-2.2.3 (Partial Scoring) instead of substituting defaults. Never substitute a "typical" wind value |
 | | Test ID | UT-202 |
 | **R-2.2.2** | Rule Name | Verdict Banding and Hard Cutoff |
 | | Trigger | A score is computed by R-2.2.1 |
@@ -587,7 +587,7 @@ Ultimate Template v6.3 · Senior PO Edition
 | | Exception | None |
 | | Test ID | UT-203 |
 | **R-2.2.3** | Rule Name | Partial Scoring on Missing Forecast |
-| | Trigger | Scoring runs and either no forecast samples overlap the window, or the window starts beyond the MET Norway forecast horizon |
+| | Trigger | Scoring runs and either no forecast samples overlap the window or bracket it (R-2.2.1 exception), or the window starts beyond the MET Norway forecast horizon |
 | | Pre-cond | `midHeightMeters` is available |
 | | Behavior | Set `windFactor = 0`, `conditionFactor = 0`, `confidence = .tideOnly`, and `score = round(100 × 0.50 × T)` — the tide term only, un-renormalised, so a tide-only score can never exceed 50 and therefore can never reach the `.go` band. `rationale` prefix is the localized string "Tide only — no wind data" |
 | | Post-cond | `score ≤ 50`; `verdict ≤ .marginal`; the row renders with the `colorWarning` partial badge |

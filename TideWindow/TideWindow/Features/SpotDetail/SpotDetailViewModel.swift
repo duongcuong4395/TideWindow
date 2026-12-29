@@ -114,7 +114,7 @@ final class SpotDetailViewModel {
 
             let samples = (try? await forecast.samples(
                 latitude: spot.forecastLatitude, longitude: spot.forecastLongitude,
-                covering: DateInterval(start: window.startAt, end: window.endAt)
+                covering: window.forecastSpan
             )) ?? []
 
             state = .loaded(

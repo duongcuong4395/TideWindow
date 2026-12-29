@@ -917,6 +917,17 @@
         }
       }
     },
+    "factors.estimated": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This window falls between two forecast times, so wind is taken from the stronger of the two and the total is scaled down to stay below Go."
+          }
+        }
+      }
+    },
     "factors.partial": {
       "comment": "R-2.2.3, explained rather than merely flagged.",
       "extractionState": "manual",
@@ -3161,6 +3172,17 @@
         }
       }
     },
+    "windows.estimated.badge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimate"
+          }
+        }
+      }
+    },
     "windows.forecast_banner": {
       "extractionState": "manual",
       "localizations": {
@@ -3235,6 +3257,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@, gust %2$d kt from %3$@"
+          }
+        }
+      }
+    },
+    "windows.rationale.no_gust_format": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, wind %2$d kt from %3$@"
           }
         }
       }

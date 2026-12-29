@@ -54,6 +54,12 @@ struct ScoringUseCaseImpl: ScoringUseCase {
     static let goThreshold = 70
     static let marginalThreshold = 40
 
+    /// A perfect score for a window that falls between two forecast times.
+    /// Below `.go` by SCORE, not only by verdict: the list ranks by score, and
+    /// an estimate must not sit above a Go the forecast covers. Scaled rather
+    /// than capped, or every estimate would tie.
+    static let estimateCeiling = Double(goThreshold - 1)
+
     /// R-2.2.2. Below this the verdict is capped at `.marginal`: the gust is
     /// more than halfway from the comfort limit to the cutoff. Wind is only 30
     /// of 100 points, so without the cap a perfect tide stays above 70 right up
@@ -71,7 +77,7 @@ struct ScoringUseCaseImpl: ScoringUseCase {
         let outsideDawn = rule.lightPreference == .dawn
             && isLit(window: window, rule: rule, coordinate: coordinate) == false
 
-        let overlapping = window.overlapping(samples)
+        let (overlapping, isEstimated) = window.forecast(from: samples)
 
         // R-2.2.3. No overlapping samples means tide-only — and the weights are
         // deliberately NOT renormalised. Renormalising would let a tide-only
@@ -101,11 +107,12 @@ struct ScoringUseCaseImpl: ScoringUseCase {
         let weighted = Self.tideWeight * tide
             + Self.windWeight * wind
             + Self.conditionWeight * condition
-        let raw = Int((100 * weighted).rounded())
+        let raw = Int(((isEstimated ? Self.estimateCeiling : 100) * weighted).rounded())
         let clamped = min(100, max(0, raw))
 
         // R-2.5.2 staleness is decided by the freshest sample's age.
-        let confidence = self.confidence(of: overlapping, now: now)
+        var confidence = self.confidence(of: overlapping, now: now)
+        if isEstimated, confidence == .full { confidence = .estimated }
 
         return ScoredResult(
             score: clamped,
@@ -237,7 +244,7 @@ struct ScoringUseCaseImpl: ScoringUseCase {
             // R-2.5.2 re-caps at TWELVE hours, not three. Between 3 h and 12 h
             // the data is marked stale and the verdict stands.
             return banded
-        case .tideOnly, .veryStale:
+        case .tideOnly, .estimated, .veryStale:
             return banded == .go ? .marginal : banded
         }
     }

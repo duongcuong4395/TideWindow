@@ -123,10 +123,34 @@ struct TideWindow: Identifiable, Equatable, Sendable {
 
     var duration: TimeInterval { endAt.timeIntervalSince(startAt) }
 
-    /// The samples that fall inside this window. Scoring and the text that
+    /// MET Norway's step from about the third day on. Before that it is hourly.
+    static let widestForecastStep: TimeInterval = 6 * 3600
+
+    /// What to ask the forecast for: this window, and one step either side.
+    var forecastSpan: DateInterval {
+        DateInterval(
+            start: startAt.addingTimeInterval(-Self.widestForecastStep),
+            end: endAt.addingTimeInterval(Self.widestForecastStep)
+        )
+    }
+
+    /// The samples that describe this window. Scoring and the text that
     /// explains a score both read these, so they cannot describe different wind.
-    func overlapping(_ samples: [ForecastSample]) -> [ForecastSample] {
-        samples.filter { $0.validAt >= startAt && $0.validAt <= endAt }
+    ///
+    /// The ones inside it, or the one on each side when it falls between two
+    /// forecast times. Never one side alone: that is past the end of the
+    /// forecast, and there the honest answer is that there is no wind data.
+    func forecast(
+        from samples: [ForecastSample]
+    ) -> (samples: [ForecastSample], isEstimated: Bool) {
+        let inside = samples.filter { $0.validAt >= startAt && $0.validAt <= endAt }
+        guard inside.isEmpty else { return (inside, false) }
+
+        guard let before = samples.filter({ $0.validAt < startAt }).max(by: { $0.validAt < $1.validAt }),
+              let after = samples.filter({ $0.validAt > endAt }).min(by: { $0.validAt < $1.validAt }),
+              after.validAt.timeIntervalSince(before.validAt) <= Self.widestForecastStep
+        else { return ([], false) }
+        return ([before, after], true)
     }
 
     /// R-2.1.1 step 5 — anything shorter is discarded during derivation.

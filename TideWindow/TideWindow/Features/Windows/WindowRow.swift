@@ -227,6 +227,7 @@ struct PartialBadge: View {
     private var title: String {
         switch confidence {
         case .tideOnly:  return String(localized: "windows.partial.badge")
+        case .estimated: return String(localized: "windows.estimated.badge")
         case .stale:     return String(localized: "windows.stale.badge")
         // R-2.5.2: past 12 h the verdict is re-capped, so the badge says more
         // than "stale" — the user is looking at a downgraded verdict and is

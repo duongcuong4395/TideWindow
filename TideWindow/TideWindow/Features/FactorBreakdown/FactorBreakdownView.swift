@@ -34,6 +34,7 @@ struct FactorBreakdownView: View {
                 header
                 rows
                 if window.confidence == .tideOnly { notice("factors.partial") }
+                if window.confidence == .estimated { notice("factors.estimated") }
                 if isCappedByWind { notice("factors.wind_cap") }
                 editRule
             }

@@ -282,8 +282,8 @@ final class WindowsViewModel {
         var wasInterrupted = false
         do {
             let span = DateInterval(
-                start: derived.map(\.startAt).min() ?? clock.now,
-                end: derived.map(\.endAt).max() ?? clock.now
+                start: derived.map(\.forecastSpan.start).min() ?? clock.now,
+                end: derived.map(\.forecastSpan.end).max() ?? clock.now
             )
             samples = try await forecast.samples(
                 latitude: spot.forecastLatitude,
@@ -322,7 +322,7 @@ final class WindowsViewModel {
             scored.status = .scored
             scored.scoredAt = now
             scored.rationale = Self.rationale(
-                for: result, rule: rule, samples: window.overlapping(samples)
+                for: result, rule: rule, samples: window.forecast(from: samples).samples
             )
             return scored
         }
@@ -404,7 +404,7 @@ final class WindowsViewModel {
     /// data", because that string is what tells the user the score is missing
     /// 50% of its inputs rather than being a genuinely mediocre window.
     ///
-    /// - Parameter samples: only those inside the window being described.
+    /// - Parameter samples: only those that describe this window.
     static func rationale(
         for result: ScoredResult, rule: WindowRule, samples: [ForecastSample]
     ) -> String {
@@ -419,8 +419,13 @@ final class WindowsViewModel {
         let peak = Int(((strongest.map(gust) ?? 0) * ScoringUseCaseImpl.metresPerSecondToKnots).rounded())
         let bearing = strongest?.windFromDegrees ?? 0
 
+        // MET Norway publishes gusts for the Nordic area only, so on a US coast
+        // this is sustained wind, and calling it a gust would understate it.
+        let format = strongest?.windGustMps == nil
+            ? String(localized: "windows.rationale.no_gust_format")
+            : String(localized: "windows.rationale.format")
         return String(
-            format: String(localized: "windows.rationale.format"),
+            format: format,
             rule.stagePhase.localizedDescription, peak, Self.compass(bearing)
         )
     }
