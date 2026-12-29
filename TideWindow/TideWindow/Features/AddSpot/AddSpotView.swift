@@ -69,7 +69,7 @@ struct AddSpotView: View {
     var body: some View {
         NavigationStack {
             content
-                .background(AppColors.background)
+                .seaChrome()
                 .navigationTitle(Text(String(localized: "add_spot.title")))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar { toolbar }
@@ -480,6 +480,7 @@ struct AddSpotView: View {
             Button(String(localized: "common.cancel.button")) {
                 if viewModel.isDirty { showsDiscardDialog = true } else { dismiss() }
             }
+            .tint(AppColors.glass)
         }
     }
 
@@ -501,7 +502,7 @@ struct AddSpotView: View {
         // through the button — at AX5 the "Location is off…" note rendered
         // superimposed on "Next" and neither was readable. Step 1 only became
         // scrollable in this task, so nothing had ever scrolled under it before.
-        .background(.bar)
+        .background(AppColors.background)
     }
 
     private var primaryActionTitle: String {

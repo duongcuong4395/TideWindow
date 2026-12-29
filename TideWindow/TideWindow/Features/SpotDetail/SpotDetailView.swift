@@ -35,8 +35,7 @@ struct SpotDetailView: View {
 
     var body: some View {
         content
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .background(AppColors.background)
+            .seaChrome(wave: showsHeader == false)
             .navigationBarTitleDisplayMode(.inline)
             .task { await start() }
             // Arming shows at once; a saved rule shows again when its scores land.
@@ -46,6 +45,12 @@ struct SpotDetailView: View {
                     await viewModel?.refresh(spotId: spotId)
                 }
             }
+    }
+
+    /// Loaded, the name sits in the deep water and the wave is under it.
+    private var showsHeader: Bool {
+        if case .loaded = viewModel?.state { return true }
+        return false
     }
 
     @ViewBuilder
@@ -87,10 +92,13 @@ struct SpotDetailView: View {
 
     private func loadedBody(_ loaded: SpotDetailContent) -> some View {
         VStack(alignment: .leading, spacing: Spacing.l) {
-            header(loaded)
             if windowHasPassed { passedNotice }
-            curve(loaded)
-            readouts(loaded)
+            VStack(alignment: .leading, spacing: Spacing.l) {
+                curve(loaded)
+                readouts(loaded)
+            }
+            .padding(Spacing.m)
+            .surfaceTier(.raised)
             if let notice = arm?.liveActivityNotice { liveActivityNotice(notice) }
             if let lead = arm?.clampedLeadMinutes { clampFootnote(lead) }
             if arm?.invalidatedNotice != nil { invalidatedFootnote }
@@ -111,7 +119,9 @@ struct SpotDetailView: View {
             // (ERR-OSM-001) — the tide curve does not depend on a
             // volunteer-run third-party service.
             AccessPointSection(spot: loaded.spot)
-                .padding(.top, AppTheme.sectionGap)
+                .padding(Spacing.l)
+                .surfaceTier(.shore)
+                .padding(.top, Spacing.s)
 
             Spacer(minLength: 0)
         }
@@ -134,7 +144,12 @@ struct SpotDetailView: View {
     /// at AX5 the un-scrolled body drove the title up under the navigation bar
     /// so the back button and the spot name overlapped.
     private func scrollingBody(_ loaded: SpotDetailContent) -> some View {
-        ScrollView { loadedBody(loaded) }
+        ScrollView {
+            VStack(spacing: 0) {
+                header(loaded)
+                loadedBody(loaded)
+            }
+        }
     }
 
     private func header(_ loaded: SpotDetailContent) -> some View {
@@ -160,6 +175,20 @@ struct SpotDetailView: View {
                 .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .padding(.horizontal, Spacing.l)
+        .padding(.top, Spacing.s)
+        .padding(.bottom, Spacing.xl)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        // The bar's deep water carries on under the name, and stays joined to
+        // it when the page is pulled down.
+        .background(alignment: .bottom) {
+            VStack(spacing: 0) {
+                AppColors.deep
+                WaveEdge()
+            }
+            .padding(.top, -1000)
+        }
+        .onDeepWater()
     }
 
     /// E02-F02 AC11: the user tapped a window that had already ended, so the
@@ -257,8 +286,10 @@ struct SpotDetailView: View {
 
         return layout {
             if let readout {
-                heightReadout(readout, loaded)
-                windReadout(readout, loaded)
+                readoutCell("water.waves") { heightReadout(readout, loaded) }
+                if let wind = windReadout(readout, loaded) {
+                    readoutCell("wind") { wind }
+                }
             }
             // §5.6: "No score is ever shown without that breakdown one tap
             // away." The score readout IS the affordance — a separate "why?"
@@ -268,15 +299,29 @@ struct SpotDetailView: View {
                 HapticFeedback.impact(.light)
                 showsFactorBreakdown = true
             } label: {
-                readoutColumn(
-                    value: "\(loaded.window.score)",
-                    unit: String(localized: "spot_detail.label.score"),
-                    caption: loaded.window.verdict.localizedDescription
-                )
+                readoutCell("gauge.with.needle") {
+                    readoutColumn(
+                        value: "\(loaded.window.score)",
+                        unit: String(localized: "spot_detail.label.score"),
+                        caption: loaded.window.verdict.localizedDescription
+                    )
+                }
             }
             .buttonStyle(.plain)
             .frame(minHeight: AppTheme.minimumTapTarget)
             .accessibilityHint(String(localized: "spot_detail.score.hint"))
+        }
+    }
+
+    private func readoutCell(
+        _ symbol: String, @ViewBuilder value: () -> some View
+    ) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Image(systemName: symbol)
+                .font(AppFonts.footnote.weight(AppFonts.symbolWeight))
+                .foregroundStyle(AppColors.primary)
+                .accessibilityHidden(true)
+            value()
         }
     }
 

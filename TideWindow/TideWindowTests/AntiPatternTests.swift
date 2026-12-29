@@ -310,15 +310,59 @@ struct DarkModeTests {
     /// (G34), because it took the primary fill and kept the accent's ink.
     @Test("Every primary button can be read", arguments: PrimaryButtonStyle.Fill.allCases, [ColorScheme.light, .dark])
     func buttonInkIsReadable(fill: PrimaryButtonStyle.Fill, scheme: ColorScheme) {
+        let ratio = Self.contrast(fill.color, fill.ink, scheme)
+        #expect(ratio >= 3.0, "\(fill) in \(scheme): \(ratio)")
+    }
+
+    /// §19.3, 4.5:1 for text. The app is no longer white: each ink has to be
+    /// readable on every water, and on land.
+    @Test("Text can be read on every surface it sits on", arguments: [ColorScheme.light, .dark])
+    func textIsReadableOnWaterAndLand(scheme: ColorScheme) {
+        let surfaces: [(String, Color)] = [
+            ("background", AppColors.background), ("surface", AppColors.surface),
+            ("sand", AppColors.sand), ("shallow", AppColors.shallow),
+        ]
+        let inks: [(String, Color)] = [
+            ("textPrimary", AppColors.textPrimary), ("textSecondary", AppColors.textSecondary),
+            ("primary", AppColors.primary),
+        ]
+        for (surfaceName, surface) in surfaces {
+            for (inkName, ink) in inks {
+                let ratio = Self.contrast(ink, surface, scheme)
+                #expect(ratio >= 4.5, "\(inkName) on \(surfaceName) in \(scheme): \(ratio)")
+            }
+        }
+        for warningSurface in [AppColors.background, AppColors.surface] {
+            #expect(Self.contrast(AppColors.warning, warningSurface, scheme) >= 4.5)
+        }
+        // A gauge's number crosses the waterline.
+        #expect(Self.contrast(AppColors.textPrimary, AppColors.mid, scheme) >= 4.5)
+        #expect(Self.contrast(AppColors.onAccent, AppColors.glass, scheme) >= 4.5)
+    }
+
+    /// Deep water is dark in both appearances and uses the dark inks in both.
+    @Test("Text can be read on deep water", arguments: [ColorScheme.light, .dark])
+    func textIsReadableOnDeepWater(scheme: ColorScheme) {
+        for ink in [AppColors.textPrimary, AppColors.textSecondary, AppColors.accent] {
+            let ratio = Self.contrast(ink, AppColors.deep, .dark, on: scheme)
+            #expect(ratio >= 4.5, "\(ink) in \(scheme): \(ratio)")
+        }
+    }
+
+    private static func contrast(
+        _ ink: Color, _ surface: Color, _ scheme: ColorScheme, on surfaceScheme: ColorScheme? = nil
+    ) -> Double {
+        let pair = [
+            luminance(ink, scheme), luminance(surface, surfaceScheme ?? scheme),
+        ].sorted()
+        return (pair[1] + 0.05) / (pair[0] + 0.05)
+    }
+
+    private static func luminance(_ color: Color, _ scheme: ColorScheme) -> Double {
         var environment = EnvironmentValues()
         environment.colorScheme = scheme
-        func luminance(_ color: Color) -> Double {
-            let c = color.resolve(in: environment)
-            return 0.2126 * Double(c.linearRed) + 0.7152 * Double(c.linearGreen) + 0.0722 * Double(c.linearBlue)
-        }
-        let pair = [luminance(fill.color), luminance(fill.ink)].sorted()
-        let ratio = (pair[1] + 0.05) / (pair[0] + 0.05)
-        #expect(ratio >= 3.0, "\(fill) in \(scheme): \(ratio)")
+        let c = color.resolve(in: environment)
+        return 0.2126 * Double(c.linearRed) + 0.7152 * Double(c.linearGreen) + 0.0722 * Double(c.linearBlue)
     }
 
     /// `AccentColor` is the SYSTEM tint: tab-bar selection, links, the back

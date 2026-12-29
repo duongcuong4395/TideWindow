@@ -25,6 +25,7 @@ struct StationPickerView: View {
 
     var body: some View {
         content
+            .seaChrome()
             .navigationTitle(Text("station_picker.title"))
             .navigationBarTitleDisplayMode(.inline)
             .task { await start() }
@@ -100,6 +101,7 @@ struct StationPickerView: View {
                         value: appeared
                     )
                 }
+                .listRowBackground(AppColors.surface)
             } footer: {
                 // AC6: the bundled index may be stale. Binding still works —
                 // this says when the list was last checked rather than
@@ -111,10 +113,12 @@ struct StationPickerView: View {
                             checked.formatted(date: .abbreviated, time: .omitted)
                         )
                     )
+                    .foregroundStyle(AppColors.textSecondary)
                 }
             }
         }
-        .listStyle(.plain)
+        .listStyle(.insetGrouped)
+        .onWater()
         .onAppear { appeared = true }
     }
 

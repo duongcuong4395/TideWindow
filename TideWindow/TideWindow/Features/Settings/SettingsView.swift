@@ -36,9 +36,12 @@ struct SettingsView: View {
                 }
             } header: {
                 Text("settings.section.arming")
+                    .foregroundStyle(AppColors.primary)
             } footer: {
                 Text("settings.lead.footer")
+                    .foregroundStyle(AppColors.textSecondary)
             }
+            .listRowBackground(AppColors.surface)
 
             Section {
                 Stepper(
@@ -60,10 +63,13 @@ struct SettingsView: View {
                 }
             } header: {
                 Text("settings.section.horizon")
+                    .foregroundStyle(AppColors.primary)
             } footer: {
                 // R-4.1.2 stated where the limit bites, not only on the paywall.
                 Text("settings.horizon.footer")
+                    .foregroundStyle(AppColors.textSecondary)
             }
+            .listRowBackground(AppColors.surface)
 
             Section {
                 if deps.entitlements.isPro {
@@ -87,7 +93,9 @@ struct SettingsView: View {
                 }
             } header: {
                 Text("settings.section.subscription")
+                    .foregroundStyle(AppColors.primary)
             }
+            .listRowBackground(AppColors.surface)
 
             Section {
                 Button(action: onDataSources) {
@@ -106,12 +114,17 @@ struct SettingsView: View {
                 .foregroundStyle(AppColors.textPrimary)
             } header: {
                 Text("settings.section.about")
+                    .foregroundStyle(AppColors.primary)
             } footer: {
                 // R-4.2.1: attribution is a licence obligation, so a pointer to
                 // it lives on the screen a user actually opens.
                 Text("settings.about.footer")
+                    .foregroundStyle(AppColors.textSecondary)
             }
+            .listRowBackground(AppColors.surface)
         }
+        .onWater()
+        .seaChrome()
         .navigationTitle(Text("settings.title"))
         .navigationBarTitleDisplayMode(.inline)
         // TASK_5.2: read from the ONE store. Settings was caching its own

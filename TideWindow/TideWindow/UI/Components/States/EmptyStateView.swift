@@ -45,7 +45,16 @@ struct EmptyStateView: View {
                 // the PRD fixes for all nine empty states. The headline, body
                 // and CTA beneath it all scale normally.
                 .font(.system(size: 44, weight: AppFonts.symbolWeight))
-                .foregroundStyle(AppColors.textSecondary)
+                .foregroundStyle(AppColors.primary)
+                .frame(width: 112, height: 112)
+                .background(alignment: .bottom) {
+                    WaveShape(amplitude: 4, wavelength: 80)
+                        .fill(AppColors.mid)
+                        .frame(height: 44)
+                }
+                .background(AppColors.shallow)
+                .clipShape(.circle)
+                .accessibilityHidden(true)
 
             Text(headline)
                 .font(AppFonts.headline)

@@ -29,7 +29,7 @@ struct PrimaryButtonStyle: ButtonStyle {
     enum Fill: CaseIterable {
         case accent, primary
 
-        var color: Color { self == .accent ? AppColors.accent : AppColors.primary }
+        var color: Color { self == .accent ? AppColors.accentFill : AppColors.primary }
         var ink: Color { self == .accent ? AppColors.onAccent : AppColors.onPrimary }
     }
 

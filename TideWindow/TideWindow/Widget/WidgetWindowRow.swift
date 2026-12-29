@@ -195,4 +195,5 @@ enum WidgetPalette {
     /// is not in this target renders as a system default and the marker
     /// silently loses its meaning.
     static let warning = Color("colorWarning")
+    static let deep = Color("colorDeep")
 }

@@ -62,7 +62,9 @@ struct TideWindowWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: WindowTimelineProvider()) { entry in
             WindowWidgetView(entry: entry)
-                .containerBackground(.fill.tertiary, for: .widget)
+                // Dark in both appearances, so the text on it is light in both.
+                .environment(\.colorScheme, .dark)
+                .containerBackground(WidgetPalette.deep, for: .widget)
         }
         .configurationDisplayName(Text("widget.display_name", bundle: .main))
         .description(Text("widget.description", bundle: .main))

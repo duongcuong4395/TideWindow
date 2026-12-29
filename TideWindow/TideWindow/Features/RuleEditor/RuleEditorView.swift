@@ -31,6 +31,7 @@ struct RuleEditorView: View {
     var body: some View {
         NavigationStack {
             content
+                .seaChrome()
                 .navigationTitle(Text("rule_editor.title"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar { toolbar }
@@ -90,7 +91,7 @@ struct RuleEditorView: View {
     private var form: some View {
         if let viewModel, let draft = viewModel.draft {
             ScrollView {
-                VStack(alignment: .leading, spacing: AppTheme.sectionGap) {
+                VStack(alignment: .leading, spacing: Spacing.l) {
                     if viewModel.isEditable == false { lockedNotice }
 
                     preview(viewModel)
@@ -329,10 +330,13 @@ struct RuleEditorView: View {
         VStack(alignment: .leading, spacing: Spacing.s) {
             Text(titleKey)
                 .font(AppFonts.footnote.weight(.semibold))
-                .foregroundStyle(AppColors.textSecondary)
+                .foregroundStyle(AppColors.primary)
                 .textCase(nil)
             content()
         }
+        .padding(Spacing.l)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceTier(.raised)
     }
 
     // MARK: - Toolbar
@@ -341,11 +345,13 @@ struct RuleEditorView: View {
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
             Button(String(localized: "rule_editor.cancel")) { attemptDismiss() }
+                .tint(AppColors.glass)
         }
         ToolbarItem(placement: .confirmationAction) {
             Button(String(localized: "rule_editor.save")) {
                 Task { await attemptSave() }
             }
+            .tint(AppColors.glass)
             .disabled(viewModel?.isEditable != true)
         }
     }

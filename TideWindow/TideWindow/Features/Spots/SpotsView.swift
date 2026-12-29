@@ -29,8 +29,7 @@ struct SpotsView: View {
 
     var body: some View {
         content
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .background(AppColors.background)
+            .seaChrome()
             .navigationTitle(Text("spots.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -124,6 +123,7 @@ struct SpotsView: View {
                         }
                 }
             }
+            .listRowBackground(AppColors.surface)
 
             // R-4.1.3 made visible. A downgraded user must be able to SEE that
             // their spots still exist, or "archived, never deleted" is a claim
@@ -136,12 +136,16 @@ struct SpotsView: View {
                     }
                 } header: {
                     Text("spots.archived.header")
+                        .foregroundStyle(AppColors.primary)
                 } footer: {
                     Text("spots.archived.footer")
+                        .foregroundStyle(AppColors.textSecondary)
                 }
+                .listRowBackground(AppColors.surface)
             }
         }
-        .listStyle(.plain)
+        .listStyle(.insetGrouped)
+        .onWater()
         .onAppear { appeared = true }
     }
 
@@ -155,6 +159,20 @@ struct SpotRow: View {
     let spot: Spot
 
     var body: some View {
+        HStack(spacing: Spacing.m) {
+            Image(systemName: "water.waves")
+                .font(.body.weight(AppFonts.symbolWeight))
+                .foregroundStyle(AppColors.primary)
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                .frame(width: 40, height: 40)
+                .background(AppColors.shallow, in: .circle)
+                .accessibilityHidden(true)
+            details
+        }
+        .padding(.vertical, Spacing.xs)
+    }
+
+    private var details: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             Text(spot.name)
                 .font(AppFonts.headline)
@@ -172,7 +190,6 @@ struct SpotRow: View {
             .font(AppFonts.footnote.monospacedDigit())
             .foregroundStyle(AppColors.textSecondary)
         }
-        .padding(.vertical, Spacing.xs)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(.rect)
     }

@@ -47,8 +47,12 @@ struct DataSourcesView: View {
                     .foregroundStyle(AppColors.textSecondary)
             } header: {
                 Text("data_sources.privacy.title")
+                    .foregroundStyle(AppColors.primary)
             }
+            .listRowBackground(AppColors.surface)
         }
+        .onWater()
+        .seaChrome()
         .navigationTitle(Text("settings.data_sources"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -84,7 +88,9 @@ struct DataSourcesView: View {
             }
         } header: {
             Text(titleKey)
+                .foregroundStyle(AppColors.primary)
         }
+        .listRowBackground(AppColors.surface)
     }
 
     // Non-optional by construction — a force-unwrapped URL on a licence screen

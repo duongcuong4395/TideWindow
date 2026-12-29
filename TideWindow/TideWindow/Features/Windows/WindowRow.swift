@@ -5,11 +5,11 @@
 //  One row of the ledger. The vocabulary decided this shape against rendered
 //  pixels at Phase 3.5, so the constraints below are not preferences:
 //
-//    · Tier 0. A ranked list is an unbroken flow, not a stack of containers —
-//      when every row is a card, "elevated" carries no information (R-1).
+//    · A card on water. The best window is deep water and amber, the others
+//      white: which one is the answer is seen before anything is read.
 //    · Score is LENGTH on a shared horizontal track that starts at the same x on
 //      every row, so two rows compare without an axis being drawn. The track is
-//      2pt; vertical gauges under 8pt are forbidden because a 4pt × 52pt one
+//      5pt; vertical gauges under 8pt are forbidden because a 4pt × 52pt one
 //      rendered 82 and 74 as visually identical (R-2).
 //    · Emphasis is weight and position, never hue.
 //    · A rationale gets TWO lines, never one — truncating it deletes the
@@ -31,15 +31,10 @@ struct WindowRow: View {
 
     private var window: TideWindow { ranked.window }
     private var isGo: Bool { window.verdict == .go }
+    private var isAnswer: Bool { isFirst && isGo }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            header
-            track
-            rationale
-        }
-        .padding(.vertical, Spacing.m)
-        .frame(minHeight: AppTheme.rowHeight, alignment: .top)
+        card
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityLabel)
@@ -50,63 +45,83 @@ struct WindowRow: View {
         .onChange(of: window.score) { fillTrack() }
     }
 
-    // MARK: - Header
+    // MARK: - Card
 
-    /// Side by side at normal sizes; stacked at accessibility sizes.
-    ///
-    /// Not a nicety. At AX5 the horizontal layout truncated the time range to
-    /// "09:42–…", deleting the END of the window — and a window IS a span, so
-    /// that is half the answer gone for exactly the users §19 is written for.
-    /// The spot name truncated too, but a name is recoverable from context and
-    /// an end time is not.
-    ///
-    /// `AnyLayout` rather than two branches returning different view trees: the
-    /// row keeps its identity across the switch, so a Dynamic Type change
-    /// re-lays-out instead of tearing down and re-animating every row.
-    private var header: some View {
+    @ViewBuilder
+    private var card: some View {
+        if isAnswer {
+            columns
+                .padding(.bottom, Spacing.s)
+                .background(alignment: .bottom) {
+                    WaveShape(amplitude: 4, wavelength: 110, phase: 0.2)
+                        .fill(AppColors.shallow)
+                        .frame(height: 22)
+                }
+                .background(AppColors.deep)
+                .clipShape(.rect(cornerRadius: AppTheme.Radius.card))
+                .onDeepWater()
+        } else {
+            columns.surfaceTier(.raised)
+        }
+    }
+
+    private var columns: some View {
         let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs))
-            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.s))
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.s))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: Spacing.m))
 
         return layout {
-            if window.status == .armed || window.status == .running {
-                // R-2.3.1's pinned-window marker. A glyph, not a colour: the
-                // accent budget belongs to the Window Band, and a second
-                // accent-filled mass competes with it.
-                Image(systemName: "bolt.horizontal.fill")
-                    .font(AppFonts.caption)
-                    .foregroundStyle(AppColors.accent)
-                    // NOT hidden. This glyph is the ONLY thing distinguishing
-                    // an armed window from any other row, and hiding it left a
-                    // VoiceOver user with no way to tell which window they had
-                    // committed to. A decorative symbol may be hidden; a
-                    // load-bearing one must be labelled.
-                    .accessibilityLabel(Text("windows.armed.marker"))
+            ScoreGauge(score: window.score, level: trackFraction, isAnswer: isAnswer)
+            VStack(alignment: .leading, spacing: Spacing.s) {
+                header
+                track
+                rationale
+            }
+        }
+        .padding(Spacing.l)
+        .frame(maxWidth: .infinity, minHeight: AppTheme.rowHeight, alignment: .topLeading)
+    }
+
+    // MARK: - Header
+
+    /// The name over the time. Side by side, the gauge left the name so little
+    /// room that "Bodega Head North Jetty" lost its end, and at AX5 the time
+    /// range lost its own. A window is a span: both ends have to be there.
+    private var header: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
+                if window.status == .armed || window.status == .running {
+                    // R-2.3.1's pinned-window marker. NOT hidden: this glyph is
+                    // the only thing distinguishing an armed window, and
+                    // VoiceOver has to be able to say so.
+                    Image(systemName: "bolt.horizontal.fill")
+                        .font(AppFonts.caption)
+                        .foregroundStyle(AppColors.accent)
+                        .accessibilityLabel(Text("windows.armed.marker"))
+                }
+
+                Text(ranked.spotName)
+                    .font(isGo ? AppFonts.headline : AppFonts.subheadline)
+                    .foregroundStyle(AppColors.textPrimary)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Spacer(minLength: 0)
+
+                if window.confidence != .full, dynamicTypeSize.isAccessibilitySize == false {
+                    PartialBadge(confidence: window.confidence)
+                }
             }
 
-            Text(ranked.spotName)
-                .font(isGo ? AppFonts.headline : AppFonts.subheadline)
-                .foregroundStyle(isGo ? AppColors.textPrimary : AppColors.textSecondary)
-                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
-                .fixedSize(horizontal: false, vertical: true)
-
-            if dynamicTypeSize.isAccessibilitySize == false {
-                Spacer(minLength: Spacing.s)
-            }
-
-            if window.confidence != .full {
+            if window.confidence != .full, dynamicTypeSize.isAccessibilitySize {
                 PartialBadge(confidence: window.confidence)
             }
 
             Text(timeRange)
                 // Monospaced because these sit in a column and are read down it;
                 // proportional digits make the column ragged.
-                .font(AppFonts.numeric(isGo ? Font.subheadline : Font.footnote))
-                .foregroundStyle(AppColors.textSecondary)
-                // No lineLimit at accessibility sizes: truncation here is what
-                // AX5 exposed, and a wrapped time range is readable where a
-                // truncated one is not.
-                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                .font(AppFonts.numeric(Font.subheadline))
+                .foregroundStyle(isAnswer ? AppColors.textPrimary : AppColors.primary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -142,10 +157,10 @@ struct WindowRow: View {
     /// A second `.go` window is still a `.go`: it keeps `.headline` Semibold and
     /// its own track length. It just is not THE answer, and the screen says so.
     private var trackColor: Color {
-        if isFirst && window.verdict == .go { return AppColors.accent }
+        if isAnswer { return AppColors.accent }
         switch window.verdict {
-        case .go, .marginal: return AppColors.textSecondary
-        case .skip:          return AppColors.textSecondary.opacity(0.3)
+        case .go, .marginal: return AppColors.primary
+        case .skip:          return AppColors.mid
         }
     }
 

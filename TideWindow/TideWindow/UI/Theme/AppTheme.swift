@@ -41,9 +41,8 @@ enum AppTheme {
     /// Tier 1 hairline width.
     static let hairline: CGFloat = 1
 
-    /// The tide curve stroke. 1.5pt, no gradient fill — the accent band is the
-    /// only filled region on the chart (AP-03).
-    static let curveStroke: CGFloat = 1.5
+    /// The tide curve stroke: the surface of the water drawn under it.
+    static let curveStroke: CGFloat = 2.5
 
     /// The Window Band's fill, drawn UNDER the tide curve.
     ///
@@ -63,7 +62,10 @@ enum AppTheme {
     /// `colorPrimary` stroke has to stay legible along it. Rejection R-4 was an
     /// opaque full-height column that "swamps the 1.5pt stroke and stops reading
     /// as water level" — the stroke surviving the fill is the whole fix.
-    static let bandFillOpacity: Double = 0.85
+    ///
+    /// Opaque since the water around it is blue: anything less turned it brown.
+    /// The stroke is drawn after it and stays on top.
+    static let bandFillOpacity: Double = 1
 
     /// The published extremes marked on the curve (§5.4 teaching moment).
     static let extremeMarkerRadius: CGFloat = 3
@@ -91,7 +93,7 @@ enum AppTheme {
     /// VERTICAL gauge that rendered 82 and 74 as visually identical. A
     /// horizontal track encodes score as LENGTH, where 2pt of thickness costs
     /// nothing; a vertical one encodes it as height, where thinness destroys it.
-    static let scoreTrackHeight: CGFloat = 2
+    static let scoreTrackHeight: CGFloat = 5
 
     /// Minimum interactive target on every control, including the scrub handle
     /// and the compass arc.
@@ -100,7 +102,7 @@ enum AppTheme {
 
 // MARK: - Surface tiers
 
-/// Exactly three tiers. PRD §0.5.6 row 1, anchored to HIG-02: in Dark Mode the
+/// Three heights, one of them in two colours. PRD §0.5.6 row 1, anchored to HIG-02: in Dark Mode the
 /// system conveys elevation with lighter background values because drop shadows
 /// are less effective, and this app's core screen is a ranked list of cards
 /// where "this card is above the background" is load-bearing information.
@@ -109,6 +111,8 @@ enum SurfaceTier {
     case base
     /// Fill + hairline, radius 12. **Never a shadow.**
     case raised
+    /// As `raised`, in chart buff: what is on land.
+    case shore
     /// Material + shadow. **Never a border.** Sheets, context-menu previews,
     /// the Live Activity container.
     case floating
@@ -129,9 +133,9 @@ struct SurfaceTierModifier: ViewModifier {
         case .base:
             content.background(AppColors.background)
 
-        case .raised:
+        case .raised, .shore:
             content
-                .background(AppColors.surface)
+                .background(tier == .shore ? AppColors.sand : AppColors.surface)
                 .clipShape(.rect(cornerRadius: AppTheme.Radius.card))
                 .overlay {
                     RoundedRectangle(cornerRadius: AppTheme.Radius.card)

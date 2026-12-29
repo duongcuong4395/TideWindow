@@ -2,8 +2,9 @@
 //  TideCurveCanvas.swift
 //  TideWindow
 //
-//  THE SIGNATURE MOMENT. §12: 1.5pt `colorPrimary` stroke, no gradient fill
-//  (AP-03), with the accent Window Band.
+//  THE SIGNATURE MOMENT. The tide as water: two flat depth zones under a
+//  `colorPrimary` surface line, as a nautical chart prints them, with the accent
+//  Window Band as the one warm thing in it. No gradient (AP-03).
 //
 //  ── Rejection R-4, fixed here ────────────────────────────────────────────
 //  Both Phase 3.5 prototypes drew the band as a FULL-HEIGHT COLUMN spanning the
@@ -47,11 +48,15 @@ struct TideCurveCanvas: View {
         Canvas { context, size in
             guard curve.count > 1, let bounds = Bounds(curve: curve, size: size) else { return }
 
+            drawWater(in: &context, bounds: bounds)
             drawBand(in: &context, bounds: bounds)
             drawCurve(in: &context, bounds: bounds)
             drawExtremes(in: &context, bounds: bounds)
             drawScrubRule(in: &context, bounds: bounds)
         }
+        // The labels have a fixed height to fit in. Larger, they were cut in half;
+        // the readouts beneath give the same numbers at full size.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
         // DP-7: one element that can be moved through time and heard as a graph.
         // Its value is what the readouts beneath show, so a step reads out the
         // same numbers a drag would.
@@ -142,25 +147,43 @@ struct TideCurveCanvas: View {
     private func drawBand(in context: inout GraphicsContext, bounds: Bounds) {
         let inWindow = curve.filter { $0.time >= window.startAt && $0.time <= window.endAt }
         guard inWindow.count > 1 else { return }
+        context.fill(
+            water(under: inWindow, bounds: bounds),
+            with: .color(AppColors.accentFill.opacity(AppTheme.bandFillOpacity))
+        )
+    }
 
+    /// The region between a stretch of the curve and the baseline.
+    private func water(under points: [CurvePoint], bounds: Bounds) -> Path {
         var path = Path()
-        path.move(to: CGPoint(x: bounds.x(inWindow[0].time), y: bounds.size.height))
-        for point in inWindow {
+        path.move(to: CGPoint(x: bounds.x(points[0].time), y: bounds.size.height))
+        for point in points {
             path.addLine(to: CGPoint(x: bounds.x(point.time), y: bounds.y(point.heightMeters)))
         }
         path.addLine(
-            to: CGPoint(x: bounds.x(inWindow[inWindow.count - 1].time), y: bounds.size.height)
+            to: CGPoint(x: bounds.x(points[points.count - 1].time), y: bounds.size.height)
         )
         path.closeSubpath()
+        return path
+    }
 
-        context.fill(path, with: .color(AppColors.accent.opacity(AppTheme.bandFillOpacity)))
+    // MARK: - The water
+
+    private func drawWater(in context: inout GraphicsContext, bounds: Bounds) {
+        let body = water(under: curve, bounds: bounds)
+        context.fill(body, with: .color(AppColors.shallow))
+
+        let middle = bounds.y((bounds.minHeight + bounds.maxHeight) / 2)
+        var deeper = context
+        deeper.clip(to: body)
+        deeper.fill(
+            Path(CGRect(x: 0, y: middle, width: bounds.size.width, height: bounds.size.height)),
+            with: .color(AppColors.mid)
+        )
     }
 
     // MARK: - The curve
 
-    /// AP-03 forbids a gradient fill under the whole curve — the thing that
-    /// makes every weather app look alike. The stroke carries it, and the ONLY
-    /// filled region on this chart is the window itself, which is the point.
     private func drawCurve(in context: inout GraphicsContext, bounds: Bounds) {
         var path = Path()
         path.move(to: CGPoint(x: bounds.x(curve[0].time), y: bounds.y(curve[0].heightMeters)))
@@ -199,14 +222,14 @@ struct TideCurveCanvas: View {
             let label = context.resolve(
                 Text(verbatim: Self.extremeLabel(extreme, zone: timeZoneIdentifier))
                     .font(AppFonts.numeric(AppFonts.caption2))
-                    .foregroundStyle(AppColors.textSecondary)
+                    .foregroundStyle(AppColors.textPrimary)
             )
             let size = label.measure(in: bounds.size)
 
             // Kept inside the canvas: an extreme near either edge would
             // otherwise draw its label off-screen, which is where a label is
             // least useful and most obviously broken.
-            let x = min(max(point.x - size.width / 2, 0), bounds.size.width - size.width)
+            let x = min(max(point.x - size.width / 2, 3), bounds.size.width - size.width - 3)
             // Above a high, below a low — unconditionally, because
             // `Bounds.labelHeadroom` now reserves the room for it.
             //
@@ -220,6 +243,12 @@ struct TideCurveCanvas: View {
                 ? point.y - size.height - Spacing.xs
                 : point.y + Spacing.xs
 
+            // On a plate of its own: a low at the edge of the band had half its
+            // label on water and half on amber, and no ink is readable on both.
+            let plate = CGRect(origin: CGPoint(x: x, y: y), size: size).insetBy(dx: -3, dy: -1)
+            context.fill(
+                Path(roundedRect: plate, cornerRadius: Spacing.xs), with: .color(AppColors.surface)
+            )
             context.draw(label, at: CGPoint(x: x, y: y), anchor: .topLeading)
         }
     }
@@ -252,7 +281,7 @@ struct TideCurveCanvas: View {
         rule.addLine(to: CGPoint(x: x, y: bounds.size.height))
         context.stroke(
             rule,
-            with: .color(AppColors.textSecondary.opacity(AppTheme.scrubRuleOpacity)),
+            with: .color(AppColors.textPrimary.opacity(AppTheme.scrubRuleOpacity)),
             style: StrokeStyle(lineWidth: AppTheme.hairline)
         )
     }

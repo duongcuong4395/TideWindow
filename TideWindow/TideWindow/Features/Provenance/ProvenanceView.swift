@@ -39,6 +39,7 @@ struct ProvenanceView: View {
                     .padding(Spacing.l)
             }
         }
+        .background(AppColors.background)
         .navigationTitle(Text("provenance.title"))
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }
@@ -64,6 +65,7 @@ struct ProvenanceView: View {
                 )
             } header: {
                 Text("provenance.section.station")
+                    .foregroundStyle(AppColors.primary)
             } footer: {
                 // Not decoration: a subordinate station's heights are offsets
                 // from a reference station, which is why its curve is coarser.
@@ -72,7 +74,9 @@ struct ProvenanceView: View {
                         ? String(localized: "provenance.type.harmonic.footer")
                         : String(localized: "provenance.type.subordinate.footer")
                 )
+                    .foregroundStyle(AppColors.textSecondary)
             }
+            .listRowBackground(AppColors.surface)
 
             Section {
                 LabelledValue(
@@ -82,6 +86,7 @@ struct ProvenanceView: View {
                 )
             } header: {
                 Text("provenance.section.datum")
+                    .foregroundStyle(AppColors.primary)
             } footer: {
                 // R-1.2.2: the datum FOLLOWS the station and is never
                 // hardcoded. A Great Lakes station reads LWD, not MLLW, and a
@@ -92,7 +97,9 @@ struct ProvenanceView: View {
                         station.datum
                     )
                 )
+                    .foregroundStyle(AppColors.textSecondary)
             }
+            .listRowBackground(AppColors.surface)
 
             Section {
                 LabelledValue(
@@ -105,10 +112,14 @@ struct ProvenanceView: View {
                 )
             } header: {
                 Text("provenance.section.freshness")
+                    .foregroundStyle(AppColors.primary)
             } footer: {
                 Text("provenance.checked.footer")
+                    .foregroundStyle(AppColors.textSecondary)
             }
+            .listRowBackground(AppColors.surface)
         }
+        .onWater()
     }
 
     private func load() async {

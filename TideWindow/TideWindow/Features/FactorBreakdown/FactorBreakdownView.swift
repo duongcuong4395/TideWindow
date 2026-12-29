@@ -130,7 +130,7 @@ struct FactorBreakdownView: View {
                 ZStack(alignment: .leading) {
                     Capsule().fill(AppColors.border)
                     Capsule()
-                        .fill(AppColors.textSecondary)
+                        .fill(AppColors.primary)
                         .frame(width: proxy.size.width * max(0, min(1, factor)))
                 }
             }

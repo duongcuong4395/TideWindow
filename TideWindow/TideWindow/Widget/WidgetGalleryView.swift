@@ -95,7 +95,8 @@ struct WidgetGalleryView: View {
         content
             .padding(12)
             .frame(width: width, height: Self.smallSide, alignment: .topLeading)
-            .background(.fill.tertiary, in: .rect(cornerRadius: 22))
+            .environment(\.colorScheme, .dark)
+            .background(WidgetPalette.deep, in: .rect(cornerRadius: 22))
             // A real widget host CLIPS to the tile. Without this the gallery
             // renders overflow the Home Screen would cut off, which makes the
             // fixture flatter the widget instead of testing it — the AX5

@@ -40,13 +40,7 @@ struct WindowsView: View {
             .safeAreaInset(edge: .top, spacing: 0) {
                 if viewModel?.armedWindowWasVoided == true { voidedNotice }
             }
-            // The frame BEFORE the background, and both before the title: with
-            // the background applied to content alone it painted only behind the
-            // empty state, leaving a grey band floating in a white screen. Not a
-            // token error — every colour was correct — which is why the render
-            // caught it and FW-11 did not.
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .background(AppColors.background)
+            .seaChrome()
             .navigationTitle(String(localized: "windows.title"))
             .refreshable { await viewModel?.refresh(manual: true) }
             .task { await start() }
@@ -164,6 +158,7 @@ struct WindowsView: View {
                         onSelect(item)
                     }
                     .accessibilityAddTraits(.isButton)
+                    .padding(.bottom, Spacing.m)
             }
             .opacity(appeared ? 1 : 0)
             .animation(
@@ -181,9 +176,9 @@ struct WindowsView: View {
         var formatter = Date.FormatStyle.dateTime.weekday(.wide).day().month(.wide)
         formatter.timeZone = item.timeZone
         return Text(item.window.startAt.formatted(formatter))
-        .font(AppFonts.subheadline)
-        .foregroundStyle(AppColors.textSecondary)
-        .padding(.top, AppTheme.sectionGap)
+        .font(AppFonts.subheadline.weight(.semibold))
+        .foregroundStyle(AppColors.primary)
+        .padding(.top, Spacing.m)
         .padding(.bottom, Spacing.s)
         .accessibilityAddTraits(.isHeader)
     }
@@ -231,6 +226,7 @@ struct WindowsView: View {
                 .frame(minWidth: AppTheme.minimumTapTarget, minHeight: AppTheme.minimumTapTarget)
         }
         .padding(Spacing.m)
+        .background(AppColors.surface, in: .rect(cornerRadius: AppTheme.Radius.card))
         .overlay(
             RoundedRectangle(cornerRadius: AppTheme.Radius.card)
                 .stroke(AppColors.warning, lineWidth: AppTheme.hairline)

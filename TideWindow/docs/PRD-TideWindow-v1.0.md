@@ -73,22 +73,28 @@ Ultimate Template v6.3 · Senior PO Edition
 |---|---|---|---|---|
 | colorPrimary | 0B5C7A | 4FC3E8 | Tide curve stroke, water-level values, NavigationBar tint, links | Primary hue family: marine cyan-blue = the water itself |
 | colorSecondary | 14708C | 6ABBD6 | Station chips, datum labels, secondary curve fills, segmented control | Same hue family, one step desaturated — hierarchy without a second hue |
-| colorBackground | F7F9FA | 0B1116 | Screen background — Tier 0 (base) | Cool-neutral, blue-shifted grey; dark base is the "recede" tier per HIG base/elevated |
-| colorSurface | FFFFFF | 151D23 | Spot rows, window cards, grouped content — Tier 1 (elevated) | Elevated-dark: hierarchy carried by background lightness, not shadow |
+| colorBackground | DFF0F6 | 061722 | Screen background — Tier 0 (base) | Cool-neutral, blue-shifted grey; dark base is the "recede" tier per HIG base/elevated |
+| colorSurface | FFFFFF | 0D2939 | Spot rows, window cards, grouped content — Tier 1 (elevated) | Elevated-dark: hierarchy carried by background lightness, not shadow |
 | colorAccent | C25E00 | FFA94D | THE single accent. GO verdict bar, primary CTA, armed-window marker | Burnt amber = the only warm hue in a cold palette; reserved for "act on this" |
 | colorOnAccent | 101619 | 101619 | Label on the accent fill (primary CTA) | DARK in BOTH appearances, deliberately. colorAccent inverts light-to-dark, so a label following the appearance measures 1.75:1 on the dark-mode amber — below AA for large text, on the purchase button. Added 2026-08-14 after computing the pair by hand. |
 | colorOnPrimary | FFFFFF | 101619 | Label on the primary fill (Arm button) | Follows the fill: white on the deep blue of light mode, dark on the light blue of dark mode. colorOnAccent measured 2.46:1 there in light mode (G34) |
 | colorSuccess | 2E7D32 | 66BB6A | System feedback ONLY (save confirmed, sync complete) — never a verdict | Deliberately excluded from the verdict language (see anti-pattern AP-01) |
-| colorWarning | 9A6700 | E0B341 | Stale-data banner, partial-score badge, offline banner | Reserved for data-trust states only |
-| colorTextPrimary | 101619 | F2F6F8 | Body text, headlines, all numeric readouts (.label) | Near-black/near-white; maximum legibility for numbers read in low light |
-| colorTextSecondary | 5A6B73 | 9AA9B2 | Units, datums, timestamps, captions (.secondaryLabel) | Cool-neutral grey; every number's unit sits here, one tier down |
-| colorBorder | DDE4E8 | 273239 | Tier 1 hairline, dividers, input borders | The hairline IS the Tier 1 separator — Tier 1 never gets a shadow (AP-02) |
-| colorSkeleton | E9EEF1 | 1D262D | SkeletonView shimmer base (tide-baseline skeleton) | One step off colorSurface so the skeleton reads as "not yet data" |
+| colorWarning | 855700 | E0B341 | Stale-data banner, partial-score badge, offline banner | Reserved for data-trust states only |
+| colorTextPrimary | 0A2430 | F0F8FB | Body text, headlines, all numeric readouts (.label) | Near-black/near-white; maximum legibility for numbers read in low light |
+| colorTextSecondary | 42606E | A3BECB | Units, datums, timestamps, captions (.secondaryLabel) | Cool-neutral grey; every number's unit sits here, one tier down |
+| colorBorder | B3D3DF | 1E4B62 | Tier 1 hairline, dividers, input borders | The hairline IS the Tier 1 separator — Tier 1 never gets a shadow (AP-02) |
+| colorSkeleton | BFDDE8 | 1B4257 | SkeletonView shimmer base (tide-baseline skeleton) | One step off colorSurface so the skeleton reads as "not yet data" |
+| colorAccentFill | F0922F | FFA94D | The accent where it is an area: CTA fill, Window Band | Same amber; the text-safe light value turns brown as a large area on blue |
+| colorDeep | 0A3B54 | 0B3A53 | Title bar, best-window card, onboarding, toast, widget | Deep water. Dark in both appearances and always carries the dark inks |
+| colorMid | 86C5DA | 1C6282 | Water below half tide, wave crests, gauge fill | A chart's middle depth tint |
+| colorShallow | B5DEEB | 124A64 | Water above half tide, icon discs | A chart's shallow depth tint |
+| colorSand | F6EBD0 | 3A3424 | What is ashore: the "Getting there" card | A chart's buff for land |
+| colorGlass | F0F8FB | F0F8FB | Bar buttons and gauge glass on deep water | Near-white in both appearances |
 | colorOverlay | 000000, opacity 0.4 | 000000, opacity 0.6 | Sheet scrim | — |
 
 > Once filled in, this section is the single source of truth for generating AppColors.swift. Each token = 1 Color Set in Assets.xcassets/Colors/.
 >
-> Contrast verification (calculated, to be re-verified with Xcode Accessibility Inspector at Phase 1 exit): colorTextPrimary/colorBackground Light ≈ 16.9:1, Dark ≈ 16.2:1. colorTextSecondary/colorBackground Light ≈ 5.1:1, Dark ≈ 8.4:1. colorAccent Light on colorBackground ≈ 4.6:1 — accent is used as a **fill** with colorTextPrimary(Dark) on top, not as body text; the 4.6:1 figure applies only to the "GO" label rendered in accent on Tier 1 in Light Mode.
+> Contrast: `scripts/contrast-check.sh` computes the main pairs from this table, and `AntiPatternTests` measures the shipped colour sets on every water and on sand.
 
 ### 0.4 Project Configuration
 
@@ -102,6 +108,13 @@ Ultimate Template v6.3 · Senior PO Edition
 | MCP Servers Active | Filesystem / GitHub — no Figma file exists for V1 (design is spec-driven from Section 0.5 + Section 15) |
 
 ### 0.5 Premium Aesthetic Direction (Phase 2M — MANDATORY, never omitted)
+
+> **Changed 2026-12-29, on the owner's request: the look is a nautical chart.** The owner found the white and black screens monotonous and out of place for a sea app. Where this section or a later one disagrees with this note, the note wins:
+> - Zero decorative imagery (0.5.1) → flat waves are allowed under the title bar, on the best-window card, in empty states and in onboarding. Still no photographs.
+> - Neutral grey surfaces (0.5.3) → chart colours: pale water behind, deep water for the title bar, sand for what is ashore.
+> - AP-03, "the only filled region on the chart is the accent band" → the water under the curve is filled in two flat depth tints. Still no gradients. The band stays amber, and is the only warm colour on the chart.
+> - Curve stroke 1.5pt → 2.5pt. Tier 0/1 hexes → Section 0.3.
+> - Unchanged: AP-01, AP-02 and AP-04 to AP-07.
 
 > **Gate G-14 is audited against THIS section.** Every row is a concrete spec — a named token, a hex, a weight, a pt value.
 

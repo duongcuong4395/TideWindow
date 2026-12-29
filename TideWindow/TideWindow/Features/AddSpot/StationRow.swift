@@ -70,7 +70,7 @@ struct StationRow: View {
                     // weight. Not a tint, not a filled row background.
                     Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                         .font(.body.weight(AppFonts.symbolWeight))
-                        .foregroundStyle(isSelected ? AppColors.textPrimary : AppColors.border)
+                        .foregroundStyle(isSelected ? AppColors.primary : AppColors.border)
                 }
             }
             .padding(.vertical, Spacing.m)
@@ -125,7 +125,7 @@ struct StepDots: View {
         HStack(spacing: Spacing.s) {
             ForEach(1...total, id: \.self) { index in
                 Circle()
-                    .fill(index == current ? AppColors.textPrimary : AppColors.border)
+                    .fill(index == current ? AppColors.primary : AppColors.border)
                     .frame(width: 6, height: 6)
             }
         }

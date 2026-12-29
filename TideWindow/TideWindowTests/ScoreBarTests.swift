@@ -16,6 +16,8 @@ import UIKit
 struct ScoreBarTests {
 
     private static let width = 400
+    /// The bar's full length: the card less its padding, the gauge and the gap.
+    private static let track = Double(width) - 2 * Spacing.l - 52 - Spacing.m
     private let id = UUID()
 
     private func row(score: Int) -> WindowRow {
@@ -28,7 +30,8 @@ struct ScoreBarTests {
         ), spotName: "Alpha"), isFirst: true)
     }
 
-    /// The longest run of accent-coloured pixels, as a share of the width.
+    /// The longest run of amber pixels, as a share of the track. The gauge is
+    /// amber too, but at 52pt it is shorter than any bar measured here.
     private func barFraction(of view: UIView) throws -> Double {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
@@ -46,10 +49,10 @@ struct ScoreBarTests {
         let longest = (0..<h).map { y in
             (0..<w).filter { x in
                 let i = (y * w + x) * 4
-                return pixels[i] > 150 && pixels[i + 1] < 150 && pixels[i + 2] < 90
+                return pixels[i] > 200 && pixels[i + 2] < 130
             }.count
         }.max() ?? 0
-        return Double(longest) / Double(w)
+        return Double(longest) / Self.track
     }
 
     /// Waits for the fill animation, for at most three seconds.

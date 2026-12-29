@@ -29,9 +29,26 @@ enum AppColors {
     /// Same hue family one step desaturated — hierarchy without a second hue.
     static let secondary = Color("colorSecondary")
 
+    /// Title bars and the top window: deep water, dark in both appearances.
+    /// What sits on it goes through `onDeepWater()`.
+    static let deep = Color("colorDeep")
+
+    /// The two depths under the tide curve, and the water in a gauge. Flat, as
+    /// a nautical chart prints them: a depth zone, not a gradient.
+    static let mid = Color("colorMid")
+    static let shallow = Color("colorShallow")
+
+    /// Land, in the buff a nautical chart prints it in. Only for what is
+    /// ashore: car parks, ramps, paths.
+    static let sand = Color("colorSand")
+
+    /// The glass of a gauge that holds amber water. Pale in both appearances,
+    /// because its number is dark in both.
+    static let glass = Color("colorGlass")
+
     // MARK: - Surface tiers (see SurfaceTierModifier, which enforces AP-02)
 
-    /// Tier 0 — screen background. Flat: no shadow, no border, ever.
+    /// Tier 0 — screen background, pale water. Flat: no shadow, no border, ever.
     static let background = Color("colorBackground")
 
     /// Tier 1 — spot rows, window cards. Fill + 1pt hairline, never a shadow.
@@ -47,6 +64,11 @@ enum AppColors {
     /// The only warm hue in a cold palette, so anything amber is by definition
     /// "the thing to act on". Do not use it for decoration.
     static let accent = Color("colorAccent")
+
+    /// The same amber where it is an area rather than a line or a word: a
+    /// button, the Window Band. `accent` has to be dark enough to read on white,
+    /// and as a large area on blue that dark amber is brown.
+    static let accentFill = Color("colorAccentFill")
 
     /// Ink for anything sitting ON the accent fill.
     ///

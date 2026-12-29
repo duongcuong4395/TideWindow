@@ -99,7 +99,8 @@ struct AccessPointSection: View {
 
         return layout {
             Image(systemName: point.kind.symbolName)
-                .foregroundStyle(AppColors.textSecondary)
+                .foregroundStyle(AppColors.primary)
+                .frame(minWidth: Spacing.xl)
                 .accessibilityHidden(true)
 
             // An unnamed OSM element falls back to its KIND, not to an invented

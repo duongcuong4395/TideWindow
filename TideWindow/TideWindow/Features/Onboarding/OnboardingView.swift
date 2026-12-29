@@ -21,6 +21,8 @@ struct OnboardingView: View {
     @Environment(AppDependencies.self) private var deps
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     /// Called when the user finishes step 3 OR skips. The caller sets
     /// `hasCompletedOnboarding`, which is also what releases any deep link
     /// queued during onboarding (AC11).
@@ -64,16 +66,9 @@ struct OnboardingView: View {
         // off-screen. A first-launch cover that cannot be dismissed and whose
         // only exits are unreachable is a trap, not a layout bug.
         ScrollView {
+            // Not amber, though a sun might be: the CTA is the one amber thing.
+            horizon
             VStack(alignment: .leading, spacing: Spacing.l) {
-                Image(systemName: "water.waves")
-                    .font(.system(size: 56))   // DESIGN: onboarding hero, the one place a symbol is the subject rather than a label
-                    // NOT accent. DV-02 reserves the accent for "act on this",
-                    // and an accent hero beside an accent CTA is the same two-
-                    // competing-amber-masses defect DV-04 recorded on Spot
-                    // Detail. The CTA keeps the accent; the hero takes primary.
-                    .foregroundStyle(AppColors.primary)
-                    .accessibilityHidden(true)
-
                 Text("onboarding.welcome.headline")
                     .font(AppFonts.title2)
                     .foregroundStyle(AppColors.textPrimary)
@@ -109,8 +104,35 @@ struct OnboardingView: View {
                     .frame(maxWidth: .infinity)
             }
             .padding(Spacing.l)
-            .background(.bar)
+            .background(AppColors.deep)
         }
-        .background(AppColors.background)
+        .background(AppColors.deep)
+        .onDeepWater()
+    }
+
+    /// The sea at low sun. The text below it is under water.
+    private var horizon: some View {
+        ZStack(alignment: .bottom) {
+            Circle()
+                .fill(AppColors.sand)
+                .frame(width: 132, height: 132)
+                .padding(.bottom, 52)
+            WaveShape(amplitude: 6, wavelength: 170, phase: 0.3)
+                .fill(AppColors.mid)
+                .frame(height: 104)
+            WaveShape(amplitude: 7, wavelength: 140, phase: 0.75)
+                .fill(AppColors.primary)
+                .frame(height: 68)
+            WaveShape(amplitude: 6, wavelength: 120)
+                .fill(AppColors.deep)
+                .frame(height: 34)
+        }
+        .frame(maxWidth: .infinity)
+        // Large text needs the room more than the picture does.
+        .frame(height: dynamicTypeSize.isAccessibilitySize ? 120 : 260, alignment: .bottom)
+        .environment(\.colorScheme, .light)
+        // The sky, reaching up past the status bar and past a pull down.
+        .background { AppColors.shallow.padding(.top, -1000) }
+        .accessibilityHidden(true)
     }
 }
