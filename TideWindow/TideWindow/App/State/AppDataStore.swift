@@ -31,6 +31,12 @@ final class AppDataStore {
     /// Bumped when windows are derived, rescored, armed, disarmed or voided.
     private(set) var windowsRevision = 0
 
+    /// Bumped when new scores have been written to the store. A saved rule bumps
+    /// `windowsRevision` at once, but its scores exist only once the Windows list
+    /// has worked them out, and a screen that re-reads before then gets the old
+    /// ones. The list itself must not observe this, or it would refresh forever.
+    private(set) var savedScoresRevision = 0
+
     /// Bumped when a rule is saved. Rules change SCORES, so a rule edit must
     /// also invalidate windows — the two are not independent, and letting a
     /// caller remember that is how one of them gets forgotten.
@@ -44,6 +50,10 @@ final class AppDataStore {
 
     func windowsDidChange() {
         windowsRevision &+= 1
+    }
+
+    func scoresWereSaved() {
+        savedScoresRevision &+= 1
     }
 
     func rulesDidChange() {

@@ -192,6 +192,26 @@ struct WindowsViewModelTests {
         #expect(await forecast.samplesCallCount == 1, "exactly one fan-out ran")
     }
 
+    /// A rule saved mid-refresh used to be dropped with the gestures, so the
+    /// list kept scores worked out from the rule the user had just replaced.
+    @Test("A change during a refresh is scored after it")
+    func changeDuringRefreshIsNotDropped() async {
+        let forecast = MockForecastRepository()
+        await forecast.setDelay(0.2)
+        let sut = makeSUT(spots: [spot("Alpha")], forecast: forecast)
+        var saves = 0
+        sut.onScoresSaved = { saves += 1 }
+
+        async let first: Void = sut.refresh(manual: true)
+        try? await Task.sleep(nanoseconds: 30_000_000)
+        await sut.refresh(manual: false)
+        await sut.refresh(manual: false)
+        await first
+
+        #expect(await forecast.samplesCallCount == 2, "one more, however many changes there were")
+        #expect(saves == 2, "each saved set of scores is announced")
+    }
+
     /// R-2.4.1: "On deadline, cancel outstanding tasks and score every spot with
     /// whatever data landed." A spot whose forecast never arrives is scored
     /// tide-only, not dropped and not waited on.

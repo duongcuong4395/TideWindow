@@ -39,6 +39,13 @@ struct SpotDetailView: View {
             .background(AppColors.background)
             .navigationBarTitleDisplayMode(.inline)
             .task { await start() }
+            // Arming shows at once; a saved rule shows again when its scores land.
+            .onChange(of: [deps.data.windowsRevision, deps.data.savedScoresRevision]) { _, _ in
+                Task {
+                    await arm?.disarmIfInvalidated()
+                    await viewModel?.refresh(spotId: spotId)
+                }
+            }
     }
 
     @ViewBuilder

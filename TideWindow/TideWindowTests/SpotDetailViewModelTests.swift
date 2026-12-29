@@ -49,15 +49,121 @@ struct SpotDetailViewModelTests {
     private func makeViewModel(
         spot: Spot, windows: [TideWindow]
     ) -> SpotDetailViewModel {
+        makeViewModel(spot: spot, store: MockWindowRepository(windows: windows))
+    }
+
+    private func makeViewModel(
+        spot: Spot, store: MockWindowRepository,
+        predictions: MockTidePredictionRepository = MockTidePredictionRepository(),
+        forecast: MockForecastRepository = MockForecastRepository()
+    ) -> SpotDetailViewModel {
         SpotDetailViewModel(
             spots: MockSpotRepository(spots: [spot]),
-            windows: MockWindowRepository(windows: windows),
+            windows: store,
             rules: MockRuleRepository(rules: [spot.id: RulePresets.lastOfTheEbb()]),
             stationIndex: MockStationIndex(),
-            predictions: MockTidePredictionRepository(),
-            forecast: MockForecastRepository(),
+            predictions: predictions,
+            forecast: forecast,
             clock: FixedClock(at: now)
         )
+    }
+
+    // MARK: - Refresh (G4)
+
+    /// The window is armed in the store, whatever the network is doing.
+    @Test("Arming with NOAA and the forecast down still reaches the screen")
+    func refreshFollowsArmingOffline() async throws {
+        let subject = spot()
+        let shown = window(subject.id, startsInHours: 2)
+        let store = MockWindowRepository(windows: [shown])
+        let predictions = MockTidePredictionRepository(
+            extremes: MockTidePredictionRepository.oneDay(from: now)
+        )
+        let forecast = MockForecastRepository(samples: MockForecastRepository.calmDay(from: now, hours: 48))
+        let viewModel = makeViewModel(
+            spot: subject, store: store, predictions: predictions, forecast: forecast
+        )
+        await viewModel.load(spotId: subject.id, focusWindow: nil)
+        let before = try #require(viewModel.state.value)
+        try #require(before.samples.isEmpty == false && before.curve.isEmpty == false)
+
+        try await store.setStatus(.armed, forWindow: shown.id)
+        await forecast.setError(.forecastUnavailable)
+        await viewModel.refresh(spotId: subject.id)
+        #expect(viewModel.state.value?.samples == before.samples, "the wind already shown stays")
+
+        await predictions.setError(.forecastUnavailable)
+        await viewModel.refresh(spotId: subject.id)
+        #expect(viewModel.state.value?.window.status == .armed)
+        #expect(viewModel.state.value?.curve == before.curve)
+
+        try await store.setStatus(.scored, forWindow: shown.id)
+        await viewModel.refresh(spotId: subject.id)
+        #expect(viewModel.state.value?.window.status == .scored)
+    }
+
+    @Test("Arming reaches the screen, and the scrub stays where it was")
+    func refreshFollowsArming() async throws {
+        let subject = spot()
+        let shown = window(subject.id, startsInHours: 20)
+        let store = MockWindowRepository(windows: [window(subject.id, startsInHours: 2), shown])
+        let viewModel = makeViewModel(spot: subject, store: store)
+        await viewModel.load(spotId: subject.id, focusWindow: shown.id)
+        let scrub = shown.startAt.addingTimeInterval(600)
+        viewModel.scrubbedAt = scrub
+
+        try await store.setStatus(.armed, forWindow: shown.id)
+        await viewModel.refresh(spotId: subject.id)
+
+        #expect(viewModel.state.value?.window.id == shown.id, "still the window the user opened")
+        #expect(viewModel.state.value?.window.status == .armed)
+        #expect(viewModel.scrubbedAt == scrub)
+    }
+
+    @Test("A window the new rule no longer makes gives way to the next one")
+    func refreshLeavesAVoidedWindow() async throws {
+        let subject = spot()
+        let voided = window(subject.id, startsInHours: 2)
+        let next = window(subject.id, startsInHours: 20)
+        let store = MockWindowRepository(windows: [voided, next])
+        let viewModel = makeViewModel(spot: subject, store: store)
+        await viewModel.load(spotId: subject.id, focusWindow: voided.id)
+        viewModel.scrubbedAt = voided.startAt
+
+        try await store.setStatus(.voided, forWindow: voided.id)
+        await viewModel.refresh(spotId: subject.id)
+
+        #expect(viewModel.state.value?.window.id == next.id)
+        #expect(viewModel.scrubbedAt == nil, "that instant belonged to the other chart")
+    }
+
+    @Test("A refresh that fails leaves the screen as it was")
+    func failedRefreshKeepsTheScreen() async {
+        let subject = spot()
+        let store = MockWindowRepository(windows: [window(subject.id, startsInHours: 2)])
+        let viewModel = makeViewModel(spot: subject, store: store)
+        await viewModel.load(spotId: subject.id, focusWindow: nil)
+        let before = viewModel.state
+
+        await store.setError(.dataInvalidated(reason: "store"))
+        await viewModel.refresh(spotId: subject.id)
+
+        #expect(viewModel.state == before)
+    }
+
+    @Test("A spot opened before its first windows fills in when they are saved")
+    func refreshFillsAnEmptyScreen() async throws {
+        let subject = spot()
+        let store = MockWindowRepository()
+        let viewModel = makeViewModel(spot: subject, store: store)
+        await viewModel.load(spotId: subject.id, focusWindow: nil)
+        try #require(viewModel.state == .empty)
+
+        let first = window(subject.id, startsInHours: 2)
+        try await store.upsert([first], forSpot: subject.id)
+        await viewModel.refresh(spotId: subject.id)
+
+        #expect(viewModel.state.value?.window.id == first.id)
     }
 
     // MARK: - Window resolution

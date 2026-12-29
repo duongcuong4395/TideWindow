@@ -155,7 +155,7 @@ final class AppDependencies {
     }
 
     func makeWindowsViewModel() -> WindowsViewModel {
-        WindowsViewModel(
+        let viewModel = WindowsViewModel(
             spotRepository: spotRepository,
             ruleRepository: ruleRepository,
             windowRepository: windows,
@@ -165,6 +165,8 @@ final class AppDependencies {
             stationIndex: stationIndex,
             clock: clock
         )
+        viewModel.onScoresSaved = { [data] in data.scoresWereSaved() }
+        return viewModel
     }
 
     /// The app's real container, backed by the on-disk SwiftData store.

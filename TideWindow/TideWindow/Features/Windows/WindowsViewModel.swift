@@ -41,6 +41,13 @@ final class WindowsViewModel {
     /// first spot alphabetically.
     private(set) var nearestMissSpotId: UUID?
 
+    /// Called once a refresh has written its scores, for the screens that show
+    /// one of these windows.
+    var onScoresSaved: () -> Void = {}
+
+    /// A rule, spot or armed window changed while a refresh was running.
+    private var changedDuringRefresh = false
+
     // MARK: - Dependencies
 
     private let spotRepository: any SpotRepository
@@ -114,7 +121,13 @@ final class WindowsViewModel {
         // AC4: a second gesture inside the first is dropped, not queued. Queuing
         // would run the fan-out twice and decrement the R-2.5.1 limiter twice
         // for one user intent.
-        guard isRefreshing == false else { return }
+        //
+        // A change is not a gesture. The refresh under way may already have read
+        // the old rule, so one more runs after it.
+        guard isRefreshing == false else {
+            if manual == false { changedDuringRefresh = true }
+            return
+        }
         isRefreshing = true
         defer { isRefreshing = false }
 
@@ -123,7 +136,13 @@ final class WindowsViewModel {
         // and a fan-out cancelled from outside produces nothing, which rendered
         // as "No spots yet" and stayed there because `load()` runs only once.
         // R-2.4.1's deadline still bounds the work.
-        await Task { await performRefresh(manual: manual) }.value
+        await Task {
+            await performRefresh(manual: manual)
+            while changedDuringRefresh {
+                changedDuringRefresh = false
+                await performRefresh(manual: false)
+            }
+        }.value
     }
 
     private func performRefresh(manual: Bool) async {
@@ -171,6 +190,7 @@ final class WindowsViewModel {
         }
 
         let scored = await fanOut(spots: spots, rules: rules, horizonDays: horizonDays)
+        onScoresSaved()
 
         let ranked = ranking.rank(scored, now: clock.now, horizon: horizon)
 

@@ -24,11 +24,11 @@ struct CurvePoint: Equatable, Sendable {
 struct SpotDetailContent: Equatable, Sendable {
     let spot: Spot
     let station: Station?
-    let window: TideWindow
+    var window: TideWindow
     /// The rule the window was scored against. The factor breakdown restates
     /// the user's OWN thresholds (§0.5.4) — without it the sheet could only
     /// show arithmetic, not the rule that produced it.
-    let rule: WindowRule
+    var rule: WindowRule
     let curve: [CurvePoint]
     /// The two published extremes bracketing the window. §5.4 teaching moment:
     /// the curve always shows them labelled, so the user can see the derivation
@@ -62,6 +62,10 @@ final class SpotDetailViewModel {
     /// instead of silently showing a different one.
     var linkedWindowHasPassed = false
 
+    /// The window the screen was opened for, until one is on it.
+    private var focusWindow: UUID?
+    private var latestFetch = 0
+
     private let spots: any SpotRepository
     private let windows: any WindowRepository
     private let rules: any RuleRepository
@@ -93,14 +97,55 @@ final class SpotDetailViewModel {
     func load(spotId: UUID, focusWindow windowId: UUID?) async {
         guard state == .idle else { return }
         state = .loading
+        self.focusWindow = windowId
+        await fetch(spotId: spotId)
+    }
 
+    /// Re-reads the window on screen after it was armed, disarmed or rescored.
+    /// Quiet: no skeleton, the scrub stays where it was, and a failure leaves
+    /// what is already shown.
+    func refresh(spotId: UUID) async {
+        guard state != .idle else { return }
+        await fetch(spotId: spotId)
+    }
+
+    private func fetch(spotId: UUID) async {
+        latestFetch += 1
+        let fetch = latestFetch
+        let shown = state.value?.window.id
+
+        // The store first: whether the window is armed must not wait for NOAA
+        // or the forecast, nor be lost when they fail.
+        if var content = state.value, let window = try? await liveWindow(content.window.id) {
+            content.window = window
+            content.rule = (try? await rules.rule(forSpot: spotId)) ?? content.rule
+            guard fetch == latestFetch else { return }
+            state = .loaded(content)
+        }
+
+        let outcome = await content(spotId: spotId, windowId: shown ?? focusWindow)
+        // A later change is already being read. Its answer is the newer one.
+        guard fetch == latestFetch else { return }
+
+        switch outcome {
+        case .error where state != .loading:
+            return
+        case .loaded(let content) where shown != nil && content.window.id != shown:
+            // Another window, so another chart: the old instant may be off it.
+            scrubbedAt = nil
+        default:
+            break
+        }
+        state = outcome
+    }
+
+    private func content(spotId: UUID, windowId: UUID?) async -> ViewState<SpotDetailContent> {
         do {
             let spot = try await spots.fetch(id: spotId)
             let station = try await station(for: spot)
 
             guard let window = try await resolveWindow(windowId, spotId: spotId) else {
-                state = .empty
-                return
+                return .empty
             }
 
             // §12h either side, so the curve shows the window in context rather
@@ -119,9 +164,9 @@ final class SpotDetailViewModel {
                     start: min(window.forecastSpan.start, extremes.first?.timestamp ?? .distantFuture),
                     end: max(window.forecastSpan.end, extremes.last?.timestamp ?? .distantPast)
                 )
-            )) ?? []
+            )) ?? (state.value?.window.id == window.id ? state.value?.samples : nil) ?? []
 
-            state = .loaded(
+            return .loaded(
                 SpotDetailContent(
                     spot: spot, station: station, window: window,
                     rule: (try? await rules.rule(forSpot: spotId)) ?? RulePresets.fallback,
@@ -131,9 +176,9 @@ final class SpotDetailViewModel {
                 )
             )
         } catch let error as AppError {
-            state = .error(error)
+            return .error(error)
         } catch {
-            state = .error(.validationFailed(field: "spotDetail", reason: "\(error)"))
+            return .error(.validationFailed(field: "spotDetail", reason: "\(error)"))
         }
     }
 
@@ -141,17 +186,22 @@ final class SpotDetailViewModel {
     /// one. AC11's expired case still lands HERE — the flag is what tells the
     /// user why they are looking at a different window than the one they tapped.
     private func resolveWindow(_ windowId: UUID?, spotId: UUID) async throws -> TideWindow? {
-        if let windowId, let window = try await windows.window(id: windowId) {
-            return window
-        }
+        if let windowId, let window = try await liveWindow(windowId) { return window }
         // No focused window — reached from the Spots list, or the linked window
         // is gone. Fall back to the NEXT window that has not ended, which is
         // also AC11's "scrolled to the next window" behaviour. Returning nil
         // here rendered the empty state on the most ordinary path into this
         // screen, which the first capture showed plainly.
-        let all = try await windows.windows(forSpot: spotId)
+        let all = try await windows.windows(forSpot: spotId).filter { $0.status != .voided }
         let now = clock.now
         return all.first { $0.endAt > now } ?? all.last
+    }
+
+    /// A voided window is kept only as a record. The tide it was made from is no
+    /// longer there, so it is not one to show or to arm.
+    private func liveWindow(_ id: UUID) async throws -> TideWindow? {
+        guard let window = try await windows.window(id: id), window.status != .voided else { return nil }
+        return window
     }
 
     private func station(for spot: Spot) async throws -> Station? {
