@@ -23,6 +23,11 @@ final class PaywallViewModel {
     private(set) var didPurchase = false
     private(set) var purchaseError: AppError?
 
+    /// What the paywall shows under the button. Separate from `purchaseError`
+    /// because "nothing to restore" and "restore failed" are not failed
+    /// purchases and must not read like one.
+    private(set) var purchaseMessage: String?
+
     /// AC1. The paywall always names the feature that triggered it.
     let context: PaywallContext
 
@@ -89,6 +94,7 @@ final class PaywallViewModel {
         defer { isPurchasing = false }
 
         purchaseError = nil
+        purchaseMessage = nil
         do {
             switch try await purchases.purchase(plan) {
             case .purchased:
@@ -108,6 +114,7 @@ final class PaywallViewModel {
         } catch {
             purchaseError = .purchaseFailed(underlying: "\(error)")
         }
+        purchaseMessage = purchaseError?.errorDescription
     }
 
     /// AC3.
@@ -116,21 +123,25 @@ final class PaywallViewModel {
         isPurchasing = true
         defer { isPurchasing = false }
 
+        purchaseError = nil
+        purchaseMessage = nil
         do {
             let entitlement = try await purchases.restore()
-            entitlements.apply(entitlement)
+            await entitlements.apply(entitlement)
             didPurchase = entitlement == .pro
             if entitlement == .free {
                 // Restoring with nothing to restore is not an error, but it
                 // must SAY so — a silent no-op leaves the user tapping again.
-                purchaseError = .purchaseFailed(
-                    underlying: String(localized: "paywall.restore.none")
-                )
+                let message = String(localized: "paywall.restore.none")
+                purchaseError = .purchaseFailed(underlying: message)
+                purchaseMessage = message
             }
         } catch let error as AppError {
             purchaseError = error
+            purchaseMessage = String(localized: "settings.restore.failed")
         } catch {
             purchaseError = .purchaseFailed(underlying: "\(error)")
+            purchaseMessage = String(localized: "settings.restore.failed")
         }
     }
 

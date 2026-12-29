@@ -43,18 +43,29 @@ final class EntitlementStore {
     /// Called at launch and after any purchase or restore.
     func refresh() async {
         // R-4.1.1 allows a 24-hour cache. After a PURCHASE that cache is
-        // exactly wrong, so it is dropped first — otherwise the user who just
-        // paid keeps seeing the paywall for up to a day.
-        if let cached = service as? StoreKitEntitlementService {
-            await cached.invalidate()
-        }
-        current = await service.current()
+        // exactly wrong, so it is bypassed — otherwise the user who just paid
+        // keeps seeing the paywall for up to a day.
+        current = await service.refreshed()
         hasResolved = true
+    }
+
+    /// Resolves once at launch, then follows every transaction that happens
+    /// outside a `purchase()` call: an approved Ask to Buy, a renewal, a
+    /// refund, a purchase on another device. Runs until its task is cancelled.
+    func observe(_ purchases: any PurchaseService) async {
+        await refresh()
+        for await _ in purchases.transactionUpdates() {
+            await refresh()
+        }
     }
 
     /// Purchases and restores land here so every screen observing this store
     /// updates together — which is the whole point of there being one.
-    func apply(_ entitlement: Entitlement) {
+    ///
+    /// Recorded in the service too: Arm and Add Spot ask the SERVICE, so
+    /// updating only this copy leaves them on the old cached answer.
+    func apply(_ entitlement: Entitlement) async {
+        await service.record(entitlement)
         current = entitlement
         hasResolved = true
     }

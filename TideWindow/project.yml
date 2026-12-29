@@ -162,6 +162,10 @@ targets:
     platform: iOS
     sources:
       - path: TideWindowTests
+      # SKTestSession loads it from the test bundle. Never add it to the app
+      # target: test products do not belong in a shipped binary.
+      - path: StoreKitConfig/TideWindow.storekit
+        buildPhase: resources
     dependencies:
       - target: TideWindow
     settings:
@@ -213,5 +217,8 @@ schemes:
           parallelizable: false
     run:
       config: Debug
+      # Local products for running from Xcode. Only the scheme refers to it, so
+      # an archive talks to the real App Store.
+      storeKitConfiguration: StoreKitConfig/TideWindow.storekit
     archive:
       config: Release

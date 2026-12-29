@@ -42,7 +42,12 @@ actor StoreKitEntitlementService: EntitlementService {
 
     func current() async -> Entitlement {
         if let cached = await freshCachedValue() { return cached }
+        return await refreshed()
+    }
 
+    /// The cache is overwritten only once StoreKit has answered. Clearing it
+    /// first would lose the value AC2 needs when the answer never comes.
+    func refreshed() async -> Entitlement {
         guard let resolved = await resolve() else {
             // AC2: StoreKit unreachable. Honour the last cached value at ANY
             // age — a stale Pro is right far more often than a wrong `.free`,
@@ -50,14 +55,12 @@ actor StoreKitEntitlementService: EntitlementService {
             return await store.read()?.entitlement ?? .free
         }
 
-        await store.write(resolved, at: clock.now)
+        await record(resolved)
         return resolved
     }
 
-    /// Called after a purchase or restore so the UI does not wait out the
-    /// 24-hour window to notice the user just paid.
-    func invalidate() async {
-        await store.clear()
+    func record(_ entitlement: Entitlement) async {
+        await store.write(entitlement, at: clock.now)
     }
 
     private func freshCachedValue() async -> Entitlement? {
@@ -76,7 +79,6 @@ actor StoreKitEntitlementService: EntitlementService {
 protocol EntitlementCache: Sendable {
     func read() async -> (entitlement: Entitlement, checkedAt: Date)?
     func write(_ entitlement: Entitlement, at date: Date) async
-    func clear() async
 }
 
 struct KeychainEntitlementCache: EntitlementCache {
@@ -97,11 +99,6 @@ struct KeychainEntitlementCache: EntitlementCache {
             String(date.timeIntervalSince1970), for: .entitlementCheckedAt
         )
     }
-
-    func clear() async {
-        await keychain.delete(for: .cachedEntitlement)
-        await keychain.delete(for: .entitlementCheckedAt)
-    }
 }
 
 /// In-memory, for tests and previews.
@@ -116,5 +113,4 @@ actor InMemoryEntitlementCache: EntitlementCache {
     func write(_ entitlement: Entitlement, at date: Date) async {
         stored = (entitlement, date)
     }
-    func clear() async { stored = nil }
 }

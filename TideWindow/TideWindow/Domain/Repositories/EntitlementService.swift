@@ -18,6 +18,20 @@ protocol EntitlementService: Sendable {
     /// reached, the last cached entitlement stands; if none was ever cached,
     /// `.free` is the floor. Never blocks the UI on a network round-trip.
     func current() async -> Entitlement
+
+    /// Asks StoreKit now, ignoring the 24-hour cache. If it cannot be reached
+    /// the last cached value still stands, exactly as in `current()`.
+    func refreshed() async -> Entitlement
+
+    /// Stores an answer StoreKit has just given, e.g. after a restore. Without
+    /// it a restored subscriber keeps the cached `.free` for up to 24 hours.
+    func record(_ entitlement: Entitlement) async
+}
+
+/// Services without a cache have nothing to bypass and nothing to store.
+extension EntitlementService {
+    func refreshed() async -> Entitlement { await current() }
+    func record(_ entitlement: Entitlement) async {}
 }
 
 /// R-4.1.1 free-tier limit: 3 non-archived spots.

@@ -278,6 +278,7 @@ struct PaywallViewModelTests {
 
         #expect(viewModel.didPurchase == false)
         #expect(viewModel.purchaseError != nil)
+        #expect(viewModel.purchaseMessage == String(localized: "paywall.restore.none"))
     }
 
     // MARK: - Cancellation

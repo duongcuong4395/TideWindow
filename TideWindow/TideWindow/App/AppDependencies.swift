@@ -51,6 +51,9 @@ final class AppDependencies {
     let liveActivities: any LiveActivityCoordinating
     let notifications: any NotificationScheduling
 
+    /// No parameter may default to a mock. A forgotten argument then compiles,
+    /// and `live()` ships the mock: that is how every user became Pro (G1).
+    /// Anything without a real default has to be named at each call site.
     init(
         clock: any AppClock = SystemClock(),
         stationIndex: any StationIndex = BundledStationIndex(),
@@ -58,13 +61,13 @@ final class AppDependencies {
         ruleRepository: any RuleRepository,
         tidePredictions: (any TidePredictionRepository)? = nil,
         forecast: any ForecastRepository = MetNoForecastRepository(),
-        outcomes: any OutcomeRepository = MockOutcomeRepository(),
-        windows: any WindowRepository = MockWindowRepository(),
+        outcomes: any OutcomeRepository,
+        windows: any WindowRepository,
         accessPoints: any AccessPointRepository = OverpassAccessPointRepository(),
         liveActivities: any LiveActivityCoordinating = LiveActivityCoordinator(),
         notifications: any NotificationScheduling = UserNotificationScheduler(),
-        entitlement: any EntitlementService = MockEntitlementService(entitlement: .pro),
-        purchases: any PurchaseService = MockPurchaseService(),
+        entitlement: any EntitlementService,
+        purchases: any PurchaseService,
         placeSearch: any PlaceSearchService = MapKitPlaceSearchService()
     ) {
         self.clock = clock
@@ -175,14 +178,27 @@ final class AppDependencies {
                 spotRepository: SwiftDataSpotRepository(modelContainer: container),
                 ruleRepository: SwiftDataRuleRepository(modelContainer: container),
                 outcomes: SwiftDataOutcomeRepository(modelContainer: container),
-                windows: SwiftDataWindowRepository(modelContainer: container)
+                windows: SwiftDataWindowRepository(modelContainer: container),
+                entitlement: StoreKitEntitlementService(),
+                purchases: StoreKitPurchaseService()
             )
         } catch {
             AppLogger.data.error("Persistent store unavailable; running in memory this session")
-            return AppDependencies(
-                spotRepository: MockSpotRepository(), ruleRepository: MockRuleRepository()
-            )
+            return inMemoryFallback()
         }
+    }
+
+    /// Only the STORAGE is in memory. Purchases stay real: a broken database
+    /// must neither unlock Pro nor take it away from a subscriber.
+    static func inMemoryFallback() -> AppDependencies {
+        AppDependencies(
+            spotRepository: MockSpotRepository(),
+            ruleRepository: MockRuleRepository(),
+            outcomes: MockOutcomeRepository(),
+            windows: MockWindowRepository(),
+            entitlement: StoreKitEntitlementService(),
+            purchases: StoreKitPurchaseService()
+        )
     }
 
     #if DEBUG
@@ -206,6 +222,7 @@ final class AppDependencies {
             forecast: MockForecastRepository(
                 samples: MockForecastRepository.calmDay(from: instant, hours: 48)
             ),
+            outcomes: MockOutcomeRepository(),
             windows: MockWindowRepository(
                 windows: FixtureData.windows(for: spots, from: instant)
             ),
@@ -213,7 +230,9 @@ final class AppDependencies {
                 points: FixtureData.accessPoints(for: spots, from: instant)
             ),
             liveActivities: MockLiveActivityCoordinator(),
-            notifications: MockNotificationScheduler(authorized: true)
+            notifications: MockNotificationScheduler(authorized: true),
+            entitlement: MockEntitlementService(entitlement: .pro),
+            purchases: MockPurchaseService()
         )
     }
     #endif
@@ -232,9 +251,13 @@ final class AppDependencies {
             ruleRepository: MockRuleRepository(),
             tidePredictions: MockTidePredictionRepository(),
             forecast: MockForecastRepository(),
+            outcomes: MockOutcomeRepository(),
+            windows: MockWindowRepository(),
             accessPoints: MockAccessPointRepository(),
             liveActivities: MockLiveActivityCoordinator(),
-            notifications: MockNotificationScheduler()
+            notifications: MockNotificationScheduler(),
+            entitlement: MockEntitlementService(entitlement: .pro),
+            purchases: MockPurchaseService()
         )
     }
 }

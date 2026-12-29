@@ -125,7 +125,7 @@ struct SettingsView: View {
         defer { isRestoring = false }
         do {
             let result = try await deps.purchases.restore()
-            deps.entitlements.apply(result)
+            await deps.entitlements.apply(result)
             restoreMessage = result == .pro
                 ? String(localized: "settings.restore.success")
                 : String(localized: "paywall.restore.none")

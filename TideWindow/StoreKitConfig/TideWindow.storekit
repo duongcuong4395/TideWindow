@@ -1,0 +1,74 @@
+{
+  "identifier": "7D1C4A52",
+  "nonRenewingSubscriptions": [],
+  "products": [],
+  "settings": {
+    "_locale": "en_US",
+    "_storefront": "USA"
+  },
+  "subscriptionGroups": [
+    {
+      "id": "21600001",
+      "localizations": [],
+      "name": "TideWindow Pro",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "39.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "6C0B1001",
+          "introductoryOffer": {
+            "internalID": "6C0B2001",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P1W"
+          },
+          "localizations": [
+            {
+              "description": "Unlimited spots, custom rules and the Lock Screen countdown.",
+              "displayName": "TideWindow Pro Annual",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.CuongDD.TideWindow.pro.annual",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "TideWindow Pro Annual",
+          "subscriptionGroupID": "21600001",
+          "type": "RecurringSubscription"
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "4.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "6C0B1002",
+          "introductoryOffer": {
+            "internalID": "6C0B2002",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P1W"
+          },
+          "localizations": [
+            {
+              "description": "Unlimited spots, custom rules and the Lock Screen countdown.",
+              "displayName": "TideWindow Pro Monthly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.CuongDD.TideWindow.pro.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "TideWindow Pro Monthly",
+          "subscriptionGroupID": "21600001",
+          "type": "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

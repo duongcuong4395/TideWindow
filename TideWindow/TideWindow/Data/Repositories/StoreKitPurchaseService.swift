@@ -72,6 +72,22 @@ actor StoreKitPurchaseService: PurchaseService {
         return await Self.currentEntitlement()
     }
 
+    nonisolated func transactionUpdates() -> AsyncStream<Void> {
+        AsyncStream { continuation in
+            let task = Task {
+                for await result in Transaction.updates {
+                    // Same rule as `purchase(_:)`: unverified grants nothing.
+                    guard case .verified(let transaction) = result else { continue }
+                    // Unfinished transactions are delivered again every launch.
+                    await transaction.finish()
+                    continuation.yield()
+                }
+                continuation.finish()
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
+    }
+
     /// The single source of truth for "is this user Pro right now", read from
     /// StoreKit's own verified entitlements.
     static func currentEntitlement() async -> Entitlement {

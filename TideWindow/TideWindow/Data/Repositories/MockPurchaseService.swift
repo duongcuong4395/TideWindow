@@ -23,9 +23,17 @@ actor MockPurchaseService: PurchaseService {
     private var gate: CheckedContinuation<Void, Never>?
     private var isGated = false
 
+    private let updates = AsyncStream.makeStream(of: Void.self)
+
     init(plans: [SubscriptionPlan] = MockPurchaseService.defaultPlans) {
         self.plansToReturn = plans
     }
+
+    nonisolated func transactionUpdates() -> AsyncStream<Void> { updates.stream }
+
+    /// Stands in for a transaction that arrives from outside the app.
+    nonisolated func sendTransactionUpdate() { updates.continuation.yield() }
+    nonisolated func finishTransactionUpdates() { updates.continuation.finish() }
 
     static let defaultPlans: [SubscriptionPlan] = [
         SubscriptionPlan(

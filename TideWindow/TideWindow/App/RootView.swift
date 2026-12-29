@@ -115,6 +115,8 @@ struct RootView: View {
             notificationDelegate.onResolution = { resolution in apply(resolution) }
             UNUserNotificationCenter.current().delegate = notificationDelegate
         }
+        // Its own task: this one listens for as long as the app is on screen.
+        .task { await dependencies.entitlements.observe(dependencies.purchases) }
         // TASK_5.3. The app observed `scenePhase` nowhere at all.
         .onChange(of: scenePhase) { _, phase in
             switch phase {

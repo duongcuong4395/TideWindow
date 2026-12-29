@@ -81,8 +81,11 @@ struct PaywallView: View {
             // load. A subscriber reinstalling on a flaky connection is exactly
             // the person who needs it, and hiding it behind a successful
             // product fetch is hiding it when it matters most.
-            restoreButton
-                .padding(Spacing.l)
+            VStack(spacing: Spacing.s) {
+                purchaseMessage
+                restoreButton
+            }
+            .padding(Spacing.l)
         }
     }
 
@@ -117,6 +120,7 @@ struct PaywallView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(alignment: .leading, spacing: Spacing.s) {
                 terms
+                purchaseMessage
                 cta
                 restoreButton
             }
@@ -244,6 +248,17 @@ struct PaywallView: View {
         (viewModel?.selected?.hasIntroductoryOffer ?? false)
             ? String(localized: "paywall.cta.trial")
             : String(localized: "paywall.cta.subscribe")
+    }
+
+    /// Pinned with the button that caused it, so it is on screen at every size.
+    @ViewBuilder
+    private var purchaseMessage: some View {
+        if let message = viewModel?.purchaseMessage {
+            Text(verbatim: message)
+                .font(AppFonts.footnote)
+                .foregroundStyle(AppColors.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     private var restoreButton: some View {

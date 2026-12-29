@@ -43,4 +43,8 @@ protocol PurchaseService: Sendable {
     func purchase(_ plan: SubscriptionPlan) async throws -> PurchaseOutcome
     /// AC3. Returns the entitlement in force afterwards.
     func restore() async throws -> Entitlement
+    /// One element for each verified transaction that arrives outside
+    /// `purchase(_:)`. It carries no value: the listener re-reads the
+    /// entitlement, so there is one place that decides who is Pro.
+    nonisolated func transactionUpdates() -> AsyncStream<Void>
 }

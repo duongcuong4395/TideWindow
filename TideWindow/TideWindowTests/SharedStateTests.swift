@@ -57,7 +57,7 @@ struct SharedStateTests {
         #expect(subject.isPro == false)
 
         // What the paywall does on a successful purchase.
-        subject.apply(.pro)
+        await subject.apply(.pro)
 
         // Every screen reads the SAME object, so there is nothing to propagate.
         #expect(subject.isPro)
@@ -88,7 +88,7 @@ struct SharedStateTests {
         #expect(viewModel.isEditable == false, "AC4: a free user cannot edit")
 
         // The purchase happens on a DIFFERENT screen, while this one is alive.
-        entitlements.apply(.pro)
+        await entitlements.apply(.pro)
 
         #expect(viewModel.isEditable, "the editor must unlock without reloading")
     }
