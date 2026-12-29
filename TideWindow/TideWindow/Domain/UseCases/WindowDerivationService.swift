@@ -73,7 +73,9 @@ struct WindowDerivationService: WindowDerivationServicing {
         try Task.checkCancellation()
 
         return derivation.derive(
-            extremes: extremes, rule: rule, spotId: spot.id, horizon: horizon
+            extremes: extremes, rule: rule, spotId: spot.id,
+            coordinate: Coordinate(latitude: spot.latitude, longitude: spot.longitude),
+            horizon: horizon
         )
     }
 }

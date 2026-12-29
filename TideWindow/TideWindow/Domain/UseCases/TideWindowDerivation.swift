@@ -18,6 +18,7 @@ protocol WindowDerivationUseCase: Sendable {
         extremes: [TideExtreme],
         rule: WindowRule,
         spotId: UUID,
+        coordinate: Coordinate,
         horizon: DateInterval
     ) -> [TideWindow]
 }
@@ -36,6 +37,7 @@ struct TideWindowDerivation: WindowDerivationUseCase {
         extremes: [TideExtreme],
         rule: WindowRule,
         spotId: UUID,
+        coordinate: Coordinate,
         horizon: DateInterval
     ) -> [TideWindow] {
         // Step 1: order ascending. The caller's order is not trusted — a
@@ -53,7 +55,8 @@ struct TideWindowDerivation: WindowDerivationUseCase {
         }
 
         return spans.compactMap { span in
-            window(for: span, extremes: sorted, rule: rule, spotId: spotId, horizon: horizon)
+            guard let span = lit(span, rule: rule, coordinate: coordinate) else { return nil }
+            return window(for: span, extremes: sorted, rule: rule, spotId: spotId, horizon: horizon)
         }
     }
 
@@ -83,6 +86,21 @@ struct TideWindowDerivation: WindowDerivationUseCase {
         }
 
         return spans
+    }
+
+    // MARK: - Dawn
+
+    /// A `.dawn` rule asks for the part of the tide span inside the dawn, so the
+    /// window IS that part. Emitting the whole span would tell the user to be
+    /// there hours before sunrise, and a span with no dawn in it would still
+    /// score up to 90 and lead a list that ranks by score.
+    private func lit(
+        _ span: DateInterval, rule: WindowRule, coordinate: Coordinate
+    ) -> DateInterval? {
+        guard rule.lightPreference == .dawn else { return span }
+        return SolarPosition.dawnOverlap(
+            of: span, latitude: coordinate.latitude, longitude: coordinate.longitude
+        )
     }
 
     // MARK: - Slack windows

@@ -33,7 +33,8 @@ struct FactorBreakdownView: View {
             VStack(alignment: .leading, spacing: Spacing.l) {
                 header
                 rows
-                if window.confidence == .tideOnly { partialNotice }
+                if window.confidence == .tideOnly { notice("factors.partial") }
+                if isCappedByWind { notice("factors.wind_cap") }
                 editRule
             }
             .padding(Spacing.l)
@@ -139,11 +140,19 @@ struct FactorBreakdownView: View {
         .accessibilityLabel("\(title), \(earned) of \(maximum) points. \(detail)")
     }
 
+    /// R-2.2.2: a score in the `.go` band that is not a `.go`, on data the app
+    /// trusts, can only be the wind cap.
+    private var isCappedByWind: Bool {
+        window.verdict == .marginal
+            && window.score >= ScoringUseCaseImpl.goThreshold
+            && (window.confidence == .full || window.confidence == .stale)
+    }
+
     /// R-2.2.3, EXPLAINED rather than merely flagged. A user who sees a capped
     /// score with no reason concludes the app is wrong; the sentence is what
     /// makes the cap read as caution rather than as a bug.
-    private var partialNotice: some View {
-        Text(String(localized: "factors.partial"))
+    private func notice(_ key: LocalizedStringResource) -> some View {
+        Text(key)
             .font(AppFonts.footnote)
             .foregroundStyle(AppColors.warning)
             .fixedSize(horizontal: false, vertical: true)
@@ -201,6 +210,7 @@ struct FactorBreakdownView: View {
         case .any:   return cloud
         case .day:   return "\(cloud) · daylight"
         case .night: return "\(cloud) · after dark"
+        case .dawn:  return "\(cloud) · first 3 h after sunrise"
         }
     }
 

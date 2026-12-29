@@ -18,6 +18,7 @@ struct TideWindowDerivationTests {
 
     private let sut = TideWindowDerivation()
     private let spotId = UUID()
+    private let coordinate = Coordinate(latitude: 37.8183, longitude: -122.5280)
     private let epoch = Date(timeIntervalSince1970: 1_786_000_000)
 
     private func extreme(_ minutesFromEpoch: Double, _ height: Double, _ kind: ExtremeKind) -> TideExtreme {
@@ -63,9 +64,9 @@ struct TideWindowDerivationTests {
     @Test("A segment ending on a high is rising; ending on a low is falling")
     func phaseComesFromTheSegmentEnd() {
         let rising = sut.derive(extremes: oneDay, rule: rule(.rising),
-                                spotId: spotId, horizon: wideHorizon)
+                                spotId: spotId, coordinate: coordinate, horizon: wideHorizon)
         let falling = sut.derive(extremes: oneDay, rule: rule(.falling),
-                                 spotId: spotId, horizon: wideHorizon)
+                                 spotId: spotId, coordinate: coordinate, horizon: wideHorizon)
 
         // low→high at 0–360 and 720–1080.
         #expect(rising.count == 2)
@@ -79,9 +80,9 @@ struct TideWindowDerivationTests {
     @Test("Extremes are sorted before use, so caller order cannot change the result")
     func inputOrderIsIrrelevant() {
         let forward = sut.derive(extremes: oneDay, rule: rule(.falling),
-                                 spotId: spotId, horizon: wideHorizon)
+                                 spotId: spotId, coordinate: coordinate, horizon: wideHorizon)
         let reversed = sut.derive(extremes: oneDay.reversed(), rule: rule(.falling),
-                                  spotId: spotId, horizon: wideHorizon)
+                                  spotId: spotId, coordinate: coordinate, horizon: wideHorizon)
 
         #expect(forward.map(\.startAt) == reversed.map(\.startAt))
     }
@@ -95,7 +96,7 @@ struct TideWindowDerivationTests {
     func fractionSlicesTheSegment() throws {
         let lastForty = rule(.falling, min: 0.6, max: 1.0)
         let windows = sut.derive(extremes: oneDay, rule: lastForty,
-                                 spotId: spotId, horizon: wideHorizon)
+                                 spotId: spotId, coordinate: coordinate, horizon: wideHorizon)
 
         let window = try #require(windows.first)
         // Falling segment runs 360→720 min, so the last 40% is 576→720.
@@ -113,14 +114,14 @@ struct TideWindowDerivationTests {
         // A falling segment lasting exactly 30 min, taken whole.
         let exact = [extreme(0, 1.8, .high), extreme(30, 0.2, .low)]
         let atLimit = sut.derive(extremes: exact, rule: rule(.falling),
-                                 spotId: spotId, horizon: wideHorizon)
+                                 spotId: spotId, coordinate: coordinate, horizon: wideHorizon)
         #expect(atLimit.count == 1, "1800s is inclusive")
         #expect(atLimit.first?.duration == 1800)
 
         // 29 min 59 s.
         let short = [extreme(0, 1.8, .high), extreme(29.9833333, 0.2, .low)]
         let below = sut.derive(extremes: short, rule: rule(.falling),
-                               spotId: spotId, horizon: wideHorizon)
+                               spotId: spotId, coordinate: coordinate, horizon: wideHorizon)
         #expect(below.isEmpty, "below 1800s emits nothing — and raises no error")
     }
 
@@ -134,7 +135,7 @@ struct TideWindowDerivationTests {
         // A narrow fraction that would matter if slack used it.
         let narrow = rule(.highSlack, min: 0.9, max: 1.0)
         let windows = sut.derive(extremes: oneDay, rule: narrow,
-                                 spotId: spotId, horizon: wideHorizon)
+                                 spotId: spotId, coordinate: coordinate, horizon: wideHorizon)
 
         #expect(windows.count == 2, "two highs in the day")
         let first = try #require(windows.first)
@@ -146,7 +147,7 @@ struct TideWindowDerivationTests {
     @Test("lowSlack selects lows, not highs")
     func lowSlackSelectsLows() throws {
         let windows = sut.derive(extremes: oneDay, rule: rule(.lowSlack),
-                                 spotId: spotId, horizon: wideHorizon)
+                                 spotId: spotId, coordinate: coordinate, horizon: wideHorizon)
         #expect(windows.count == 2)
         let first = try #require(windows.first)
         #expect(first.startAt == epoch.addingTimeInterval(-60 * 60))
@@ -165,7 +166,7 @@ struct TideWindowDerivationTests {
             extreme(60 * 26, 1.7, .high),
         ]
         let windows = sut.derive(extremes: withGap, rule: rule(.falling),
-                                 spotId: spotId, horizon: wideHorizon)
+                                 spotId: spotId, coordinate: coordinate, horizon: wideHorizon)
 
         #expect(windows.isEmpty, "the only falling segment straddles the gap")
     }
@@ -174,7 +175,7 @@ struct TideWindowDerivationTests {
     func sixteenHourGapIsInclusive() {
         let atLimit = [extreme(0, 1.8, .high), extreme(60 * 16, 0.2, .low)]
         let windows = sut.derive(extremes: atLimit, rule: rule(.falling),
-                                 spotId: spotId, horizon: wideHorizon)
+                                 spotId: spotId, coordinate: coordinate, horizon: wideHorizon)
         #expect(windows.count == 1)
     }
 
@@ -184,14 +185,14 @@ struct TideWindowDerivationTests {
     func horizonIsRespected() {
         let narrow = DateInterval(start: epoch, duration: 60 * 60)
         let windows = sut.derive(extremes: oneDay, rule: rule(.rising),
-                                 spotId: spotId, horizon: narrow)
+                                 spotId: spotId, coordinate: coordinate, horizon: narrow)
         #expect(windows.isEmpty)
     }
 
     @Test("Every emitted window satisfies R-2.1.1's post-conditions")
     func postConditionsHold() {
         let windows = sut.derive(extremes: oneDay, rule: rule(.rising),
-                                 spotId: spotId, horizon: wideHorizon)
+                                 spotId: spotId, coordinate: coordinate, horizon: wideHorizon)
 
         #expect(windows.isEmpty == false)
         for window in windows {
@@ -207,9 +208,9 @@ struct TideWindowDerivationTests {
     @Test("Fewer than two extremes yields nothing rather than crashing")
     func insufficientDataIsEmpty() {
         #expect(sut.derive(extremes: [], rule: rule(.rising),
-                           spotId: spotId, horizon: wideHorizon).isEmpty)
+                           spotId: spotId, coordinate: coordinate, horizon: wideHorizon).isEmpty)
         #expect(sut.derive(extremes: [extreme(0, 1.0, .high)], rule: rule(.rising),
-                           spotId: spotId, horizon: wideHorizon).isEmpty)
+                           spotId: spotId, coordinate: coordinate, horizon: wideHorizon).isEmpty)
     }
 }
 

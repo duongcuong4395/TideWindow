@@ -54,6 +54,12 @@ struct ScoringUseCaseImpl: ScoringUseCase {
     static let goThreshold = 70
     static let marginalThreshold = 40
 
+    /// R-2.2.2. Below this the verdict is capped at `.marginal`: the gust is
+    /// more than halfway from the comfort limit to the cutoff. Wind is only 30
+    /// of 100 points, so without the cap a perfect tide stays above 70 right up
+    /// to the cutoff and the verdict jumps from `.go` straight to `.skip`.
+    static let goSpeedFactor = 0.5
+
     func score(
         window: TideWindow,
         rule: WindowRule,
@@ -62,6 +68,8 @@ struct ScoringUseCaseImpl: ScoringUseCase {
         now: Date
     ) -> ScoredResult {
         let tide = tideFactor(midHeight: window.midHeightMeters, rule: rule)
+        let outsideDawn = rule.lightPreference == .dawn
+            && isLit(window: window, rule: rule, coordinate: coordinate) == false
 
         let overlapping = samples.filter {
             $0.validAt >= window.startAt && $0.validAt <= window.endAt
@@ -78,7 +86,8 @@ struct ScoringUseCaseImpl: ScoringUseCase {
                 score: partial,
                 // Capped at .marginal because a tide-only score can never reach
                 // 50, and the .go band starts at 70.
-                verdict: verdict(for: partial, speedFactor: 1, confidence: .tideOnly),
+                verdict: outsideDawn
+                    ? .skip : verdict(for: partial, speedFactor: 1, confidence: .tideOnly),
                 confidence: .tideOnly,
                 tideFactor: tide, windFactor: 0, conditionFactor: 0
             )
@@ -102,7 +111,8 @@ struct ScoringUseCaseImpl: ScoringUseCase {
 
         return ScoredResult(
             score: clamped,
-            verdict: verdict(for: clamped, speedFactor: speed, confidence: confidence),
+            verdict: outsideDawn
+                ? .skip : verdict(for: clamped, speedFactor: speed, confidence: confidence),
             confidence: confidence,
             tideFactor: tide, windFactor: wind, conditionFactor: condition
         )
@@ -176,22 +186,32 @@ struct ScoringUseCaseImpl: ScoringUseCase {
             .reduce(0, +) / Double(samples.count)
         let cloudOK = meanCloud <= rule.cloudMaxPercent
 
-        let lightOK: Bool
-        switch rule.lightPreference {
-        case .any:
-            lightOK = true
-        case .day, .night:
-            let interval = DateInterval(start: window.startAt, end: window.endAt)
-            let daylight = SolarPosition.daylightFraction(
-                of: interval, latitude: coordinate.latitude, longitude: coordinate.longitude
-            )
-            let wanted = rule.lightPreference == .day ? daylight : 1 - daylight
-            lightOK = wanted >= 0.5
-        }
+        let lightOK = isLit(window: window, rule: rule, coordinate: coordinate)
 
         if cloudOK && lightOK { return 1.0 }
         if cloudOK || lightOK { return 0.5 }
         return 0.0
+    }
+
+    /// At least half the window falls in the light the rule asks for.
+    private func isLit(window: TideWindow, rule: WindowRule, coordinate: Coordinate) -> Bool {
+        let interval = DateInterval(start: window.startAt, end: window.endAt)
+        let latitude = coordinate.latitude, longitude = coordinate.longitude
+
+        switch rule.lightPreference {
+        case .any:
+            return true
+        case .day, .night:
+            let daylight = SolarPosition.daylightFraction(
+                of: interval, latitude: latitude, longitude: longitude
+            )
+            return (rule.lightPreference == .day ? daylight : 1 - daylight) >= 0.5
+        case .dawn:
+            let dawn = SolarPosition.dawnOverlap(
+                of: interval, latitude: latitude, longitude: longitude
+            )
+            return (dawn?.duration ?? 0) >= interval.duration / 2
+        }
     }
 
     // MARK: - Verdict
@@ -204,7 +224,11 @@ struct ScoringUseCaseImpl: ScoringUseCase {
         if speedFactor == 0 { return .skip }
 
         let banded: Verdict
-        if score >= Self.goThreshold { banded = .go }
+        // The tolerance keeps a gust exactly at the halfway point a `.go`:
+        // converting m/s to knots can leave 0.5 a hair short.
+        if score >= Self.goThreshold {
+            banded = speedFactor < Self.goSpeedFactor - 1e-9 ? .marginal : .go
+        }
         else if score >= Self.marginalThreshold { banded = .marginal }
         else { banded = .skip }
 

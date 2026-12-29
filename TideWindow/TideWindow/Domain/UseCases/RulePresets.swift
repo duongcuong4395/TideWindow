@@ -14,8 +14,8 @@
 //  user-facing copy in `Localizable.xcstrings` states a threshold, THAT is the
 //  contract and the value below matches it exactly — a preset that scores
 //  differently from what its own description says is the app lying to the user
-//  about a decision they are making. Values the copy does not state are marked
-//  INVENTED below and are logged for PO sign-off in known-issues.md.
+//  about a decision they are making. The PO reviewed all three presets on
+//  2026-12-28; none has been tested in the field yet.
 //
 
 import Foundation
@@ -36,7 +36,8 @@ enum RulePresets {
         }
     }
 
-    /// "Falling tide, final 40% · gust under 12 kt, never above 20"
+    /// "Falling tide, final 40% · gust under 12 kt, no Go above 16,
+    /// never above 20"
     ///
     /// Every number here is stated in the copy. `stageFractionMin` 0.6 IS
     /// "final 40%" — the fraction runs from the start of the falling segment.
@@ -55,13 +56,11 @@ enum RulePresets {
         )
     }
 
-    /// "Low slack, height at or below 0.0 m MLLW · gust under 15 kt"
+    /// "Low slack, height at or below 0.0 m MLLW · gust under 15 kt, no Go
+    /// above 20, never above 25"
     ///
-    /// The 25 kt cutoff is INVENTED — the copy states a comfort limit and no
-    /// hard cutoff, but `gustCutoffKnots` must exceed comfort and R-2.2.2 makes
-    /// it a hard `.skip` override, so it can never be left unset. The copy has
-    /// been amended to state it rather than let a threshold that forces `.skip`
-    /// stay invisible.
+    /// The 25 kt cutoff was invented by the implementation and approved by the
+    /// PO on 2026-12-28.
     static func deepMinusTide(id: UUID = UUID()) -> WindowRule {
         WindowRule(
             id: id,
@@ -79,25 +78,26 @@ enum RulePresets {
         )
     }
 
-    /// "Daylight only · gust under 8 kt, never above 14 · cloud under 40%"
+    /// "Rising tide, middle half · first 3 h after sunrise · gust under 8 kt,
+    /// no Go above 11, never above 14 · cloud under 40%"
     ///
-    /// The `.highSlack` phase is INVENTED. "Glass-off" names a wind and light
-    /// condition, not a tide stage, and the copy states no phase — but every
-    /// `WindowRule` must choose one, because R-2.1.1 derives candidate spans
-    /// from the phase. Slack water is the defensible reading of glass-off, and
-    /// high slack keeps the water deep enough to be usable at most spots. This
-    /// is the preset most in need of PO confirmation.
+    /// Approved by the PO on 2026-12-28, replacing high slack in daylight. The
+    /// name says dawn, so the light is a requirement. "Glass-off" names a wind
+    /// condition and no tide stage; mid-rise was chosen because surf is commonly
+    /// described as better while the water is moving than at either extreme.
+    /// Rising over falling, and the three hours, are judgement calls with no
+    /// field data behind them yet.
     static func dawnGlassOff(id: UUID = UUID()) -> WindowRule {
         WindowRule(
             id: id,
             name: String(localized: "preset.dawn_glass_off.title"),
             presetKey: "dawn_glass_off",
-            stagePhase: .highSlack,
-            stageFractionMin: 0.0, stageFractionMax: 1.0,
+            stagePhase: .rising,
+            stageFractionMin: 0.25, stageFractionMax: 0.75,
             heightMinMeters: nil, heightMaxMeters: nil,
             gustComfortKnots: 8, gustCutoffKnots: 14,
             preferredBearingDegrees: nil, bearingArcDegrees: 45,
-            cloudMaxPercent: 40, lightPreference: .day,
+            cloudMaxPercent: 40, lightPreference: .dawn,
             isCustom: false
         )
     }

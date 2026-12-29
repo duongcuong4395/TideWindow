@@ -49,6 +49,10 @@ enum StagePhase: String, Codable, CaseIterable, Sendable {
 
 enum LightPreference: String, Codable, CaseIterable, Sendable {
     case day, night, any
+    /// Sunrise to three hours after. Unlike the others this is a requirement,
+    /// not a preference: a window outside it is not merely worse, it is not
+    /// the window the user asked for.
+    case dawn
 
     /// Same §5.6 bridge as `StagePhase.localizedDescription`: the factor
     /// breakdown and the rule editor both say "daylight", never "day".
@@ -57,6 +61,7 @@ enum LightPreference: String, Codable, CaseIterable, Sendable {
         case .day:   return String(localized: "light.day")
         case .night: return String(localized: "light.night")
         case .any:   return String(localized: "light.any")
+        case .dawn:  return String(localized: "light.dawn")
         }
     }
 }

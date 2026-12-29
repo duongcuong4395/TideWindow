@@ -22,6 +22,13 @@ enum SolarPosition {
     /// Civil twilight, the −6° elevation crossing.
     static let civilTwilightAngle = -6.0
 
+    /// Sunrise itself: the upper limb on the horizon, with refraction.
+    static let sunriseAngle = -0.833
+
+    /// How long `LightPreference.dawn` lasts after sunrise. An assumption, not
+    /// a sourced figure — see `RulePresets.dawnGlassOff`.
+    static let dawnDuration: TimeInterval = 3 * 3600
+
     /// The daylight interval for `date` at a coordinate, civil-twilight to
     /// civil-twilight.
     ///
@@ -65,6 +72,26 @@ enum SolarPosition {
         return min(1, overlap / interval.duration)
     }
 
+    /// The part of `interval` inside sunrise + 3 h, or nil when there is none —
+    /// including polar conditions, where there is no sunrise to measure from.
+    static func dawnOverlap(
+        of interval: DateInterval, latitude: Double, longitude: Double
+    ) -> DateInterval? {
+        // Three probes for the same reason as `daylightFraction`.
+        [-1.0, 0.0, 1.0]
+            .compactMap { offset -> DateInterval? in
+                let probe = interval.start.addingTimeInterval(offset * 86_400)
+                guard let sunrise = crossing(
+                    day: julianDay(for: probe), latitude: latitude, longitude: longitude,
+                    rising: true, angle: sunriseAngle
+                ) else { return nil }
+                return interval.intersection(
+                    with: DateInterval(start: sunrise, duration: dawnDuration)
+                )
+            }
+            .max { $0.duration < $1.duration }
+    }
+
     // MARK: - NOAA solar equations
 
     private static func julianDay(for date: Date) -> Double {
@@ -73,7 +100,8 @@ enum SolarPosition {
     }
 
     private static func crossing(
-        day: Double, latitude: Double, longitude: Double, rising: Bool
+        day: Double, latitude: Double, longitude: Double, rising: Bool,
+        angle: Double = civilTwilightAngle
     ) -> Date? {
         // Julian century from J2000.
         let n = (day - 2_451_545.0 + 0.0008).rounded(.down)
@@ -96,7 +124,7 @@ enum SolarPosition {
 
         // Hour angle at the target elevation.
         let phi = latitude * .pi / 180
-        let target = civilTwilightAngle * .pi / 180
+        let target = angle * .pi / 180
         let numerator = sin(target) - sin(phi) * sin(declination)
         let denominator = cos(phi) * cos(declination)
 

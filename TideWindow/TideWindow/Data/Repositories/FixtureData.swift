@@ -60,7 +60,7 @@ enum FixtureData {
 
     /// Varied so the ranked list has a real spread to compare, and so the
     /// breakdown shows a partial row rather than three full marks.
-    static let windFactors: [Double] = [0.80, 0.55, 0.20, 0.05]
+    static let windFactors: [Double] = [0.80, 0.45, 0.20, 0.05]
 
     /// The scoring engine's own weights, so the fixture cannot drift from the
     /// arithmetic the app performs.
