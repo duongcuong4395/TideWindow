@@ -34,11 +34,17 @@ final class ArmWindowViewModel {
     /// this and the arm did not fail.
     private(set) var liveActivityNotice: AppError?
 
-    /// AC3: set when R-3.1.1's eight-hour cap moved the Activity's start later
-    /// than the user's lead time asked for. Carries the ACTUAL lead in minutes,
-    /// so the footnote can state what the user will really get rather than what
-    /// they configured.
-    private(set) var clampedLeadMinutes: Int?
+    /// AC3: set when the Activity does not start now but by itself later, so
+    /// that an empty Lock Screen is explained. Carries the ACTUAL lead in
+    /// minutes: R-3.1.1's eight-hour cap can make it shorter than the setting.
+    private(set) var scheduledLeadMinutes: Int?
+
+    /// Set when it is too early to start one and the system cannot be asked to
+    /// do it later. The user has to open the app again after this moment.
+    private(set) var activityWaitsUntil: Date?
+
+    /// Whether "the countdown is on your Lock Screen" is true.
+    private(set) var isCountdownShowing = false
 
     /// AC9: the armed window stopped deriving — a rule edit changed the spans it
     /// was computed from, so §9.2 voids it. The Activity is ended and the user
@@ -204,16 +210,8 @@ final class ArmWindowViewModel {
 
     /// The four side effects, in the order the ACs require.
     private func commitArm(_ window: TideWindow) async {
-        let activity = ArmWindowUseCase.activityWindow(
-            for: window, armLeadMinutes: leadMinutes, now: clock.now
-        )
         let name = await spotName(for: window.spotId) ?? ""
-
-        // AC3. Only when the cap actually bit — otherwise the footnote would
-        // restate the setting the user already chose, which is noise.
-        clampedLeadMinutes = activity.wasClampedByEightHourCap
-            ? ArmWindowUseCase.actualLeadMinutes(activity, window: window)
-            : nil
+        await describeActivity(for: nil)
 
         // 1. The STORE first. If the app dies after this, the window is armed
         //    and the next launch reconciles — whereas an Activity started
@@ -239,17 +237,88 @@ final class ArmWindowViewModel {
         }
 
         do {
-            try await activities.start(
-                windowId: window.id, spotName: name, activity: activity,
-                // FROZEN at arm time, and the datum travels with the height.
-                scoreAtArm: window.score, datum: await datum(forSpot: window.spotId)
-            )
+            try await startActivity(for: window)
         } catch let error as AppError {
             liveActivityNotice = error
         } catch {
             liveActivityNotice = .liveActivityUnavailable(reason: "request failed")
         }
+        await describeActivity(for: window)
         await updateActivity(for: window)
+    }
+
+    // MARK: - When the Live Activity starts
+
+    /// What the user is told about it, on arming and whenever they come back.
+    private func describeActivity(for armed: TideWindow?) async {
+        var lead: Int?, waitsUntil: Date?, isShowing = false
+        if let armed, armed.endAt > clock.now {
+            let activity = activityWindow(for: armed)
+            if await activities.isScheduled(windowId: armed.id) {
+                lead = ArmWindowUseCase.actualLeadMinutes(activity, window: armed)
+            } else if await activities.runningActivityWindowIds().contains(armed.id) {
+                isShowing = true
+            } else if await activities.areActivitiesEnabled, case .whenOpened(let after) = ArmWindowUseCase
+                .activityStart(activity, now: clock.now, canSchedule: activities.canSchedule) {
+                waitsUntil = after
+            }
+        }
+        scheduledLeadMinutes = lead
+        activityWaitsUntil = waitsUntil
+        isCountdownShowing = isShowing
+    }
+
+    private func activityWindow(for window: TideWindow) -> ActivityWindow {
+        ArmWindowUseCase.activityWindow(for: window, armLeadMinutes: leadMinutes, now: clock.now)
+    }
+
+    /// Starts it, has the system start it later, or does neither when it is too
+    /// early and the system cannot.
+    ///
+    /// Empty by default: the countdown must not wait for NOAA or the forecast.
+    private func startActivity(
+        for window: TideWindow, showing conditions: TideWindowActivityAttributes.ContentState = .init()
+    ) async throws {
+        let activity = activityWindow(for: window)
+        let start = ArmWindowUseCase.activityStart(activity, now: clock.now, canSchedule: activities.canSchedule)
+        let name = await spotName(for: window.spotId) ?? ""
+
+        let later: LaterStart?
+        switch start {
+        case .now:
+            later = nil
+        case .scheduled(let date):
+            later = LaterStart(at: date, alert: LeadNotificationContent.make(
+                spotName: name, spotId: window.spotId, window: window, fireAt: date
+            ))
+        case .whenOpened:
+            return
+        }
+        try await activities.start(
+            windowId: window.id, spotName: name, activity: activity,
+            // FROZEN at arm time, and the datum travels with the height.
+            scoreAtArm: window.score, datum: await datum(forSpot: window.spotId),
+            conditions: conditions, later: later
+        )
+    }
+
+    /// Not on the Lock Screen yet: it was too early for one, or they were
+    /// switched off. Starts it if it can be started now.
+    private func startMissingActivity(for window: TideWindow, running: [UUID]) async {
+        if running.contains(window.id) {
+            let start = ArmWindowUseCase.activityStart(
+                activityWindow(for: window), now: clock.now, canSchedule: activities.canSchedule
+            )
+            guard start == .now, await activities.isScheduled(windowId: window.id) else { return }
+        }
+        guard window.endAt > clock.now,
+              await activities.wasShown(windowId: window.id, now: clock.now) == false,
+              await activities.areActivitiesEnabled,
+              await entitlement.current() == .pro
+        else { return }
+        // A failure is not reported: the user did not ask for this just now, and
+        // it is tried again the next time the app is opened.
+        try? await startActivity(for: window)
     }
 
     // MARK: - What the Live Activity shows
@@ -285,12 +354,21 @@ final class ArmWindowViewModel {
                 fetchedAt: strongest.fetchedAt, isStale: false
             )
         }
+        let isScheduled = await activities.isScheduled(windowId: window.id)
         if let fetchedAt = next.wind?.fetchedAt {
-            next.wind?.isStale = clock.now.timeIntervalSince(fetchedAt) > ScoringUseCaseImpl.staleAfter
+            // As of the moment it is first seen.
+            let seenAt = isScheduled ? activityWindow(for: window).start : clock.now
+            next.wind?.isStale = seenAt.timeIntervalSince(fetchedAt) > ScoringUseCaseImpl.staleAfter
         }
 
         guard next != shown else { return }
-        await activities.update(windowId: window.id, conditions: next)
+        if isScheduled {
+            // The system takes no updates before the start, only a new request.
+            // One it refuses leaves the old one in place.
+            try? await startActivity(for: window, showing: next)
+        } else {
+            await activities.update(windowId: window.id, conditions: next)
+        }
     }
 
     // MARK: - The reminder
@@ -308,11 +386,20 @@ final class ArmWindowViewModel {
         )
     }
 
-    /// The lead time changed in Settings: the window already armed follows it.
-    ///
+    /// The lead time changed in Settings: the window already armed follows it,
+    /// and so does a Live Activity that has not started yet.
+    func leadTimeChanged() async {
+        await rescheduleReminder()
+        guard let armed = try? await windows.armedWindow(),
+              await activities.isScheduled(windowId: armed.id),
+              let shown = await activities.conditions(windowId: armed.id)
+        else { return }
+        try? await startActivity(for: armed, showing: shown)
+    }
+
     /// When the new time has passed there is nothing to move the reminder to,
     /// and it stays where it was. A late reminder is worth more than none.
-    func rescheduleReminder() async {
+    private func rescheduleReminder() async {
         guard await notifications.isAuthorized,
               let armed = try? await windows.armedWindow()
         else { return }
@@ -329,6 +416,7 @@ final class ArmWindowViewModel {
         await notifications.cancelLead()
         try? await windows.setStatus(.scored, forWindow: window.id)
         if armedWindowId == window.id { armedWindowId = nil }
+        await describeActivity(for: nil)
         onWindowsChanged()
     }
 
@@ -362,6 +450,7 @@ final class ArmWindowViewModel {
         await activities.end(windowId: windowId, immediately: true)
         await notifications.cancelLead()
         armedWindowId = nil
+        await describeActivity(for: nil)
         // Once it is over, its going is not news.
         guard window.endAt > clock.now else { return }
         invalidatedNotice = .dataInvalidated(reason: "predictions changed")
@@ -419,6 +508,10 @@ final class ArmWindowViewModel {
         }
 
         // The app is open, which is the only time it can push.
+        if let armed {
+            await startMissingActivity(for: armed, running: running)
+        }
+        await describeActivity(for: armed)
         if let armed { await updateActivity(for: armed) }
     }
 
@@ -442,10 +535,6 @@ final class ArmWindowViewModel {
 
     func dismissPrompt() {
         prompt = nil
-    }
-
-    func dismissClampNotice() {
-        clampedLeadMinutes = nil
     }
 
     func dismissLiveActivityNotice() {

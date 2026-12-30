@@ -99,6 +99,10 @@ targets:
         # E03-F02 §24.2: the widget renders from the SAME store the app writes,
         # so the store has to live somewhere both processes can open.
         CODE_SIGN_ENTITLEMENTS: TideWindow/App/TideWindow.entitlements
+        # The iOS 26 SDK says `ActivityStyle` exists since iOS 16.1. iOS 17.5
+        # does not have it, so a strong link makes the app crash at launch
+        # there. It is used only behind `#available(iOS 26, *)`.
+        OTHER_LDFLAGS: "$(inherited) -weak_framework ActivityKit"
     dependencies:
       # Embeds the extension in the app bundle. Without this the target builds
       # and the Live Activity is simply absent at runtime — the failure is

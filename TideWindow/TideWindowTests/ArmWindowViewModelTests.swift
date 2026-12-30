@@ -408,8 +408,8 @@ struct ArmRemainingACTests {
 
         await sut.arm(windowId: w.id)
 
-        #expect(sut.clampedLeadMinutes == 120, "8 h cap − 6 h window = 2 h, not the 3 h requested")
-        #expect(sut.clampedLeadMinutes != 180)
+        #expect(sut.scheduledLeadMinutes == 120, "8 h cap − 6 h window = 2 h, not the 3 h requested")
+        #expect(sut.scheduledLeadMinutes != 180)
     }
 
     @Test("An unclamped arm shows no footnote at all")
@@ -419,7 +419,7 @@ struct ArmRemainingACTests {
 
         await sut.arm(windowId: w.id)
 
-        #expect(sut.clampedLeadMinutes == nil, "restating the user's own setting is noise")
+        #expect(sut.scheduledLeadMinutes == nil, "restating the user's own setting is noise")
     }
 
     // MARK: - AC9

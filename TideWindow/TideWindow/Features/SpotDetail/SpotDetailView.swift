@@ -111,7 +111,10 @@ struct SpotDetailView: View {
             .padding(Spacing.m)
             .surfaceTier(.raised)
             if let notice = arm?.liveActivityNotice { liveActivityNotice(notice) }
-            if let lead = arm?.clampedLeadMinutes { clampFootnote(lead) }
+            if isArmed(loaded) {
+                if let lead = arm?.scheduledLeadMinutes { activityStartFootnote(lead) }
+                if let date = arm?.activityWaitsUntil { activityWaitsFootnote(date) }
+            }
             if arm?.invalidatedNotice != nil { invalidatedFootnote }
             // §15.4 says "pinned below the CURVE", and that is literal: directly
             // under the chart group, not floated to the bottom of the screen.
@@ -416,12 +419,26 @@ struct SpotDetailView: View {
     /// the window'". FIVE — the actual lead after R-3.1.1's eight-hour cap, not
     /// the three the user configured. Telling them the setting would be telling
     /// them they have less warning than they do.
-    private func clampFootnote(_ leadMinutes: Int) -> some View {
+    private func activityStartFootnote(_ leadMinutes: Int) -> some View {
         Text(
             String(
                 format: String(localized: "spot_detail.activity_start.format"),
                 Duration.seconds(leadMinutes * 60)
                     .formatted(.units(allowed: [.hours, .minutes], width: .wide))
+            )
+        )
+        .font(AppFonts.footnote)
+        .foregroundStyle(AppColors.textSecondary)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Before iOS 26, too early for one. An empty Lock Screen after arming would
+    /// otherwise look like a failure.
+    private func activityWaitsFootnote(_ date: Date) -> some View {
+        Text(
+            String(
+                format: String(localized: "spot_detail.activity_waits.format"),
+                date.formatted(.dateTime.weekday().day().month(.abbreviated).hour().minute())
             )
         )
         .font(AppFonts.footnote)
@@ -472,12 +489,18 @@ struct SpotDetailView: View {
             // §5.6: a one-time caption the first time a GO appears. It explains
             // what arming DOES, because there is no prior model for it. Once
             // armed, the explanation is spent — the countdown IS the model.
-            Text(String(localized: isArmed(loaded) ? "spot_detail.armed"
-                                                   : "spot_detail.arm.first_time"))
+            Text(armCaption(loaded))
                 .font(AppFonts.footnote)
                 .foregroundStyle(AppColors.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    private func armCaption(_ loaded: SpotDetailContent) -> String {
+        guard isArmed(loaded) else { return String(localized: "spot_detail.arm.first_time") }
+        // The countdown can be days away, switched off or swiped away.
+        return arm?.isCountdownShowing == true
+            ? String(localized: "spot_detail.armed") : String(localized: "spot_detail.armed.no_countdown")
     }
 
     /// The window's own persisted status, not the view model's in-memory copy:

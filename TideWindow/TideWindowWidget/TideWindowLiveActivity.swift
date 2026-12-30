@@ -97,13 +97,17 @@ private struct LockScreenView: View {
 // Nothing here is redrawn while the app is closed, not even a `TimelineView`.
 // The system ticks only `Text` and `ProgressView` made from a time interval, so
 // both must read correctly at any moment until the app is next opened.
+//
+// The one exception is the stale date, which the app sets to the opening. The
+// system then switches to a second drawing, made in advance with `isStale` true.
 
-/// To the opening, then to the end. Left alone it rests at 0:00 once open.
+/// To the opening, then to the end.
 private struct NextCountdown: View {
     let context: ActivityViewContext<TideWindowActivityAttributes>
 
     var body: some View {
-        let isOpen = context.attributes.windowStart <= .now
+        // `.now` is when this was drawn, not when it is seen.
+        let isOpen = context.isStale || context.attributes.windowStart <= .now
         Text(
             timerInterval: .distantPast...(isOpen ? context.attributes.windowEnd : context.attributes.windowStart),
             countsDown: true

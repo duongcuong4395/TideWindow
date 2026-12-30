@@ -104,7 +104,7 @@ final class AppDependencies {
         reminderUpdate = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(300))
             guard Task.isCancelled == false else { return }
-            await self?.makeArmWindowViewModel().rescheduleReminder()
+            await self?.makeArmWindowViewModel().leadTimeChanged()
         }
     }
 

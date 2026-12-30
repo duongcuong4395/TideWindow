@@ -2813,6 +2813,18 @@
         }
       }
     },
+    "spot_detail.activity_waits.format": {
+      "comment": "Before iOS 26 only. A date and time: 8 hours before the window ends.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Lock Screen countdown can't start this early. Open TideWindow after %@ to start it."
+          }
+        }
+      }
+    },
     "spot_detail.arm": {
       "extractionState": "manual",
       "localizations": {
@@ -2844,6 +2856,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Armed. The countdown is on your Lock Screen."
+          }
+        }
+      }
+    },
+    "spot_detail.armed.no_countdown": {
+      "comment": "While no countdown is on the Lock Screen: too early, switched off or swiped away.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Armed."
           }
         }
       }

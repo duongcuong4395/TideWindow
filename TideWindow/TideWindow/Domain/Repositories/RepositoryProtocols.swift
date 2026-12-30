@@ -77,6 +77,13 @@ protocol RuleRepository: Sendable {
 
 // MARK: - Live Activity and notifications
 
+struct LaterStart: Equatable, Sendable {
+    let at: Date
+    /// The system insists on an alert. It says what the reminder says, silently:
+    /// the reminder is the only alert this app makes (R-3.2.1).
+    let alert: LeadNotification
+}
+
 /// ActivityKit, behind a protocol.
 ///
 /// The framework is unavailable in a unit test, unusable in the simulator
@@ -90,7 +97,13 @@ protocol LiveActivityCoordinating: Sendable {
     /// Settings" — the app does not treat a user preference as an error it caused.
     var areActivitiesEnabled: Bool { get async }
 
+    /// Whether an Activity can be set to start later by itself: iOS 26.
+    var canSchedule: Bool { get }
+
+    /// Replaces one that is still waiting to start, without a moment in which
+    /// neither exists.
     /// - Parameters:
+    ///   - later: nil starts it now.
     ///   - scoreAtArm: FROZEN at arm time. R-3.1.1 and §22 both depend on it not
     ///     moving — a number that silently changed on the Lock Screen would
     ///     undermine the decision the user already made on it.
@@ -101,8 +114,16 @@ protocol LiveActivityCoordinating: Sendable {
     ///   refuses the request. The caller keeps the window armed regardless.
     func start(
         windowId: UUID, spotName: String, activity: ActivityWindow,
-        scoreAtArm: Int, datum: String
+        scoreAtArm: Int, datum: String,
+        conditions: TideWindowActivityAttributes.ContentState, later: LaterStart?
     ) async throws
+
+    /// True while it waits for its start time. The system ignores `update` then.
+    func isScheduled(windowId: UUID) async -> Bool
+
+    /// Whether the user has already been shown one for this window. If it is no
+    /// longer there, they swiped it away.
+    func wasShown(windowId: UUID, now: Date) async -> Bool
 
     /// What the Activity shows now. Nil when none runs for this window.
     func conditions(windowId: UUID) async -> TideWindowActivityAttributes.ContentState?

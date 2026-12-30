@@ -40,8 +40,9 @@ actor MockLiveActivityCoordinator: LiveActivityCoordinating {
     private var enabled: Bool
     private var errorToThrow: AppError?
 
-    init(enabled: Bool = true, running: [UUID] = []) {
+    init(enabled: Bool = true, running: [UUID] = [], canSchedule: Bool = true) {
         self.enabled = enabled
+        self.canSchedule = canSchedule
         self.running = running
     }
 
@@ -52,14 +53,34 @@ actor MockLiveActivityCoordinator: LiveActivityCoordinating {
 
     func start(
         windowId: UUID, spotName: String, activity: ActivityWindow,
-        scoreAtArm: Int, datum: String
+        scoreAtArm: Int, datum: String,
+        conditions: TideWindowActivityAttributes.ContentState, later: LaterStart?
     ) async throws {
         if let errorToThrow { throw errorToThrow }
         started.append((windowId, spotName, activity, scoreAtArm, datum))
         events.append(.started(windowId))
+        running.removeAll { $0 == windowId }
         running.append(windowId)
-        shown[windowId] = .init()
+        shown[windowId] = conditions
+        startTimes[windowId] = later?.at ?? .distantPast
+        scheduled[windowId] = later
     }
+
+    nonisolated let canSchedule: Bool
+    /// Those still waiting to start.
+    private(set) var scheduled: [UUID: LaterStart] = [:]
+    private var startTimes: [UUID: Date] = [:]
+
+    func isScheduled(windowId: UUID) async -> Bool { scheduled[windowId] != nil }
+
+    func wasShown(windowId: UUID, now: Date) async -> Bool {
+        startTimes[windowId].map { $0 <= now } ?? false
+    }
+
+    /// The start time arrives.
+    func beginScheduled() { scheduled = [:] }
+    /// The user swipes it off the Lock Screen: no `end` from the app.
+    func swipeAway(_ windowId: UUID) { running.removeAll { $0 == windowId } }
 
     /// What each Activity shows. One given to `init(running:)` shows nothing yet.
     private(set) var shown: [UUID: TideWindowActivityAttributes.ContentState] = [:]
@@ -69,7 +90,7 @@ actor MockLiveActivityCoordinator: LiveActivityCoordinating {
     }
 
     func update(windowId: UUID, conditions: TideWindowActivityAttributes.ContentState) async {
-        guard running.contains(windowId) else { return }
+        guard running.contains(windowId), scheduled[windowId] == nil else { return }
         shown[windowId] = conditions
     }
 
@@ -77,6 +98,7 @@ actor MockLiveActivityCoordinator: LiveActivityCoordinating {
         ended.append((windowId, immediately))
         events.append(.ended(windowId, immediately: immediately))
         running.removeAll { $0 == windowId }
+        scheduled[windowId] = nil
     }
 
     func runningActivityWindowIds() async -> [UUID] { running }

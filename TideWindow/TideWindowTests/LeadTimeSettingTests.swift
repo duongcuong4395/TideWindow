@@ -110,7 +110,7 @@ struct LeadTimeSettingTests {
         await screen.arm(windowId: window.id)
 
         app.settings.armLeadMinutes = 60
-        await screen.rescheduleReminder()
+        await screen.leadTimeChanged()
 
         #expect(await lead(notifications, window) == 30)
     }
@@ -119,12 +119,12 @@ struct LeadTimeSettingTests {
     func nothingToMove() async throws {
         let scored = window(startsInMinutes: 300)
         let allowed = MockNotificationScheduler(authorized: true)
-        await makeApp(scored, allowed).makeArmWindowViewModel().rescheduleReminder()
+        await makeApp(scored, allowed).makeArmWindowViewModel().leadTimeChanged()
         #expect(await allowed.pendingRequestCount() == 0)
 
         let armed = window(startsInMinutes: 300, status: .armed)
         let denied = MockNotificationScheduler(authorized: false)
-        await makeApp(armed, denied).makeArmWindowViewModel().rescheduleReminder()
+        await makeApp(armed, denied).makeArmWindowViewModel().leadTimeChanged()
         #expect(await denied.pendingRequestCount() == 0)
     }
 }

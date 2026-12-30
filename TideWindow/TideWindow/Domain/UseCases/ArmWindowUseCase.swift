@@ -121,6 +121,34 @@ enum ArmWindowUseCase {
         )
     }
 
+    enum ActivityStart: Equatable, Sendable {
+        case now
+        /// The system starts it by itself.
+        case scheduled(Date)
+        /// The system cannot be asked in advance (before iOS 26). It starts the
+        /// next time the app is open after this moment.
+        case whenOpened(after: Date)
+    }
+
+    /// The system ends an Activity eight hours after it starts. One started any
+    /// earlier than that before the END is gone before the window is (G17).
+    ///
+    /// Within eight hours it starts at once, even ahead of the lead time: it can
+    /// last, and it then depends on nothing that happens later.
+    static func activityStart(_ activity: ActivityWindow, now: Date, canSchedule: Bool) -> ActivityStart {
+        let earliest = activity.end.addingTimeInterval(-maximumActivityDuration)
+        guard now < earliest else { return .now }
+        return canSchedule ? .scheduled(activity.start) : .whenOpened(after: earliest)
+    }
+
+    /// When the system should draw the Activity again without the app. Before
+    /// the opening that is the opening, so that its one-line countdown can turn
+    /// from "opens in" to "closes in". After it, R-3.1.1's fifteen minutes past
+    /// the end.
+    static func staleDate(opensAt: Date, end: Date, now: Date) -> Date {
+        now < opensAt ? opensAt : end.addingTimeInterval(dismissalTail)
+    }
+
     /// AC3's copy needs the number of hours of warning the user will ACTUALLY
     /// get, which is not `armLeadMinutes` once the cap has bitten.
     static func actualLeadMinutes(_ activity: ActivityWindow, window: TideWindow) -> Int {
