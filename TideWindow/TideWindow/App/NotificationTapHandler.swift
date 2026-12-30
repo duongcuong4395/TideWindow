@@ -51,21 +51,60 @@ enum NotificationTapHandler {
 /// `@MainActor` because it hands the resolution to the router, which is
 /// `@MainActor` — and `userNotificationCenter(_:didReceive:)` is called on an
 /// arbitrary queue.
+///
+/// Owned by the `App` and registered in its `init`. When the tap is what starts
+/// the app, the system hands it over as launching ends and only to a delegate
+/// that is already there. Registered from `RootView`'s task, it came too late
+/// and the tap was lost (G18). There is no screen yet at that point, so the tap
+/// is kept until one takes it.
 @MainActor
 final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
 
-    /// Set by the app on launch. A closure rather than a router reference so
-    /// this file does not need to know how navigation works.
-    var onResolution: ((DeepLink.Resolution) -> Void)?
+    /// A closure rather than a router reference so this file does not need to
+    /// know how navigation works.
+    private var onResolution: ((DeepLink.Resolution) -> Void)?
 
-    /// Whether onboarding is complete, read at tap time — a notification can
-    /// arrive before it is.
-    var hasCompletedOnboarding: () -> Bool = { true }
+    /// Whether onboarding is complete, read when the tap is handled — a
+    /// notification can arrive before it is.
+    private var hasCompletedOnboarding: () -> Bool = { true }
+
+    /// The window of a tap that came before `attach`. Only the last one: it is
+    /// where the user wants to be now.
+    private var waitingWindowId: String?
+
+    /// Called by the first screen, once it can navigate.
+    func attach(
+        hasCompletedOnboarding: @escaping () -> Bool,
+        onResolution: @escaping (DeepLink.Resolution) -> Void
+    ) {
+        self.hasCompletedOnboarding = hasCompletedOnboarding
+        self.onResolution = onResolution
+        if let waiting = waitingWindowId {
+            waitingWindowId = nil
+            tapped(windowIdString: waiting)
+        }
+    }
+
+    func tapped(windowIdString raw: String) {
+        guard let onResolution else {
+            waitingWindowId = raw
+            return
+        }
+        guard let resolution = NotificationTapHandler.resolution(
+            windowIdString: raw, hasCompletedOnboarding: hasCompletedOnboarding()
+        ) else { return }
+        onResolution(resolution)
+    }
+
+    // The completion-handler forms, not the `async` ones. After an `async` one
+    // the system's handler is called on whatever thread the method ended on, and
+    // iOS 26 crashes the app when that is not the main one.
 
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
-        didReceive response: UNNotificationResponse
-    ) async {
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping @Sendable () -> Void
+    ) {
         // The id is extracted to a `Sendable` String on THIS side of the actor
         // hop. `userInfo` is `[AnyHashable: Any]`, which cannot cross an
         // isolation boundary under complete concurrency checking — and the only
@@ -73,14 +112,9 @@ final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
         let raw = response.notification.request.content
             .userInfo[UserNotificationScheduler.windowIdKey] as? String
 
-        await MainActor.run {
-            guard let raw,
-                  let resolution = NotificationTapHandler.resolution(
-                      windowIdString: raw,
-                      hasCompletedOnboarding: self.hasCompletedOnboarding()
-                  )
-            else { return }
-            self.onResolution?(resolution)
+        Task { @MainActor in
+            if let raw { tapped(windowIdString: raw) }
+            completionHandler()
         }
     }
 
@@ -90,8 +124,9 @@ final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
     /// is the app deciding it knows better.
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
-        willPresent notification: UNNotification
-    ) async -> UNNotificationPresentationOptions {
-        [.banner, .sound]
+        willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+    ) {
+        completionHandler([.banner, .sound])
     }
 }

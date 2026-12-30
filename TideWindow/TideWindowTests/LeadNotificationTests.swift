@@ -7,6 +7,7 @@
 
 import Foundation
 import Testing
+import UserNotifications
 @testable import TideWindow
 
 @Suite("Lead notification — E03-F03")
@@ -207,5 +208,57 @@ struct LeadNotificationTests {
         if case .route = resolution {
             Issue.record("navigated straight past incomplete onboarding")
         }
+    }
+
+    // MARK: - G18: the tap that starts the app
+
+    @Test("A tap that comes before the first screen is kept, and handled once")
+    @MainActor func tapBeforeTheFirstScreen() throws {
+        let delegate = NotificationDelegate(), first = UUID(), last = UUID()
+        delegate.tapped(windowIdString: first.uuidString)
+        delegate.tapped(windowIdString: last.uuidString)
+
+        var landed: [DeepLink.Resolution] = []
+        delegate.attach(hasCompletedOnboarding: { true }, onResolution: { landed.append($0) })
+        #expect(landed == [.needsWindowLookup(windowId: last, ifMissing: .windows)])
+
+        delegate.attach(hasCompletedOnboarding: { true }, onResolution: { landed.append($0) })
+        #expect(landed.count == 1, "a screen that appears again must not navigate again")
+    }
+
+    @Test("A tap while the app is open goes straight through")
+    @MainActor func tapWhileOpen() {
+        let delegate = NotificationDelegate(), window = UUID()
+        var landed: [DeepLink.Resolution] = []
+        delegate.attach(hasCompletedOnboarding: { true }, onResolution: { landed.append($0) })
+
+        delegate.tapped(windowIdString: "not-a-uuid")
+        delegate.tapped(windowIdString: window.uuidString)
+
+        #expect(landed == [.needsWindowLookup(windowId: window, ifMissing: .windows)])
+    }
+
+    private func source(_ path: String) throws -> String {
+        try String(
+            contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+                .appending(path: path), encoding: .utf8
+        )
+    }
+
+    /// The system asks for it before any screen exists.
+    @Test("The app registers its delegate when it starts, not when a screen does")
+    @MainActor func registeredByTheApp() throws {
+        #expect(try source("TideWindow/App/TideWindowApp.swift")
+            .contains("UNUserNotificationCenter.current().delegate = notificationDelegate"))
+        #expect(UNUserNotificationCenter.current().delegate is NotificationDelegate)
+    }
+
+    /// A tap cannot be made in a unit test. The `async` form compiles, works on
+    /// iOS 17 and crashes the app on iOS 26.
+    @Test("Taps are answered with the completion handler, not from an async method")
+    func answeredOnTheMainThread() throws {
+        let handler = try source("TideWindow/App/NotificationTapHandler.swift")
+        #expect(handler.contains("withCompletionHandler completionHandler: @escaping @Sendable () -> Void"))
+        #expect(handler.contains(") async") == false)
     }
 }

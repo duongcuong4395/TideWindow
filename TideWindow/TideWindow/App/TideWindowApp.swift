@@ -6,17 +6,26 @@
 //
 
 import SwiftUI
+import UserNotifications
 
 @main
 struct TideWindowApp: App {
     @State private var dependencies = AppDependencies.live()
+
+    /// Held here because the notification center keeps only a weak reference.
+    private let notificationDelegate = NotificationDelegate()
+
+    init() {
+        // Here and no later: see `NotificationDelegate`.
+        UNUserNotificationCenter.current().delegate = notificationDelegate
+    }
 
     var body: some Scene {
         WindowGroup {
             #if DEBUG
             switch AppRoute.launchScreenRequest {
             case .none:
-                RootView()
+                RootView(notificationDelegate: notificationDelegate)
                     .environment(dependencies)
 
             case .screen(let route, _):
@@ -26,7 +35,7 @@ struct TideWindowApp: App {
                 // while showing none of the composition FW-18/FW-19 grade.
                 // The clock is fixed too, so `--baseline`/`--diff` compares
                 // pixels rather than the time of day.
-                RootView(initialRoute: route)
+                RootView(notificationDelegate: notificationDelegate, initialRoute: route)
                     .environment(AppDependencies.fixture())
 
             case .widgetGallery:
@@ -42,7 +51,7 @@ struct TideWindowApp: App {
                 UnknownScreenView(requested: raw)
             }
             #else
-            RootView()
+            RootView(notificationDelegate: notificationDelegate)
                 .environment(dependencies)
             #endif
         }

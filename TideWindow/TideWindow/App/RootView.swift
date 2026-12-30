@@ -8,11 +8,9 @@
 //
 
 import SwiftUI
-import UserNotifications
 
 struct RootView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @State private var notificationDelegate = NotificationDelegate()
     @Environment(\.scenePhase) private var scenePhase
     @Environment(AppDependencies.self) private var dependencies
     @State private var router = AppRouter()
@@ -34,7 +32,10 @@ struct RootView: View {
     /// goes to the background. They came for something, so nothing is asked.
     @State private var arrivedByLink = false
 
-    init(initialRoute: AppRoute? = nil) {
+    private let notificationDelegate: NotificationDelegate
+
+    init(notificationDelegate: NotificationDelegate, initialRoute: AppRoute? = nil) {
+        self.notificationDelegate = notificationDelegate
         self.initialRoute = initialRoute
     }
 
@@ -108,16 +109,19 @@ struct RootView: View {
             // that is precisely where this app's deep-link code was wrong once
             // already: a window's UUID in the `spotId` slot, dead on cold
             // launch, observable only in production.
+            //
+            // Before anything that waits: a tap may have started the app.
+            notificationDelegate.attach(
+                hasCompletedOnboarding: { hasCompletedOnboarding },
+                onResolution: { resolution in apply(resolution) }
+            )
+
             // E03-F01 AC10. Its own comment says launch is "the only chance to
             // catch" an orphaned Live Activity — and it was only ever called
             // from Spot Detail's `.task`, so a force-quit with a window armed
             // left the system counting down to a window the app had no record
             // of until the user happened to open that spot.
             await dependencies.makeArmWindowViewModel().reconcileOnLaunch()
-
-            notificationDelegate.hasCompletedOnboarding = { hasCompletedOnboarding }
-            notificationDelegate.onResolution = { resolution in apply(resolution) }
-            UNUserNotificationCenter.current().delegate = notificationDelegate
 
             await askAboutEndedWindow()
         }
@@ -428,6 +432,6 @@ private struct ScaffoldPlaceholder: View {
 }
 
 #Preview {
-    RootView()
+    RootView(notificationDelegate: NotificationDelegate())
         .environment(AppDependencies.preview())
 }
