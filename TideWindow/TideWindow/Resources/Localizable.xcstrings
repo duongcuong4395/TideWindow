@@ -492,6 +492,17 @@
         }
       }
     },
+    "common.done.button": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
     "common.retry.button": {
       "extractionState": "manual",
       "localizations": {
@@ -2777,6 +2788,17 @@
         }
       }
     },
+    "spot_detail.change_station": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change station"
+          }
+        }
+      }
+    },
     "spot_detail.disarm": {
       "comment": "E03-F01. Verb-first. Shown when this window is already armed — before TASK_6.4 the button said 'Arm Window' again and disarm() had no caller.",
       "extractionState": "manual",
@@ -2822,6 +2844,17 @@
         }
       }
     },
+    "spot_detail.pick_station": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick another station"
+          }
+        }
+      }
+    },
     "spot_detail.score.hint": {
       "comment": "§5.6: the score is tappable and opens the factor breakdown.",
       "extractionState": "manual",
@@ -2842,6 +2875,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ · %2$@ · %3$@ · %4$@"
+          }
+        }
+      }
+    },
+    "spot_detail.station.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows where these tides come from"
           }
         }
       }
@@ -3092,6 +3136,17 @@
         }
       }
     },
+    "station_picker.explanation": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tide predictions come from this station, not from your pin. If you change it, this spot's windows are worked out again, and an armed one is disarmed."
+          }
+        }
+      }
+    },
     "station_picker.index_checked.format": {
       "comment": "E01-F01 AC6: the bundled index can be stale. Binding still works; this says when it was last checked rather than implying it is current.",
       "extractionState": "manual",
@@ -3135,7 +3190,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Station"
+            "value": "Choose Station"
           }
         }
       }
