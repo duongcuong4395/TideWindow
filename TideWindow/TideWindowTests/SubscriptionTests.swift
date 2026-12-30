@@ -194,35 +194,54 @@ struct PaywallViewModelTests {
     /// is the only way to reproduce the real race — without the gate the first
     /// call always completes before the second begins, and the test would pass
     /// against a view model with no guard at all.
-    @Test("A double tap issues exactly one purchase")
-    func doubleTapPurchasesOnce() async {
+    ///
+    /// Each step waits for the one before it. A single `Task.yield()` did not:
+    /// on a busy machine the second tap came after the first had finished.
+    @Test("A double tap issues exactly one purchase", .timeLimit(.minutes(1)))
+    func doubleTapPurchasesOnce() async throws {
         let (viewModel, purchases) = makeViewModel()
         await viewModel.load()
 
         await purchases.hold()
-        async let first: Void = viewModel.purchase()
-        // Yield so the first call is in flight and `isPurchasing` is set.
-        await Task.yield()
-        async let second: Void = viewModel.purchase()
-        await Task.yield()
-        await purchases.release()
-        _ = await (first, second)
+        let first = Task { await viewModel.purchase() }
+        await waitForCall(on: purchases)
 
+        var isAnswered = false
+        let second = Task {
+            await viewModel.purchase()
+            isAnswered = true
+        }
+        // Without the guard the second call is held as well, and never answers.
+        while isAnswered == false, await purchases.purchaseCallCount == 1, Task.isCancelled == false {
+            await Task.yield()
+        }
+        try #require(await purchases.purchaseCallCount == 1, "AC6: exactly one request")
+
+        await purchases.release()
+        await first.value
+        await second.value
         #expect(await purchases.purchaseCallCount == 1, "AC6: exactly one request")
     }
 
-    @Test("The CTA is disabled for the duration of a purchase")
+    /// Until the held purchase has reached the store.
+    private func waitForCall(on purchases: MockPurchaseService) async {
+        while await purchases.purchaseCallCount == 0, Task.isCancelled == false {
+            await Task.yield()
+        }
+    }
+
+    @Test("The CTA is disabled for the duration of a purchase", .timeLimit(.minutes(1)))
     func purchasingDisablesTheCTA() async {
         let (viewModel, purchases) = makeViewModel()
         await viewModel.load()
         #expect(viewModel.isPurchasing == false)
 
         await purchases.hold()
-        async let purchase: Void = viewModel.purchase()
-        await Task.yield()
+        let purchase = Task { await viewModel.purchase() }
+        await waitForCall(on: purchases)
         #expect(viewModel.isPurchasing, "AC6: disabled from the first tap")
         await purchases.release()
-        await purchase
+        await purchase.value
         #expect(viewModel.isPurchasing == false)
     }
 
