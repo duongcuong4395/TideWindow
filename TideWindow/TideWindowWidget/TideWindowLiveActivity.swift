@@ -29,7 +29,7 @@ struct TideWindowLiveActivity: Widget {
                 .widgetURL(URL(string: "tidewindow://window/\(context.attributes.windowId.uuidString)"))
         } dynamicIsland: { context in
             DynamicIsland {
-                DynamicIslandExpandedRegion(.leading) {
+                DynamicIslandExpandedRegion(.leading, priority: 1) {
                     Label {
                         Text(context.attributes.spotName)
                             .font(.caption)
@@ -38,35 +38,31 @@ struct TideWindowLiveActivity: Widget {
                         Image(systemName: "water.waves")
                     }
                     .foregroundStyle(ActivityPalette.accent)
-                }
-                DynamicIslandExpandedRegion(.trailing) {
-                    Text(
-                        timerInterval: context.attributes.windowStart...context.attributes.windowEnd,
-                        countsDown: true
-                    )
-                    .font(.caption.monospacedDigit())
-                    .multilineTextAlignment(.trailing)
-                    .foregroundStyle(.secondary)
+                    .padding(.leading, 8)
+                    .dynamicIsland(verticalPlacement: .belowIfTooWide)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(alignment: .leading, spacing: 6) {
+                        Countdowns(context: context)
                         WindowBand(context: context)
                         ConditionsLine(context: context)
                     }
+                    // Clear of the rounded corners.
+                    .padding(.horizontal, 8)
+                    .padding(.bottom, 4)
                 }
             } compactLeading: {
                 Image(systemName: "water.waves")
                     .foregroundStyle(ActivityPalette.accent)
             } compactTrailing: {
-                Text(
-                    timerInterval: context.attributes.windowStart...context.attributes.windowEnd,
-                    countsDown: true
-                )
-                .font(.caption2.monospacedDigit())
-                // AP-07: the compact trailing region is a few points wide and
-                // ticks every second. Without monospaced digits the whole
-                // Dynamic Island resizes on every tick.
-                .frame(maxWidth: 44)
+                NextCountdown(context: context)
+                    .font(.caption2.monospacedDigit())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    // AP-07: the compact trailing region is a few points wide and
+                    // ticks every second. Without monospaced digits the whole
+                    // Dynamic Island resizes on every tick.
+                    .frame(maxWidth: 50)
             } minimal: {
                 Image(systemName: "water.waves")
                     .foregroundStyle(ActivityPalette.accent)
@@ -83,20 +79,10 @@ private struct LockScreenView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(context.attributes.spotName)
-                    .font(.headline)
-                    .lineLimit(1)
-                Spacer(minLength: 8)
-                Text(
-                    timerInterval: context.attributes.windowStart...context.attributes.windowEnd,
-                    countsDown: true
-                )
-                .font(.subheadline.monospacedDigit())
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: 80, alignment: .trailing)
-            }
-
+            Text(context.attributes.spotName)
+                .font(.headline)
+                .lineLimit(1)
+            Countdowns(context: context)
             WindowBand(context: context)
             ConditionsLine(context: context)
         }
@@ -106,42 +92,65 @@ private struct LockScreenView: View {
     }
 }
 
+// MARK: - Countdowns
+
+// Nothing here is redrawn while the app is closed, not even a `TimelineView`.
+// The system ticks only `Text` and `ProgressView` made from a time interval, so
+// both must read correctly at any moment until the app is next opened.
+
+/// To the opening, then to the end. Left alone it rests at 0:00 once open.
+private struct NextCountdown: View {
+    let context: ActivityViewContext<TideWindowActivityAttributes>
+
+    var body: some View {
+        let isOpen = context.attributes.windowStart <= .now
+        Text(
+            timerInterval: .distantPast...(isOpen ? context.attributes.windowEnd : context.attributes.windowStart),
+            countsDown: true
+        )
+    }
+}
+
+/// Both, because the label of a single one could not change at the opening.
+private struct Countdowns: View {
+    let context: ActivityViewContext<TideWindowActivityAttributes>
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline) {
+            countdown("activity.opens_in", to: context.attributes.windowStart)
+            countdown("activity.closes_in", to: context.attributes.windowEnd)
+        }
+        .font(.subheadline.monospacedDigit())
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+    }
+
+    private func countdown(_ label: String.LocalizationValue, to date: Date) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+            Text(String(localized: label, bundle: .main))
+                .foregroundStyle(.secondary)
+            Text(timerInterval: .distantPast...date, countsDown: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 // MARK: - The band
 
-/// §12: 6pt tall, and the ONE place `AppMotion.windowBandFill` appears outside
-/// Spot Detail. It is the signature moment following the user out of the app.
-///
-/// Driven by `TimelineView(.periodic)` rather than an animation: the extension
-/// is not running continuously, so an `withAnimation` here would freeze the
-/// moment the process is suspended. AC7's reduce-motion fallback — "discrete
-/// one-minute steps" — is therefore the DEFAULT behaviour, and the one-second
-/// cadence is the enhancement.
+/// §12: the signature moment, following the user out of the app. A
+/// `ProgressView`, because the system fills it by itself.
 private struct WindowBand: View {
     let context: ActivityViewContext<TideWindowActivityAttributes>
 
     var body: some View {
-        TimelineView(.periodic(from: context.attributes.windowStart, by: 1)) { timeline in
-            GeometryReader { proxy in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(.quaternary)
-                    Capsule()
-                        .fill(ActivityPalette.accent)
-                        .frame(width: proxy.size.width * fraction(at: timeline.date))
-                }
-            }
-            .frame(height: 6)      // §12 UI Spec: Window Band 6pt tall
-        }
+        ProgressView(
+            timerInterval: context.attributes.windowStart...context.attributes.windowEnd,
+            countsDown: false, label: { EmptyView() }, currentValueLabel: { EmptyView() }
+        )
+        .progressViewStyle(.linear)
+        .tint(ActivityPalette.accent)
         .accessibilityHidden(true)
-    }
-
-    /// Clamped at both ends: before the window opens the band is empty rather
-    /// than negative, and after it closes it is full rather than overflowing.
-    private func fraction(at date: Date) -> Double {
-        let total = context.attributes.windowEnd
-            .timeIntervalSince(context.attributes.windowStart)
-        guard total > 0 else { return 0 }
-        let elapsed = date.timeIntervalSince(context.attributes.windowStart)
-        return min(1, max(0, elapsed / total))
     }
 }
 
@@ -151,39 +160,55 @@ private struct ConditionsLine: View {
     let context: ActivityViewContext<TideWindowActivityAttributes>
 
     var body: some View {
-        HStack(spacing: 6) {
-            // AP-05 / R-1.2.2: a height never appears without its datum, and
-            // that rule does not stop at the app's edge.
-            // AP-05: height + unit + datum as ONE string, never a bare
-            // numeral. The Lock Screen is where a naked score would be least
-            // checkable — the rejected reference app's exact failure.
-            Text(
-                String(
-                    format: String(localized: "activity.height.format", bundle: .main),
-                    context.state.tideHeightMeters, context.attributes.datum
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 6) {
+                if let height {
+                    Text(height)
+                    Text(verbatim: "·")
+                }
+                Text(wind)
+            }
+            // AC2: the forecast carries its fetch time, so the user can judge
+            // the number however long ago it was put here.
+            if let wind = context.state.wind {
+                Text(
+                    String(
+                        format: String(localized: "activity.forecast.format", bundle: .main),
+                        wind.fetchedAt.formatted(.dateTime.day().month(.abbreviated).hour().minute())
+                    )
                 )
-            )
-            Text(verbatim: "·")
-            // AC12: the bearing is TEXT, never an arrow. An unmirrored arrow
-            // glyph under RTL points at the opposite compass bearing.
-            Text(
-                String(
-                    format: String(localized: "activity.gust.format", bundle: .main),
-                    context.state.gustKnots, context.state.windFromCompass
-                )
-            )
-
-            if context.state.isStale {
-                Text(verbatim: "·")
-                // AC2: the stale marker carries the FETCH TIME, so the user can
-                // judge the number rather than only being told to distrust it.
-                Text(context.state.fetchedAt, style: .time)
-                    .foregroundStyle(ActivityPalette.warning)
+                .foregroundStyle(wind.isStale ? ActivityPalette.warning : .secondary)
             }
         }
         .font(.footnote.monospacedDigit())
         .foregroundStyle(.secondary)
         .lineLimit(1)
+        .minimumScaleFactor(0.8)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// AP-05 / R-1.2.2: value, unit and datum as ONE string, or not at all.
+    private var height: String? {
+        guard let open = context.state.heightAtOpenMeters,
+              let close = context.state.heightAtCloseMeters,
+              context.attributes.datum.isEmpty == false
+        else { return nil }
+        return String(
+            format: String(localized: "activity.height.format", bundle: .main),
+            open, close, context.attributes.datum
+        )
+    }
+
+    /// AC12: the bearing is TEXT, never an arrow. An unmirrored arrow glyph
+    /// under RTL points at the opposite compass bearing.
+    private var wind: String {
+        guard let wind = context.state.wind else {
+            return String(localized: "activity.wind.none", bundle: .main)
+        }
+        let format = wind.isGust
+            ? String(localized: "activity.gust.format", bundle: .main)
+            : String(localized: "activity.wind.format", bundle: .main)
+        return String(format: format, wind.knots, wind.fromCompass)
     }
 }
 

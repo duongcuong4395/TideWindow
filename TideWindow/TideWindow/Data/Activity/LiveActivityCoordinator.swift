@@ -36,36 +36,51 @@ actor LiveActivityCoordinator: LiveActivityCoordinating {
             await existing.end(nil, dismissalPolicy: .immediate)
         }
 
-        let attributes = TideWindowActivityAttributes(
-            windowId: windowId,
-            spotName: spotName,
-            // The WINDOW's span, not the Activity's. The countdown counts to the
-            // thing the user is driving to, even when the eight-hour cap made
-            // the Activity start later than their lead time asked for.
-            windowStart: activity.start,
-            windowEnd: activity.end,
-            scoreAtArm: scoreAtArm,
-            datum: datum
-        )
-
-        let initialState = TideWindowActivityAttributes.ContentState(
-            tideHeightMeters: 0,
-            gustKnots: 0,
-            windFromCompass: "",
-            isStale: false,
-            fetchedAt: Date()
+        let attributes = Self.attributes(
+            windowId: windowId, spotName: spotName, activity: activity,
+            scoreAtArm: scoreAtArm, datum: datum
         )
 
         do {
             _ = try Activity.request(
                 attributes: attributes,
-                content: .init(state: initialState, staleDate: activity.staleDate),
+                // The countdown must not wait for NOAA or the forecast. What they
+                // say follows in `update`.
+                content: .init(state: .init(), staleDate: activity.staleDate),
                 pushType: nil          // V1 updates locally; no APNs server (§8)
             )
         } catch {
             // AC6: the CALLER decides this is not a failed arm. This layer's job
             // is to name why, not to soften it.
             throw AppError.liveActivityUnavailable(reason: "\(error)")
+        }
+    }
+
+    static func attributes(
+        windowId: UUID, spotName: String, activity: ActivityWindow, scoreAtArm: Int, datum: String
+    ) -> TideWindowActivityAttributes {
+        TideWindowActivityAttributes(
+            windowId: windowId,
+            spotName: spotName,
+            // The WINDOW's span, not the Activity's. The countdown is to the
+            // thing the user is driving to, not to their own lead time.
+            windowStart: activity.opensAt,
+            windowEnd: activity.end,
+            scoreAtArm: scoreAtArm,
+            datum: datum
+        )
+    }
+
+    func conditions(windowId: UUID) async -> TideWindowActivityAttributes.ContentState? {
+        Activity<TideWindowActivityAttributes>.activities.first {
+            $0.attributes.windowId == windowId && ($0.activityState == .active || $0.activityState == .stale)
+        }?.content.state
+    }
+
+    func update(windowId: UUID, conditions: TideWindowActivityAttributes.ContentState) async {
+        for activity in Activity<TideWindowActivityAttributes>.activities
+        where activity.attributes.windowId == windowId {
+            await activity.update(.init(state: conditions, staleDate: activity.content.staleDate))
         }
     }
 

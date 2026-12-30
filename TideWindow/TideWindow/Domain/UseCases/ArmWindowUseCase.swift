@@ -21,6 +21,9 @@ import Foundation
 /// The computed lifetime of a Live Activity for one window.
 struct ActivityWindow: Equatable, Sendable {
     let start: Date
+    /// When the window itself opens: what the countdown is to. `start` is ahead
+    /// of it by the user's lead time.
+    let opensAt: Date
     let end: Date
     /// R-3.1.2: `staleDate` is `endAt + 15 min`, so a terminated app renders the
     /// stale presentation rather than a wrong countdown.
@@ -111,6 +114,7 @@ enum ArmWindowUseCase {
 
         return ActivityWindow(
             start: start,
+            opensAt: window.startAt,
             end: end,
             staleDate: end.addingTimeInterval(dismissalTail),
             wasClampedByEightHourCap: clamped

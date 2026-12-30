@@ -66,7 +66,8 @@ struct VoidedWindowTests {
         ArmWindowViewModel(
             windows: store, spots: MockSpotRepository(spots: [spot]), activities: activities,
             notifications: notifications, entitlement: MockEntitlementService(entitlement: .pro),
-            stationIndex: MockStationIndex(), clock: FixedClock(at: Self.epoch)
+            stationIndex: MockStationIndex(),
+            predictions: MockTidePredictionRepository(), forecast: MockForecastRepository(), clock: FixedClock(at: Self.epoch)
         )
     }
 

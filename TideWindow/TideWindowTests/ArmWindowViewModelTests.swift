@@ -58,6 +58,7 @@ struct ArmWindowViewModelTests {
             notifications: notifications,
             entitlement: MockEntitlementService(entitlement: entitlement),
             stationIndex: MockStationIndex(),
+            predictions: MockTidePredictionRepository(), forecast: MockForecastRepository(),
             clock: FixedClock(at: Self.epoch)
         )
         return (sut, repository, activities, notifications)
@@ -365,7 +366,8 @@ struct ArmRemainingACTests {
             windows: repository, spots: MockSpotRepository(spots: [spot]),
             activities: activities, notifications: notifications,
             entitlement: MockEntitlementService(entitlement: .pro),
-            stationIndex: MockStationIndex(), clock: FixedClock(at: Self.epoch)
+            stationIndex: MockStationIndex(),
+            predictions: MockTidePredictionRepository(), forecast: MockForecastRepository(), clock: FixedClock(at: Self.epoch)
         )
         return (sut, repository, activities, notifications)
     }
@@ -399,7 +401,8 @@ struct ArmRemainingACTests {
             activities: MockLiveActivityCoordinator(),
             notifications: MockNotificationScheduler(authorized: true),
             entitlement: MockEntitlementService(entitlement: .pro),
-            stationIndex: MockStationIndex(), clock: FixedClock(at: Self.epoch),
+            stationIndex: MockStationIndex(),
+            predictions: MockTidePredictionRepository(), forecast: MockForecastRepository(), clock: FixedClock(at: Self.epoch),
             armLeadMinutes: { 180 }
         )
 

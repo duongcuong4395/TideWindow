@@ -58,6 +58,19 @@ actor MockLiveActivityCoordinator: LiveActivityCoordinating {
         started.append((windowId, spotName, activity, scoreAtArm, datum))
         events.append(.started(windowId))
         running.append(windowId)
+        shown[windowId] = .init()
+    }
+
+    /// What each Activity shows. One given to `init(running:)` shows nothing yet.
+    private(set) var shown: [UUID: TideWindowActivityAttributes.ContentState] = [:]
+
+    func conditions(windowId: UUID) async -> TideWindowActivityAttributes.ContentState? {
+        running.contains(windowId) ? shown[windowId] ?? .init() : nil
+    }
+
+    func update(windowId: UUID, conditions: TideWindowActivityAttributes.ContentState) async {
+        guard running.contains(windowId) else { return }
+        shown[windowId] = conditions
     }
 
     func end(windowId: UUID, immediately: Bool) async {

@@ -499,9 +499,8 @@ final class WindowsViewModel {
 
         // Speed and bearing from the same sample: the strongest gust, which is
         // also the one the score is based on.
-        func gust(_ sample: ForecastSample) -> Double { sample.windGustMps ?? sample.windSpeedMps }
-        let strongest = samples.max { gust($0) < gust($1) }
-        let peak = Int(((strongest.map(gust) ?? 0) * ScoringUseCaseImpl.metresPerSecondToKnots).rounded())
+        let strongest = samples.max { $0.peakWindMps < $1.peakWindMps }
+        let peak = Int(((strongest?.peakWindMps ?? 0) * ScoringUseCaseImpl.metresPerSecondToKnots).rounded())
         let bearing = strongest?.windFromDegrees ?? 0
 
         // Without a gust this is sustained wind, and calling it a gust would

@@ -124,26 +124,86 @@
         }
       }
     },
-    "activity.gust.format": {
-      "comment": "E03-F01 Lock Screen gust and direction. Was hardcoded English until TASK_6.4.",
+    "activity.closes_in": {
+      "comment": "E03-F01 Lock Screen. A countdown follows it.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "gust %1$d kt %2$@"
+            "value": "Closes in"
+          }
+        }
+      }
+    },
+    "activity.forecast.format": {
+      "comment": "E03-F01 AC2. When the wind on the Lock Screen was fetched.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forecast from %@"
+          }
+        }
+      }
+    },
+    "activity.gust.format": {
+      "comment": "E03-F01 Lock Screen. The strongest gust in the window and its direction.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gusts to %1$d kt %2$@"
           }
         }
       }
     },
     "activity.height.format": {
-      "comment": "E03-F01 Lock Screen height. AP-05: value, unit and datum as one string — a height without its datum is not a NOAA number. Ordered arguments because other languages reorder them.",
+      "comment": "E03-F01 Lock Screen. Height when the window opens, then when it closes. AP-05: value, unit and datum as one string — a height without its datum is not a NOAA number. Ordered arguments because other languages reorder them.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$.1f m %2$@"
+            "value": "%1$.1f to %2$.1f m %3$@"
+          }
+        }
+      }
+    },
+    "activity.opens_in": {
+      "comment": "E03-F01 Lock Screen. A countdown follows it.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens in"
+          }
+        }
+      }
+    },
+    "activity.wind.format": {
+      "comment": "E03-F01 Lock Screen. As activity.gust.format, for a source without gusts.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "wind up to %1$d kt %2$@"
+          }
+        }
+      }
+    },
+    "activity.wind.none": {
+      "comment": "E03-F01 Lock Screen, after the tide heights or alone.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no wind forecast"
           }
         }
       }

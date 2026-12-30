@@ -18,25 +18,33 @@ import ActivityKit
 
 struct TideWindowActivityAttributes: ActivityAttributes {
 
-    /// The parts that change while the Activity is alive.
+    /// The parts that change while the Activity is alive. Not the countdowns:
+    /// the system ticks those from the dates below.
     ///
-    /// Deliberately NOT the countdown: §12 specifies
-    /// `Text(timerInterval:countsDown:)`, which the SYSTEM ticks from the two
-    /// dates in the static attributes. Pushing a new ContentState every second
-    /// to move a number would be a background-update budget spent on something
-    /// the OS does for free — and AC12 additionally needs the system's own bidi
-    /// and locale-numeral handling for the `ar` case.
+    /// The app can only push while it is open, and this may be read hours later.
+    /// So every value here describes the WINDOW, which stays true, and none
+    /// describes "now", which would be wrong within minutes (G8).
     struct ContentState: Codable, Hashable {
-        /// Metres above the station datum, at the moment of the update.
-        var tideHeightMeters: Double
-        /// Knots. Already converted, because the extension has no scoring code.
-        var gustKnots: Int
-        var windFromCompass: String
-        /// R-2.5.2: drives the `colorWarning` stale marker in the presentation.
-        var isStale: Bool
-        /// AC2: shown WITH the stale marker, so the user can see how old the
-        /// number is rather than being told only that it is old.
-        var fetchedAt: Date
+        /// Above the station datum, when the window opens and when it closes.
+        /// Nil until the tide table has answered.
+        var heightAtOpenMeters: Double?
+        var heightAtCloseMeters: Double?
+        /// The strongest in the window, as on its row in the app. Nil when no
+        /// forecast covers it.
+        var wind: Wind?
+
+        struct Wind: Codable, Hashable {
+            /// Already converted, because the extension has no scoring code.
+            var knots: Int
+            var fromCompass: String
+            /// False when the source has no gusts and this is sustained wind.
+            var isGust: Bool
+            /// Always shown: nothing can mark the forecast as old while the app
+            /// is closed, so the user is given its age from the start.
+            var fetchedAt: Date
+            /// R-2.5.2, as of the last push.
+            var isStale: Bool
+        }
     }
 
     // MARK: - Static for the life of the Activity

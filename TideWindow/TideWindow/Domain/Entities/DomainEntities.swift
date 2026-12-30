@@ -187,6 +187,9 @@ struct ForecastSample: Identifiable, Equatable, Sendable {
     /// Set when the values hold for a span starting at `validAt`, as the
     /// National Weather Service publishes them. Nil when they describe an instant.
     var validUntil: Date?
+
+    /// The gust, or sustained wind from a source that has no gusts.
+    var peakWindMps: Double { windGustMps ?? windSpeedMps }
 }
 
 /// Parking, ramps and paths near a spot, from OpenStreetMap via Overpass.

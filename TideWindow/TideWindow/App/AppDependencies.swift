@@ -150,7 +150,8 @@ final class AppDependencies {
         let viewModel = ArmWindowViewModel(
             windows: windows, spots: spotRepository,
             activities: liveActivities, notifications: notifications,
-            entitlement: entitlement, stationIndex: stationIndex, clock: clock,
+            entitlement: entitlement, stationIndex: stationIndex,
+            predictions: tidePredictions, forecast: forecast, clock: clock,
             armLeadMinutes: { [settings] in settings.armLeadMinutes }
         )
         // TASK_5.2: arming re-ranks the Windows list (R-2.3.1 pins an armed

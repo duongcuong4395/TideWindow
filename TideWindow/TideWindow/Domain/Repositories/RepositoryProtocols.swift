@@ -104,6 +104,11 @@ protocol LiveActivityCoordinating: Sendable {
         scoreAtArm: Int, datum: String
     ) async throws
 
+    /// What the Activity shows now. Nil when none runs for this window.
+    func conditions(windowId: UUID) async -> TideWindowActivityAttributes.ContentState?
+
+    func update(windowId: UUID, conditions: TideWindowActivityAttributes.ContentState) async
+
     /// R-3.1.2. `immediately` is the disarm path — no 15-minute tail, because
     /// the user has said they are not going.
     func end(windowId: UUID, immediately: Bool) async

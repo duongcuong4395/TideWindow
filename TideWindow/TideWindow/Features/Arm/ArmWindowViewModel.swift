@@ -59,6 +59,8 @@ final class ArmWindowViewModel {
     /// Only for the station's DATUM, which R-1.2.2 says must accompany any
     /// displayed height — and the Lock Screen displays one.
     private let stationIndex: any StationIndex
+    private let predictions: any TidePredictionRepository
+    private let forecast: any ForecastRepository
     private let clock: any AppClock
 
     /// TASK_5.2. Arming and disarming change `WindowStatus`, which is R-2.3.1's
@@ -94,6 +96,8 @@ final class ArmWindowViewModel {
         notifications: any NotificationScheduling,
         entitlement: any EntitlementService,
         stationIndex: any StationIndex,
+        predictions: any TidePredictionRepository,
+        forecast: any ForecastRepository,
         clock: any AppClock = SystemClock(),
         armLeadMinutes: @escaping @MainActor () -> Int = { ArmWindowViewModel.defaultLeadMinutes }
     ) {
@@ -103,6 +107,8 @@ final class ArmWindowViewModel {
         self.notifications = notifications
         self.entitlement = entitlement
         self.stationIndex = stationIndex
+        self.predictions = predictions
+        self.forecast = forecast
         self.clock = clock
         self.armLeadMinutes = armLeadMinutes
     }
@@ -243,6 +249,48 @@ final class ArmWindowViewModel {
         } catch {
             liveActivityNotice = .liveActivityUnavailable(reason: "request failed")
         }
+        await updateActivity(for: window)
+    }
+
+    // MARK: - What the Live Activity shows
+
+    /// The tide and wind of the armed window, from the same sources as its row.
+    /// Whatever cannot be fetched keeps what is already shown.
+    private func updateActivity(for window: TideWindow) async {
+        guard let shown = await activities.conditions(windowId: window.id),
+              let spot = try? await spots.fetch(id: window.spotId)
+        else { return }
+        var next = shown
+
+        // Twelve hours either side reaches the high and the low around it.
+        if let stationId = spot.stationId,
+           let extremes = try? await predictions.extremes(
+               stationId: stationId,
+               from: window.startAt.addingTimeInterval(-12 * 3600),
+               to: window.endAt.addingTimeInterval(12 * 3600)
+           ),
+           let open = TideInterpolation.height(at: window.startAt, extremes: extremes),
+           let close = TideInterpolation.height(at: window.endAt, extremes: extremes) {
+            next.heightAtOpenMeters = open
+            next.heightAtCloseMeters = close
+        }
+
+        if let samples = try? await forecast.samples(
+            latitude: spot.forecastLatitude, longitude: spot.forecastLongitude, covering: window.forecastSpan
+        ), let strongest = window.forecast(from: samples).samples.max(by: { $0.peakWindMps < $1.peakWindMps }) {
+            next.wind = .init(
+                knots: Int((strongest.peakWindMps * ScoringUseCaseImpl.metresPerSecondToKnots).rounded()),
+                fromCompass: WindowsViewModel.compass(strongest.windFromDegrees),
+                isGust: strongest.windGustMps != nil,
+                fetchedAt: strongest.fetchedAt, isStale: false
+            )
+        }
+        if let fetchedAt = next.wind?.fetchedAt {
+            next.wind?.isStale = clock.now.timeIntervalSince(fetchedAt) > ScoringUseCaseImpl.staleAfter
+        }
+
+        guard next != shown else { return }
+        await activities.update(windowId: window.id, conditions: next)
     }
 
     // MARK: - The reminder
@@ -335,13 +383,16 @@ final class ArmWindowViewModel {
     func reconcileOnLaunch() async {
         await WindowCompletion.completeEnded(in: windows, now: clock.now)
         let running = await activities.runningActivityWindowIds()
+        let armed: TideWindow?
         do {
-            armedWindowId = try await windows.armedWindow()?.id
+            armed = try await windows.armedWindow()
         } catch {
             // Not "nothing is armed". Ending the countdown or the reminder on a
             // store that would not open could cost the user their window.
             return
         }
+
+        armedWindowId = armed?.id
 
         // R-3.2.1 allows one reminder, and it is for the armed window. With
         // nothing armed it is for a window that is gone.
@@ -366,6 +417,9 @@ final class ArmWindowViewModel {
                 }
             }
         }
+
+        // The app is open, which is the only time it can push.
+        if let armed { await updateActivity(for: armed) }
     }
 
     // MARK: - Helpers

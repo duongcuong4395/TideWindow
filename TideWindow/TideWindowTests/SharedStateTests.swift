@@ -189,6 +189,7 @@ struct SharedStateTests {
             notifications: MockNotificationScheduler(authorized: true),
             entitlement: MockEntitlementService(entitlement: .pro),
             stationIndex: MockStationIndex(),
+            predictions: MockTidePredictionRepository(), forecast: MockForecastRepository(),
             clock: FixedClock(at: now)
         )
         viewModel.onWindowsChanged = { data.windowsDidChange() }
