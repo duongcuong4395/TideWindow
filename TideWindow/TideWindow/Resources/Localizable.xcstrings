@@ -1340,13 +1340,13 @@
       }
     },
     "notification.lead.title.format": {
-      "comment": "E03-F03 AC3. Exact shape specified by the acceptance criterion: '[Spot name] opens in [N] min'. Ordered arguments because other languages reorder them.",
+      "comment": "E03-F03 AC3. Exact shape specified by the acceptance criterion: 'Opens in [N] min · [Spot name]'. The time comes first because the Lock Screen cuts a long title at its end. Ordered arguments because other languages reorder them.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ opens in %2$d min"
+            "value": "Opens in %2$d min · %1$@"
           }
         }
       }

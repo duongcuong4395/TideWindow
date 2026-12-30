@@ -31,7 +31,7 @@ struct LeadNotificationTests {
 
     // MARK: - AC3
 
-    /// "title '[Spot name] opens in [N] min', body 'Score [S] · [tide stage],
+    /// "title 'Opens in [N] min · [Spot name]', body 'Score [S] · [tide stage],
     /// gust [G] kt [direction]' — final copy, no placeholders."
     @Test("The copy matches AC3 exactly")
     func copyMatchesTheAC() {
@@ -41,8 +41,21 @@ struct LeadNotificationTests {
             window: subject, fireAt: now
         )
 
-        #expect(notification.title == "Bodega Head North Jetty opens in 45 min")
+        #expect(notification.title == "Opens in 45 min · Bodega Head North Jetty")
         #expect(notification.body == "Score 82 · Falling tide, gust 9 kt from NW")
+    }
+
+    /// The Lock Screen cuts a long title at its end: "Bodega Head North Jetty
+    /// opens i…". Nothing the user can name a spot may push the minutes there.
+    @Test("The minutes come before the spot's name, however long it is", arguments: [5, 60, 240])
+    func minutesComeFirst(lead: Int) {
+        let name = String(repeating: "Long Beach ", count: 8)
+        let subject = window(startsInMinutes: Double(lead))
+        let title = LeadNotificationContent.make(
+            spotName: name, spotId: subject.spotId, window: subject, fireAt: now
+        ).title
+        #expect(title.hasPrefix("Opens in \(lead) min"))
+        #expect(title.hasSuffix(name))
     }
 
     /// "no placeholders" taken literally. A format string that reached the user

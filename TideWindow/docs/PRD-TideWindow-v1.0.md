@@ -1025,7 +1025,7 @@ enum KeychainKey: String {
 | Context | The **only** notification in the app (R-3.2.1, AP-06). Scheduled at arm time, cancelled on disarm. |
 | Domain Rule Ref | R-3.2.1 → `NotificationScheduler.scheduleLeadOnly(for:)` / `AppError.liveActivityUnavailable(reason:)` is unrelated — a notification failure never blocks arming |
 | API Contract | None — local `UNTimeIntervalNotificationTrigger`. |
-| Acceptance Criteria | AC1 [UT-F303-01] P2 — exactly one pending request exists at any time; a unit test asserts `getPendingNotificationRequests().count <= 1`. AC2 [UT-F303-02] P2 — disarming cancels the request within the same transaction. AC3 [UT-F303-03] P2 — title "[Spot name] opens in [N] min", body "Score [S] · [tide stage], gust [G] kt [direction]" — final copy, no placeholders. AC4 [UT-F303-04] P2 — tapping routes to `.spotDetail(spotId:focusWindow:)`. AC5 [UT-F303-05] P2 — the notification contains no marketing, upsell, or re-engagement copy of any kind (AP-06). |
+| Acceptance Criteria | AC1 [UT-F303-01] P2 — exactly one pending request exists at any time; a unit test asserts `getPendingNotificationRequests().count <= 1`. AC2 [UT-F303-02] P2 — disarming cancels the request within the same transaction. AC3 [UT-F303-03] P2 — title "Opens in [N] min · [Spot name]", body "Score [S] · [tide stage], gust [G] kt [direction]" — final copy, no placeholders. AC4 [UT-F303-04] P2 — tapping routes to `.spotDetail(spotId:focusWindow:)`. AC5 [UT-F303-05] P2 — the notification contains no marketing, upsell, or re-engagement copy of any kind (AP-06). |
 | UI Spec | N/A — system notification presentation |
 | Figma | None — spec-driven |
 | Dependencies | E03-F01 |
@@ -1428,7 +1428,7 @@ enum OnboardingStep: Int, Hashable { case placeSpot = 1, confirmStation = 2, cho
 
 | Notification ID | Trigger | Title / Body (final copy) | Tap Action |
 |---|---|---|---|
-| `WINDOW_LEAD` | Scheduled locally at arm time, fires at `startAt − armLeadMinutes` | Title: "[Spot name] opens in [N] min" / Body: "Score [S] · [stage], gust [G] kt [direction]" | → `.spotDetail(spotId:focusWindow:)` |
+| `WINDOW_LEAD` | Scheduled locally at arm time, fires at `startAt − armLeadMinutes` | Title: "Opens in [N] min · [Spot name]" / Body: "Score [S] · [stage], gust [G] kt [direction]" | → `.spotDetail(spotId:focusWindow:)` |
 
 > This is the **only** notification the app can construct (R-3.2.1, AP-06). Permission is requested at first arm, behind the pre-prompt specified in E03-F01 AC5, never at launch. Denial fallback: the window still arms and the Live Activity still runs; the app never re-prompts and never nags.
 

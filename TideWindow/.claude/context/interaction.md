@@ -105,7 +105,7 @@
 
 | Notification ID | Trigger | Title / Body (final copy) | Tap Action |
 |---|---|---|---|
-| `WINDOW_LEAD` | Scheduled locally at arm time, fires at `startAt − armLeadMinutes` | Title: "[Spot name] opens in [N] min" / Body: "Score [S] · [stage], gust [G] kt [direction]" | → `.spotDetail(spotId:focusWindow:)` |
+| `WINDOW_LEAD` | Scheduled locally at arm time, fires at `startAt − armLeadMinutes` | Title: "Opens in [N] min · [Spot name]" / Body: "Score [S] · [stage], gust [G] kt [direction]" | → `.spotDetail(spotId:focusWindow:)` |
 
 > This is the **only** notification the app can construct (R-3.2.1, AP-06). Permission is requested at first arm, behind the pre-prompt specified in E03-F01 AC5, never at launch. Denial fallback: the window still arms and the Live Activity still runs; the app never re-prompts and never nags.
 

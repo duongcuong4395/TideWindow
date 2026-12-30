@@ -175,7 +175,7 @@ struct NotificationScopeTests {
     /// could be asserted, which changed this signature.
     static func lead(spotName: String) -> LeadNotification {
         LeadNotification(
-            title: "\(spotName) opens in 30 min",
+            title: "Opens in 30 min · \(spotName)",
             body: "Score 82 · Falling tide, gust 9 kt from NW",
             windowId: UUID(), spotId: UUID()
         )

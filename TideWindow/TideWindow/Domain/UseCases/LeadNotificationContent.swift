@@ -28,8 +28,12 @@ struct LeadNotification: Equatable, Sendable {
 enum LeadNotificationContent {
 
     /// AC3's exact shape:
-    ///   title — "[Spot name] opens in [N] min"
+    ///   title — "Opens in [N] min · [Spot name]"
     ///   body  — "Score [S] · [tide stage], gust [G] kt [direction]"
+    ///
+    /// The time comes first: the Lock Screen cuts a long title at its end, and
+    /// the user can do without the end of a spot's name but not without the
+    /// minutes.
     ///
     /// The body's second clause is `window.rationale`, which the scoring engine
     /// already generates in precisely that form (`windows.rationale.format`)
