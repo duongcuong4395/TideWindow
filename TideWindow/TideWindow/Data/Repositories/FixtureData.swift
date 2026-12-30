@@ -127,6 +127,24 @@ enum FixtureData {
         }
     }
 
+    /// One the user armed, an hour after it ended. Its score has moved since.
+    static func endedArmedWindow(for spots: [Spot], from instant: Date) -> [TideWindow] {
+        windows(for: Array(spots.prefix(1)), from: instant).prefix(1).map { window in
+            TideWindow(
+                id: UUID(uuid: (
+                    0xF3, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x00,
+                    0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+                )),
+                spotId: window.spotId,
+                startAt: instant.addingTimeInterval(-3 * 3600), endAt: instant.addingTimeInterval(-3600),
+                midHeightMeters: window.midHeightMeters, score: window.score, verdict: window.verdict,
+                confidence: window.confidence, status: .armed, tideFactor: window.tideFactor,
+                windFactor: window.windFactor, conditionFactor: window.conditionFactor,
+                rationale: window.rationale, scoredAt: window.scoredAt, scoreAtArm: 88
+            )
+        }
+    }
+
     /// Real OSM-shaped access points for the capture fixture.
     ///
     /// Named and unnamed deliberately mixed: an unnamed element falls back to

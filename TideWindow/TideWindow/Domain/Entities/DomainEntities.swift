@@ -120,6 +120,8 @@ struct TideWindow: Identifiable, Equatable, Sendable {
     /// Generated, <= 90 characters, localized.
     var rationale: String
     var scoredAt: Date
+    /// The score the user committed to. `score` moves on with every refresh.
+    var scoreAtArm: Int? = nil
 
     var duration: TimeInterval { endAt.timeIntervalSince(startAt) }
 

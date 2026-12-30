@@ -333,6 +333,7 @@ final class ArmWindowViewModel {
     /// record of — a countdown for a window that may have been voided by a rule
     /// edit or purged. Reconciling on launch is the only chance to catch it.
     func reconcileOnLaunch() async {
+        await WindowCompletion.completeEnded(in: windows, now: clock.now)
         let running = await activities.runningActivityWindowIds()
         do {
             armedWindowId = try await windows.armedWindow()?.id
@@ -355,7 +356,8 @@ final class ArmWindowViewModel {
             } ?? false
 
             if isOrphan || isNoLongerCommitted {
-                await activities.end(windowId: windowId, immediately: true)
+                // R-3.1.2: one that ran to its end stays readable for 15 minutes.
+                await activities.end(windowId: windowId, immediately: window?.status != .completed)
                 if window == nil {
                     // Nothing to say to the user: the window is gone, and so is
                     // the Activity. Telling them about a window they can no

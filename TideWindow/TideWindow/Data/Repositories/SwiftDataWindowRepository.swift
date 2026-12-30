@@ -106,12 +106,23 @@ actor SwiftDataWindowRepository: ModelActor, WindowRepository {
         return try modelContext.fetch(descriptor).first?.domain
     }
 
+    func lastCompletedWindow() async throws -> TideWindow? {
+        let completed = WindowStatus.completed.rawValue
+        var descriptor = FetchDescriptor<PersistedTideWindow>(
+            predicate: #Predicate { $0.statusRaw == completed },
+            sortBy: [SortDescriptor(\.endAt, order: .reverse)]
+        )
+        descriptor.fetchLimit = 1
+        return try modelContext.fetch(descriptor).first?.domain
+    }
+
     func setStatus(_ status: WindowStatus, forWindow windowId: UUID) async throws {
         var descriptor = FetchDescriptor<PersistedTideWindow>(
             predicate: #Predicate { $0.id == windowId }
         )
         descriptor.fetchLimit = 1
         guard let row = try modelContext.fetch(descriptor).first else { return }
+        if status == .armed { row.scoreAtArm = row.score }
         row.statusRaw = status.rawValue
         try modelContext.save()
     }

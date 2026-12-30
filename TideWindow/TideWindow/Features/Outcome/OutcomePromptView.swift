@@ -21,7 +21,7 @@ struct OutcomePromptView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State var viewModel: OutcomeViewModel
-    let onWorseThanScored: () -> Void
+    let onWorseThanScored: (UUID) -> Void
 
     var body: some View {
         // A ScrollView, not a bare VStack. At AX5 the fixed layout pushed the
@@ -55,7 +55,7 @@ struct OutcomePromptView: View {
         // NOT .interactiveDismissDisabled. AC9 requires the drag to dismiss
         // WITHOUT writing, and the ViewModel records only that the window was
         // asked about so the prompt does not reappear.
-        .task { }
+        .task { await viewModel.load() }
         .onDisappear {
             Task { await viewModel.dismissWithoutSubmitting() }
         }
@@ -63,18 +63,45 @@ struct OutcomePromptView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text(String(localized: "outcome.title"))
-                .font(AppFonts.headline)
-                .foregroundStyle(AppColors.textPrimary)
+            HStack(alignment: .firstTextBaseline) {
+                Text(String(localized: "outcome.title"))
+                    .font(AppFonts.headline)
+                    .foregroundStyle(AppColors.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: Spacing.s)
+                // Up here because below Save the medium sheet cuts it off.
+                Button(String(localized: "outcome.skip")) { dismiss() }
+                    .font(AppFonts.footnote)
+                    .foregroundStyle(AppColors.textPrimary)
+                    .frame(minWidth: AppTheme.minimumTapTarget, minHeight: AppTheme.minimumTapTarget)
+                    .contentShape(.rect)
+                    .buttonStyle(.plain)
+            }
+            details
+        }
+    }
+
+    private var details: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            if let timeSpan = viewModel.timeSpan {
+                Text(verbatim: [viewModel.spotName, timeSpan].compactMap(\.self).joined(separator: " · "))
+                    .font(AppFonts.subheadline)
+                    .foregroundStyle(AppColors.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let score = viewModel.scoreAtArm {
+                Text(String(format: String(localized: "outcome.scored"), score))
+                    .font(AppFonts.subheadline)
+                    .foregroundStyle(AppColors.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             Text(String(localized: "outcome.subtitle"))
                 .font(AppFonts.footnote)
                 .foregroundStyle(AppColors.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityValue(
-            String(format: String(localized: "outcome.a11y.scored"), viewModel.scoreAtArm)
-        )
     }
 
     private var choices: some View {
@@ -119,21 +146,21 @@ struct OutcomePromptView: View {
     }
 
     private var actions: some View {
-        VStack(spacing: Spacing.s) {
-            Button(String(localized: "outcome.submit")) {
-                Task {
-                    let worse = await viewModel.submit()
-                    HapticFeedback.notification(.success)
+        Button(String(localized: "outcome.submit")) {
+            Task {
+                let worse = await viewModel.submit()
+                HapticFeedback.notification(.success)
+                // The rule takes this sheet's place: dismissing it as well
+                // would close the one that is about to open.
+                if worse, let spotId = viewModel.spotId {
+                    onWorseThanScored(spotId)
+                } else {
                     dismiss()
-                    if worse { onWorseThanScored() }
                 }
             }
-            .buttonStyle(PrimaryButtonStyle(reduceMotion: reduceMotion))
-            .disabled(viewModel.selection == nil)
-
-            Button(String(localized: "outcome.skip")) { dismiss() }
-                .buttonStyle(SecondaryButtonStyle(reduceMotion: reduceMotion))
         }
+        .buttonStyle(PrimaryButtonStyle(reduceMotion: reduceMotion))
+        .disabled(viewModel.selection == nil)
     }
 
     private func title(for choice: OutcomeViewModel.Choice) -> String {

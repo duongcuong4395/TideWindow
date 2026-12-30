@@ -24,8 +24,15 @@ struct OutcomeViewModelTests {
     private func makeSUT(
         repository: MockOutcomeRepository = MockOutcomeRepository()
     ) -> (OutcomeViewModel, MockOutcomeRepository) {
+        let window = TideWindow(
+            id: windowId, spotId: UUID(), startAt: epoch, endAt: epoch.addingTimeInterval(7200),
+            midHeightMeters: 1, score: 40, verdict: .go, confidence: .full, status: .completed,
+            tideFactor: 1, windFactor: 1, conditionFactor: 1, rationale: "", scoredAt: epoch,
+            scoreAtArm: 82
+        )
         let sut = OutcomeViewModel(
-            windowId: windowId, scoreAtArm: 82,
+            windowId: windowId, windows: MockWindowRepository(windows: [window]),
+            spots: MockSpotRepository(), stationIndex: MockStationIndex(),
             repository: repository, clock: FixedClock(at: epoch)
         )
         return (sut, repository)

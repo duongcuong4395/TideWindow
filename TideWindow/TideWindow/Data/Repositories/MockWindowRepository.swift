@@ -45,7 +45,8 @@ actor MockWindowRepository: WindowRepository {
                     status: match.status,
                     tideFactor: merged.tideFactor, windFactor: merged.windFactor,
                     conditionFactor: merged.conditionFactor,
-                    rationale: merged.rationale, scoredAt: merged.scoredAt
+                    rationale: merged.rationale, scoredAt: merged.scoredAt,
+                    scoreAtArm: match.scoreAtArm
                 )
                 windows[match.id] = stored
                 result.append(stored)
@@ -74,9 +75,17 @@ actor MockWindowRepository: WindowRepository {
         return windows.values.first { $0.status == .armed || $0.status == .running }
     }
 
+    func lastCompletedWindow() async throws -> TideWindow? {
+        if let errorToThrow { throw errorToThrow }
+        return windows.values.filter { $0.status == .completed }.max { $0.endAt < $1.endAt }
+    }
+
     func setStatus(_ status: WindowStatus, forWindow windowId: UUID) async throws {
         if let errorToThrow { throw errorToThrow }
-        windows[windowId]?.status = status
+        guard var window = windows[windowId] else { return }
+        if status == .armed { window.scoreAtArm = window.score }
+        window.status = status
+        windows[windowId] = window
     }
 
     func purgeTerminal(olderThan cutoff: Date) async throws {

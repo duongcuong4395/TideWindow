@@ -1339,13 +1339,13 @@
         }
       }
     },
-    "outcome.a11y.scored": {
+    "outcome.scored": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "TideWindow scored this window %1$d out of 100."
+            "value": "Scored %d out of 100 when you armed it."
           }
         }
       }
@@ -1412,7 +1412,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your answer tunes the rule, not a rating."
+            "value": "If it was worse than scored, you can change the rule next."
           }
         }
       }

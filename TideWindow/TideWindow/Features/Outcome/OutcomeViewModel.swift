@@ -32,7 +32,13 @@ final class OutcomeViewModel {
     }
 
     let windowId: UUID
-    let scoreAtArm: Int
+
+    /// What is being asked about. The question can come a day later, and "how
+    /// was it" means nothing without it.
+    private(set) var spotName: String?
+    private(set) var timeSpan: String?
+    private(set) var spotId: UUID?
+    private(set) var scoreAtArm: Int?
 
     /// Selected but NOT submitted. AC9 turns on this distinction: a selection is
     /// not an answer, and dismissing with one made must write nothing.
@@ -40,19 +46,42 @@ final class OutcomeViewModel {
 
     private(set) var didSubmit = false
 
+    private let windows: any WindowRepository
+    private let spots: any SpotRepository
+    private let stationIndex: any StationIndex
     private let repository: any OutcomeRepository
     private let clock: any AppClock
 
     init(
         windowId: UUID,
-        scoreAtArm: Int,
+        windows: any WindowRepository,
+        spots: any SpotRepository,
+        stationIndex: any StationIndex,
         repository: any OutcomeRepository,
         clock: any AppClock = SystemClock()
     ) {
         self.windowId = windowId
-        self.scoreAtArm = scoreAtArm
+        self.windows = windows
+        self.spots = spots
+        self.stationIndex = stationIndex
         self.repository = repository
         self.clock = clock
+    }
+
+    func load() async {
+        guard spotId == nil, let window = try? await windows.window(id: windowId) else { return }
+        let spot = try? await spots.fetch(id: window.spotId)
+        var zone: TimeZone?
+        if let stationId = spot?.stationId, let station = try? await stationIndex.station(id: stationId) {
+            zone = TimeZone(identifier: station.timeZoneIdentifier)
+        }
+        timeSpan = (window.startAt..<window.endAt).formatted(
+            Date.IntervalFormatStyle(date: .abbreviated, time: .shortened, timeZone: zone ?? .gmt)
+        )
+        spotName = spot?.name
+        // Nil only for a window armed before this was recorded.
+        scoreAtArm = window.scoreAtArm ?? window.score
+        spotId = window.spotId
     }
 
     /// - Returns: whether the answer was "worse than scored", so the caller can
@@ -61,11 +90,12 @@ final class OutcomeViewModel {
     func submit() async -> Bool {
         guard let selection, didSubmit == false else { return false }
         didSubmit = true
+        await load()
 
         let outcome = WindowOutcome(
             id: UUID(), windowId: windowId, respondedAt: clock.now,
             attended: selection.attended, assessment: selection.assessment,
-            scoreAtArm: scoreAtArm
+            scoreAtArm: scoreAtArm ?? 0
         )
         try? await repository.save(outcome)
         return selection == .worseThanScored

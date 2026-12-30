@@ -172,6 +172,10 @@ protocol WindowRepository: Sendable {
     /// The single armed or running window, if any. R-3.1.1 allows exactly one.
     func armedWindow() async throws -> TideWindow?
 
+    /// The window that completed last, if any has.
+    func lastCompletedWindow() async throws -> TideWindow?
+
+    /// Arming also records the score the window has at that moment.
     func setStatus(_ status: WindowStatus, forWindow windowId: UUID) async throws
 
     /// R-4.2.2: terminal rows older than 30 days are purged. Non-terminal rows

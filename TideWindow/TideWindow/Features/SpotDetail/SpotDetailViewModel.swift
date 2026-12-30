@@ -213,7 +213,7 @@ final class SpotDetailViewModel {
         // here rendered the empty state on the most ordinary path into this
         // screen, which the first capture showed plainly.
         let all = try await windows.windows(forSpot: spot.id)
-            .filter { $0.status != .voided && $0.scoredAt >= spot.updatedAt }
+            .filter { $0.status.isTerminal == false && $0.scoredAt >= spot.updatedAt }
         let now = clock.now
         return all.first { $0.endAt > now } ?? all.last
     }
@@ -223,14 +223,14 @@ final class SpotDetailViewModel {
     private func hasOutdatedWindows(_ spot: Spot) async throws -> Bool {
         let now = clock.now
         return try await windows.windows(forSpot: spot.id).contains {
-            $0.status != .voided && $0.scoredAt < spot.updatedAt && $0.endAt > now
+            $0.status.isTerminal == false && $0.scoredAt < spot.updatedAt && $0.endAt > now
         }
     }
 
-    /// A voided window is kept only as a record. The tide it was made from is no
-    /// longer there, so it is not one to show or to arm.
+    /// A completed or voided window is kept only as a record. It is over, or the
+    /// tide it was made from is gone, so it is not one to show or to arm.
     private func liveWindow(_ id: UUID) async throws -> TideWindow? {
-        guard let window = try await windows.window(id: id), window.status != .voided else { return nil }
+        guard let window = try await windows.window(id: id), window.status.isTerminal == false else { return nil }
         return window
     }
 

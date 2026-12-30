@@ -157,6 +157,7 @@ final class WindowsViewModel {
     private func performRefresh(manual: Bool) async {
         forecastBanner = nil
         tideBanner = nil
+        await WindowCompletion.completeEnded(in: windowRepository, now: clock.now)
         // Armed again: the user has seen it and moved on.
         if let armed = try? await windowRepository.armedWindow(), armed.endAt > clock.now {
             armedWindowWasVoided = false
@@ -432,9 +433,10 @@ final class WindowsViewModel {
 
     private func save(_ windows: [TideWindow], for spot: Spot) async -> [TideWindow] {
         var windows = windows
+        // Again here: it may have ended while this refresh was under way.
+        await WindowCompletion.completeEnded(in: windowRepository, now: clock.now)
         var armed = try? await windowRepository.armedWindow()
-        // Once it is over, its going is not news.
-        if armed?.spotId != spot.id || (armed?.endAt ?? .distantPast) <= clock.now { armed = nil }
+        if armed?.spotId != spot.id { armed = nil }
 
         // R-2.1.1 only makes windows that have not begun. The one the user is
         // standing in is missing for that reason, not because the tide changed.

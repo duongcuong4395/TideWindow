@@ -336,13 +336,15 @@ final class PersistedTideWindow {
     var conditionFactor: Double
     var rationale: String
     var scoredAt: Date
+    /// Optional, so a store written before it existed still opens.
+    var scoreAtArm: Int?
 
     init(
         id: UUID, spotId: UUID, startAt: Date, endAt: Date,
         midHeightMeters: Double, score: Int, verdictRaw: String,
         confidenceRaw: String, statusRaw: String,
         tideFactor: Double, windFactor: Double, conditionFactor: Double,
-        rationale: String, scoredAt: Date
+        rationale: String, scoredAt: Date, scoreAtArm: Int? = nil
     ) {
         self.id = id
         self.spotId = spotId
@@ -358,6 +360,7 @@ final class PersistedTideWindow {
         self.conditionFactor = conditionFactor
         self.rationale = rationale
         self.scoredAt = scoredAt
+        self.scoreAtArm = scoreAtArm
     }
 }
 
@@ -371,7 +374,7 @@ extension PersistedTideWindow {
             status: WindowStatus(rawValue: statusRaw) ?? .derived,
             tideFactor: tideFactor, windFactor: windFactor,
             conditionFactor: conditionFactor,
-            rationale: rationale, scoredAt: scoredAt
+            rationale: rationale, scoredAt: scoredAt, scoreAtArm: scoreAtArm
         )
     }
 
@@ -385,10 +388,12 @@ extension PersistedTideWindow {
             statusRaw: window.status.rawValue,
             tideFactor: window.tideFactor, windFactor: window.windFactor,
             conditionFactor: window.conditionFactor,
-            rationale: window.rationale, scoredAt: window.scoredAt
+            rationale: window.rationale, scoredAt: window.scoredAt,
+            scoreAtArm: window.scoreAtArm
         )
     }
 
+    /// Everything a new derivation works out. `scoreAtArm` is not among it.
     func apply(_ window: TideWindow) {
         spotId = window.spotId
         startAt = window.startAt

@@ -30,6 +30,10 @@ struct RootView: View {
     /// a different window than the one they tapped.
     @State private var linkedWindowHasPassed = false
 
+    /// Set when a link or the notification brought the user in, until the app
+    /// goes to the background. They came for something, so nothing is asked.
+    @State private var arrivedByLink = false
+
     init(initialRoute: AppRoute? = nil) {
         self.initialRoute = initialRoute
     }
@@ -114,6 +118,8 @@ struct RootView: View {
             notificationDelegate.hasCompletedOnboarding = { hasCompletedOnboarding }
             notificationDelegate.onResolution = { resolution in apply(resolution) }
             UNUserNotificationCenter.current().delegate = notificationDelegate
+
+            await askAboutEndedWindow()
         }
         // Its own task: this one listens for as long as the app is on screen.
         .task { await dependencies.entitlements.observe(dependencies.purchases) }
@@ -122,6 +128,7 @@ struct RootView: View {
             switch phase {
             case .background:
                 dependencies.lifecycle.didEnterBackground()
+                arrivedByLink = false
             case .active:
                 // Re-derive rather than resume, when the absence was long
                 // enough that the numbers on screen may have aged past
@@ -136,6 +143,7 @@ struct RootView: View {
                     // A Live Activity can be dismissed, or its window voided,
                     // while the app is away.
                     await dependencies.makeArmWindowViewModel().reconcileOnLaunch()
+                    await askAboutEndedWindow()
                 }
             case .inactive:
                 break
@@ -194,16 +202,8 @@ struct RootView: View {
             )
         case .outcomePrompt(let windowId):
             OutcomePromptView(
-                viewModel: dependencies.makeOutcomeViewModel(
-                    windowId: windowId,
-                    // The score at arm time comes from the window row that
-                    // presented this prompt; until windows are persisted there
-                    // is nothing to look it up from, so it is recorded as 0 and
-                    // the calibration set carries an explicit "unknown" rather
-                    // than an invented number.
-                    scoreAtArm: 0
-                ),
-                onWorseThanScored: { router.dismissSheet() }
+                viewModel: dependencies.makeOutcomeViewModel(windowId: windowId),
+                onWorseThanScored: { spotId in router.go(to: .ruleEditor(spotId: spotId)) }
             )
 
         case .spotDetail(let spotId, let focusWindow):
@@ -287,10 +287,26 @@ struct RootView: View {
         }
     }
 
+    /// §12.3 row 10: "How was it?", on the first foreground after a window the
+    /// user armed has ended.
+    private func askAboutEndedWindow() async {
+        // A `-screen` launch shows the screen it names, and nothing over it.
+        guard initialRoute == nil || initialRoute == .windows else { return }
+        // A tapped link is delivered just after the app becomes active.
+        try? await Task.sleep(for: .seconds(1))
+        guard let window = await WindowCompletion.toAskAbout(
+            in: dependencies.windows, outcomes: dependencies.outcomes
+        ) else { return }
+        guard arrivedByLink == false, router.presentedSheet == nil, router.presentedCover == nil
+        else { return }
+        router.go(to: .outcomePrompt(windowId: window.id))
+    }
+
     /// One resolution path, two entry points: `.onOpenURL` and the E03-F03
     /// notification tap. Duplicating it is how the two drift apart, and the
     /// half that drifts is the one nobody opens by hand to check.
     private func apply(_ resolution: DeepLink.Resolution) {
+        arrivedByLink = true
         switch resolution {
         case .route(let route), .fallback(let route):
             router.resetAndPush(route)

@@ -159,10 +159,10 @@ final class AppDependencies {
         return viewModel
     }
 
-    func makeOutcomeViewModel(windowId: UUID, scoreAtArm: Int) -> OutcomeViewModel {
+    func makeOutcomeViewModel(windowId: UUID) -> OutcomeViewModel {
         OutcomeViewModel(
-            windowId: windowId, scoreAtArm: scoreAtArm,
-            repository: outcomes, clock: clock
+            windowId: windowId, windows: windows, spots: spotRepository,
+            stationIndex: stationIndex, repository: outcomes, clock: clock
         )
     }
 
@@ -269,6 +269,9 @@ final class AppDependencies {
     ) -> AppDependencies {
         let spots = FixtureData.spots(from: instant)
         let rules = FixtureData.rules(for: spots)
+        // For the UI test of the question that follows a window.
+        let endedWindow = ProcessInfo.processInfo.arguments.contains("-endedWindow")
+            ? FixtureData.endedArmedWindow(for: spots, from: instant) : []
         return AppDependencies(
             clock: FixedClock(at: instant),
             stationIndex: MockStationIndex(),
@@ -282,7 +285,7 @@ final class AppDependencies {
             ),
             outcomes: MockOutcomeRepository(),
             windows: MockWindowRepository(
-                windows: FixtureData.windows(for: spots, from: instant)
+                windows: FixtureData.windows(for: spots, from: instant) + endedWindow
             ),
             accessPoints: MockAccessPointRepository(
                 points: FixtureData.accessPoints(for: spots, from: instant)
