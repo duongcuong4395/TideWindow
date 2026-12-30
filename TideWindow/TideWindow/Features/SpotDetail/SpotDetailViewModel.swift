@@ -104,12 +104,15 @@ final class SpotDetailViewModel {
     /// Re-reads the window on screen after it was armed, disarmed or rescored.
     /// Quiet: no skeleton, the scrub stays where it was, and a failure leaves
     /// what is already shown.
-    func refresh(spotId: UUID) async {
+    ///
+    /// - Parameter rescoring: new scores are still being worked out, and another
+    ///   refresh follows when they are saved.
+    func refresh(spotId: UUID, rescoring: Bool = false) async {
         guard state != .idle else { return }
-        await fetch(spotId: spotId)
+        await fetch(spotId: spotId, rescoring: rescoring)
     }
 
-    private func fetch(spotId: UUID) async {
+    private func fetch(spotId: UUID, rescoring: Bool = false) async {
         latestFetch += 1
         let fetch = latestFetch
         let shown = state.value?.window.id
@@ -123,7 +126,18 @@ final class SpotDetailViewModel {
             state = .loaded(content)
         }
 
-        let outcome = await content(spotId: spotId, windowId: shown ?? focusWindow)
+        // Bound to another station: this chart is another place's tide, and a
+        // wrong time is worse than none.
+        if let content = state.value, let spot = try? await spots.fetch(id: spotId),
+           spot.stationId != content.spot.stationId {
+            guard fetch == latestFetch else { return }
+            state = .loading
+            scrubbedAt = nil
+        }
+
+        let outcome = await content(
+            spotId: spotId, windowId: shown ?? focusWindow, rescoring: rescoring
+        )
         // A later change is already being read. Its answer is the newer one.
         guard fetch == latestFetch else { return }
 
@@ -139,13 +153,18 @@ final class SpotDetailViewModel {
         state = outcome
     }
 
-    private func content(spotId: UUID, windowId: UUID?) async -> ViewState<SpotDetailContent> {
+    private func content(
+        spotId: UUID, windowId: UUID?, rescoring: Bool
+    ) async -> ViewState<SpotDetailContent> {
         do {
             let spot = try await spots.fetch(id: spotId)
             let station = try await station(for: spot)
 
-            guard let window = try await resolveWindow(windowId, spotId: spotId) else {
-                return .empty
+            guard let window = try await resolveWindow(windowId, spot: spot) else {
+                guard try await hasOutdatedWindows(spot) else { return .empty }
+                return rescoring
+                    ? .loading
+                    : .error(.predictionsUnavailable(stationId: spot.stationId ?? ""))
             }
 
             // §12h either side, so the curve shows the window in context rather
@@ -185,16 +204,27 @@ final class SpotDetailViewModel {
     /// A deep link names a window; opening the screen without one shows the next
     /// one. AC11's expired case still lands HERE — the flag is what tells the
     /// user why they are looking at a different window than the one they tapped.
-    private func resolveWindow(_ windowId: UUID?, spotId: UUID) async throws -> TideWindow? {
-        if let windowId, let window = try await liveWindow(windowId) { return window }
+    private func resolveWindow(_ windowId: UUID?, spot: Spot) async throws -> TideWindow? {
+        if let windowId, let window = try await liveWindow(windowId),
+           window.scoredAt >= spot.updatedAt { return window }
         // No focused window — reached from the Spots list, or the linked window
         // is gone. Fall back to the NEXT window that has not ended, which is
         // also AC11's "scrolled to the next window" behaviour. Returning nil
         // here rendered the empty state on the most ordinary path into this
         // screen, which the first capture showed plainly.
-        let all = try await windows.windows(forSpot: spotId).filter { $0.status != .voided }
+        let all = try await windows.windows(forSpot: spot.id)
+            .filter { $0.status != .voided && $0.scoredAt >= spot.updatedAt }
         let now = clock.now
         return all.first { $0.endAt > now } ?? all.last
+    }
+
+    /// Windows still ahead that were scored before the spot was last edited. They
+    /// are the old station's, and the new one has not replaced them.
+    private func hasOutdatedWindows(_ spot: Spot) async throws -> Bool {
+        let now = clock.now
+        return try await windows.windows(forSpot: spot.id).contains {
+            $0.status != .voided && $0.scoredAt < spot.updatedAt && $0.endAt > now
+        }
     }
 
     /// A voided window is kept only as a record. The tide it was made from is no

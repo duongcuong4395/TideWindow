@@ -28,11 +28,16 @@ final class StationPickerViewModel {
     private let spotId: UUID
     private let spots: any SpotRepository
     private let stationIndex: any StationIndex
+    private let clock: any AppClock
 
-    init(spotId: UUID, spots: any SpotRepository, stationIndex: any StationIndex) {
+    init(
+        spotId: UUID, spots: any SpotRepository, stationIndex: any StationIndex,
+        clock: any AppClock = SystemClock()
+    ) {
         self.spotId = spotId
         self.spots = spots
         self.stationIndex = stationIndex
+        self.clock = clock
     }
 
     func load() async {
@@ -97,11 +102,12 @@ final class StationPickerViewModel {
     /// `SpotRepository.save(_:station:)` exists to prevent — a spot persisted
     /// bound and read back unbound silently destroys every prediction after it.
     func select(_ candidate: StationCandidate) async {
-        guard candidate.isWithinBindingRange else { return }
+        // The one already chosen: nothing changes, and nothing is rescored.
+        guard candidate.isWithinBindingRange, candidate.station.id != selectedId else { return }
         do {
             var spot = try await spots.fetch(id: spotId)
             spot.stationId = candidate.station.id
-            spot.updatedAt = Date()
+            spot.updatedAt = clock.now
             try await spots.save(spot, station: candidate.station)
             selectedId = candidate.station.id
             onSpotsChanged()

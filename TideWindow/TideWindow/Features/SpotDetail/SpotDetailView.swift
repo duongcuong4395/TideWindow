@@ -28,6 +28,8 @@ struct SpotDetailView: View {
     let windowHasPassed: Bool
     let onPaywall: () -> Void
     let onEditRule: (UUID) -> Void
+    let onProvenance: (String) -> Void
+    let onChangeStation: (UUID) -> Void
 
     @State private var viewModel: SpotDetailViewModel?
     @State private var arm: ArmWindowViewModel?
@@ -39,10 +41,10 @@ struct SpotDetailView: View {
             .navigationBarTitleDisplayMode(.inline)
             .task { await start() }
             // Arming shows at once; a saved rule shows again when its scores land.
-            .onChange(of: [deps.data.windowsRevision, deps.data.savedScoresRevision]) { _, _ in
+            .onChange(of: [deps.data.windowsRevision, deps.data.savedScoresRevision]) { old, new in
                 Task {
                     await arm?.disarmIfInvalidated()
-                    await viewModel?.refresh(spotId: spotId)
+                    await viewModel?.refresh(spotId: spotId, rescoring: old[1] == new[1])
                 }
             }
     }
@@ -67,6 +69,15 @@ struct SpotDetailView: View {
                 message: String(localized: "spot_detail.empty.body")
             )
             .padding(.top, AppTheme.sectionGap)
+        case .error(let error) where error.isAboutTheStation:
+            // ERR-TID-001: asking the same station again is not the way out.
+            ErrorStateView(
+                headline: error.errorDescription ?? String(localized: "windows.error.headline"),
+                message: nil,
+                retryTitle: String(localized: "spot_detail.pick_station")
+            ) {
+                onChangeStation(spotId)
+            }
         case .error(let error):
             ErrorStateView(
                 headline: error.errorDescription ?? String(localized: "windows.error.headline"),
@@ -163,21 +174,48 @@ struct SpotDetailView: View {
             // distance INLINE. This screen shows a height, so its provenance is
             // not allowed to hide behind a tap.
             if let station = loaded.station {
-                Text(
-                    String(
-                        format: String(localized: "spot_detail.station.format"),
-                        station.name, station.id, station.datum,
-                        Self.distance(loaded.stationDistanceMeters)
-                    )
-                )
-                .font(AppFonts.footnote)
-                .foregroundStyle(AppColors.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
+                Button {
+                    HapticFeedback.impact(.light)
+                    onProvenance(station.id)
+                } label: {
+                    HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
+                        Text(
+                            String(
+                                format: String(localized: "spot_detail.station.format"),
+                                station.name, station.id, station.datum,
+                                Self.distance(loaded.stationDistanceMeters)
+                            )
+                        )
+                        .foregroundStyle(AppColors.textSecondary)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        Image(systemName: "info.circle")
+                            .foregroundStyle(AppColors.primary)
+                            .accessibilityHidden(true)
+                    }
+                    .font(AppFonts.footnote)
+                    .frame(minHeight: AppTheme.minimumTapTarget)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(String(localized: "spot_detail.station.hint"))
             }
+
+            Button {
+                HapticFeedback.impact(.light)
+                onChangeStation(loaded.spot.id)
+            } label: {
+                Text("spot_detail.change_station")
+                    .font(AppFonts.footnote.weight(.semibold))
+                    .foregroundStyle(AppColors.primary)
+                    .frame(minHeight: AppTheme.minimumTapTarget)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
         }
         .padding(.horizontal, Spacing.l)
         .padding(.top, Spacing.s)
-        .padding(.bottom, Spacing.xl)
+        .padding(.bottom, Spacing.l)
         .frame(maxWidth: .infinity, alignment: .leading)
         // The bar's deep water carries on under the name, and stays joined to
         // it when the page is pulled down.
@@ -493,5 +531,12 @@ struct SpotDetailView: View {
             formatter.timeZone = timeZone
         }
         return date.formatted(formatter)
+    }
+}
+
+private extension AppError {
+    var isAboutTheStation: Bool {
+        if case .predictionsUnavailable = self { return true }
+        return false
     }
 }

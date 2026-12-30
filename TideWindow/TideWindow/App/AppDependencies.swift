@@ -118,7 +118,7 @@ final class AppDependencies {
 
     func makeStationPickerViewModel(spotId: UUID) -> StationPickerViewModel {
         let viewModel = StationPickerViewModel(
-            spotId: spotId, spots: spotRepository, stationIndex: stationIndex
+            spotId: spotId, spots: spotRepository, stationIndex: stationIndex, clock: clock
         )
         viewModel.onSpotsChanged = { [data] in data.spotsDidChange() }
         return viewModel

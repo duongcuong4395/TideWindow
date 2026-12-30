@@ -20,10 +20,28 @@ struct ProvenanceView: View {
 
     let stationId: String
 
+    @Environment(\.dismiss) private var dismiss
+
     @State private var station: Station?
     @State private var failed = false
 
     var body: some View {
+        NavigationStack {
+            content
+                .seaChrome()
+                .navigationTitle(Text("provenance.title"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(String(localized: "common.done.button")) { dismiss() }
+                            .tint(AppColors.glass)
+                    }
+                }
+        }
+        .task { await load() }
+    }
+
+    private var content: some View {
         Group {
             if let station {
                 loaded(station)
@@ -39,10 +57,6 @@ struct ProvenanceView: View {
                     .padding(Spacing.l)
             }
         }
-        .background(AppColors.background)
-        .navigationTitle(Text("provenance.title"))
-        .navigationBarTitleDisplayMode(.inline)
-        .task { await load() }
     }
 
     private func loaded(_ station: Station) -> some View {

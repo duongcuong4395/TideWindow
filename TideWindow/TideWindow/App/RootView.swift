@@ -214,7 +214,9 @@ struct RootView: View {
                 // already ended, so the screen can say so.
                 windowHasPassed: linkedWindowHasPassed,
                 onPaywall: { router.go(to: .paywall(context: .liveActivity)) },
-                onEditRule: { spotId in router.go(to: .ruleEditor(spotId: spotId)) }
+                onEditRule: { spotId in router.go(to: .ruleEditor(spotId: spotId)) },
+                onProvenance: { stationId in router.go(to: .provenance(stationId: stationId)) },
+                onChangeStation: { spotId in router.go(to: .stationPicker(spotId: spotId)) }
             )
 
         case .factorBreakdown(let windowId):

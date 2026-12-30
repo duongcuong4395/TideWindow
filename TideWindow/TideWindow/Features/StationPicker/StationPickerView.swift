@@ -102,6 +102,14 @@ struct StationPickerView: View {
                     )
                 }
                 .listRowBackground(AppColors.surface)
+            } header: {
+                // Above the list: one tap changes the station, so what that
+                // does has to be read first.
+                Text("station_picker.explanation")
+                    .font(AppFonts.footnote)
+                    .foregroundStyle(AppColors.textSecondary)
+                    .textCase(nil)
+                    .padding(.bottom, Spacing.s)
             } footer: {
                 // AC6: the bundled index may be stale. Binding still works —
                 // this says when the list was last checked rather than

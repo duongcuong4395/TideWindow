@@ -438,7 +438,8 @@ final class WindowsViewModel {
 
         // R-2.1.1 only makes windows that have not begun. The one the user is
         // standing in is missing for that reason, not because the tide changed.
-        if let underWay = armed, underWay.startAt < clock.now {
+        // Unless it is another station's: scored before the spot was edited.
+        if let underWay = armed, underWay.startAt < clock.now, underWay.scoredAt >= spot.updatedAt {
             windows.append(underWay)
         }
 
