@@ -92,7 +92,11 @@ actor BundledStationIndex: StationIndex {
         let lng: Double
         let kind: String
         let state: String
-        let utcOffsetHours: Int?
+        /// IANA, worked out from the station's position when the snapshot is
+        /// built (`scripts/station_zones.py`). NOAA's list has only a UTC
+        /// offset, which loses daylight saving and would shift every time in
+        /// the app by an hour for half the year.
+        let timeZone: String
 
         var station: Station {
             Station(
@@ -107,23 +111,9 @@ actor BundledStationIndex: StationIndex {
                 // not state the datum, so the request-layer default stands here
                 // and is corrected from per-station metadata when it is fetched.
                 datum: "MLLW",
-                // ⚠️ The metadata list carries a UTC OFFSET, not an IANA
-                // identifier, so a true zone cannot be derived here without a
-                // tz database. A fixed-offset zone would silently lose DST and
-                // shift every displayed tide time by an hour for half the year,
-                // which §20.6 forbids ("times displayed in the STATION's time
-                // zone"). The identifier is resolved from the per-station
-                // metadata endpoint when a spot binds; this offset is only the
-                // offline fallback, and is marked so nobody mistakes it for the
-                // real thing.
-                timeZoneIdentifier: Self.fallbackZoneIdentifier(offsetHours: utcOffsetHours),
+                timeZoneIdentifier: timeZone,
                 lastMetadataFetch: .distantPast
             )
-        }
-
-        static func fallbackZoneIdentifier(offsetHours: Int?) -> String {
-            guard let offsetHours else { return "GMT" }
-            return offsetHours == 0 ? "GMT" : String(format: "GMT%+d", offsetHours)
         }
     }
 }

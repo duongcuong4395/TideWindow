@@ -56,11 +56,6 @@ for s in stations:
         "lng": round(float(lng), 5),
         "kind": kind,
         "state": s.get("state") or "",
-        # UTC offset in hours. NOT an IANA identifier — the metadata list does
-        # not carry one. See the note in BundledStationIndex.swift: the real
-        # identifier is resolved from the per-station metadata endpoint when a
-        # spot binds, and this offset is the offline fallback.
-        "utcOffsetHours": s.get("timezonecorr"),
     })
 
 out.sort(key=lambda x: x["id"])
@@ -75,5 +70,8 @@ with open(out_path, "w") as f:
     f.write("\n")
 print(f"✅ wrote {out_path}: {len(out)} stations ({skipped} skipped for missing fields)")
 PY
+
+# The list's own UTC offset is left out: it has no daylight saving.
+python3 "$(dirname "$0")/station_zones.py" "$OUT"
 
 echo "▶ Refreshed. Commit the regenerated snapshot."

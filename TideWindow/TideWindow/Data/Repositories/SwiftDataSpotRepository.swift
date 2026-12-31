@@ -78,11 +78,28 @@ actor SwiftDataSpotRepository: ModelActor, SpotRepository {
         try modelContext.save()
     }
 
-    /// Upserts the station a spot binds to, so `save` can attach it. The station
-    /// index is a read-only bundled snapshot, so this is the only place station
-    /// rows are written.
+    /// Brings the saved copies of stations up to the bundled index, which an
+    /// app update can correct. The app reads stations from the index, but the
+    /// widget has only these copies. True when any of them changed.
+    func updateStations(from index: any StationIndex) async -> Bool {
+        do {
+            var current: [Station] = []
+            for saved in try modelContext.fetch(FetchDescriptor<PersistedStation>()).map(\.domain) {
+                if let station = try? await index.station(id: saved.id), station != saved { current.append(station) }
+            }
+            for station in current { try persistedStation(id: station.id)?.apply(station) }
+            try modelContext.save()
+            return current.isEmpty == false
+        } catch {
+            AppLogger.data.error("Saved stations could not be brought up to date")
+            return false
+        }
+    }
+
+    /// Upserts the station a spot binds to, so `save` can attach it.
     private func upsertStation(_ station: Station) throws -> PersistedStation {
         if let existing = try persistedStation(id: station.id) {
+            existing.apply(station)
             return existing
         }
         let created = PersistedStation(domain: station)

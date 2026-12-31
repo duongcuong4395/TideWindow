@@ -214,9 +214,10 @@ final class AppDependencies {
             let container = try AppDatabase.makeContainer()
             let stationIndex = BundledStationIndex()
             let (tides, accessPoints) = livePublicData(stationIndex: stationIndex)
-            return AppDependencies(
+            let spots = SwiftDataSpotRepository(modelContainer: container)
+            let dependencies = AppDependencies(
                 stationIndex: stationIndex,
-                spotRepository: SwiftDataSpotRepository(modelContainer: container),
+                spotRepository: spots,
                 ruleRepository: SwiftDataRuleRepository(modelContainer: container),
                 tidePredictions: tides,
                 outcomes: SwiftDataOutcomeRepository(modelContainer: container),
@@ -225,6 +226,10 @@ final class AppDependencies {
                 entitlement: StoreKitEntitlementService(),
                 purchases: StoreKitPurchaseService()
             )
+            Task {
+                if await spots.updateStations(from: stationIndex) { dependencies.reloadWidget() }
+            }
+            return dependencies
         } catch {
             AppLogger.data.error("Persistent store unavailable; running in memory this session")
             return inMemoryFallback()

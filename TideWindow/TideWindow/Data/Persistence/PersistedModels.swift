@@ -152,6 +152,16 @@ extension PersistedStation {
             lastMetadataFetch: station.lastMetadataFetch
         )
     }
+
+    func apply(_ station: Station) {
+        name = station.name
+        latitude = station.latitude
+        longitude = station.longitude
+        stationTypeRaw = station.stationType.rawValue
+        datum = station.datum
+        timeZoneIdentifier = station.timeZoneIdentifier
+        lastMetadataFetch = station.lastMetadataFetch
+    }
 }
 
 // MARK: - Rule
