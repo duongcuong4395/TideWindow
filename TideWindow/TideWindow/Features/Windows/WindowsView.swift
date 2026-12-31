@@ -175,7 +175,7 @@ struct WindowsView: View {
     private func dayHeader(_ item: RankedWindow) -> some View {
         var formatter = Date.FormatStyle.dateTime.weekday(.wide).day().month(.wide)
         formatter.timeZone = item.timeZone
-        return Text(item.window.startAt.formatted(formatter))
+        return Text(item.day(now: .now).formatted(formatter))
         .font(AppFonts.subheadline.weight(.semibold))
         .foregroundStyle(AppColors.primary)
         .padding(.top, Spacing.m)
@@ -286,7 +286,7 @@ struct WindowsView: View {
     /// True when this row opens a new calendar day — evaluated in EACH row's own
     /// station zone, because two spots in different zones can legitimately
     /// disagree about which day a given instant falls on.
-    static func startsNewDay(at index: Int, in ranked: [RankedWindow]) -> Bool {
+    static func startsNewDay(at index: Int, in ranked: [RankedWindow], now: Date = .now) -> Bool {
         guard index > 0 else { return true }
         let current = ranked[index]
         let previous = ranked[index - 1]
@@ -296,9 +296,9 @@ struct WindowsView: View {
         var previousCalendar = Calendar(identifier: .gregorian)
         previousCalendar.timeZone = previous.timeZone
 
-        let currentDay = calendar.dateComponents([.year, .month, .day], from: current.window.startAt)
+        let currentDay = calendar.dateComponents([.year, .month, .day], from: current.day(now: now))
         let previousDay = previousCalendar.dateComponents(
-            [.year, .month, .day], from: previous.window.startAt
+            [.year, .month, .day], from: previous.day(now: now)
         )
         return currentDay != previousDay
     }

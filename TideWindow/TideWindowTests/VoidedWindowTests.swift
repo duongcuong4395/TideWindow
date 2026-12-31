@@ -176,8 +176,7 @@ struct VoidedWindowTests {
         #expect(list.armedWindowWasVoided == false, "the user did this themselves")
     }
 
-    /// The derivation only makes windows that have not begun, so every refresh
-    /// after the start used to void the one the user was standing in.
+    /// A new rule is about the next window, not the one the user is standing in.
     @Test("An armed window that has begun stays armed and on top")
     func windowUnderWayIsKept() async throws {
         let (store, id) = try await store(arming: window(startsInHours: -1))

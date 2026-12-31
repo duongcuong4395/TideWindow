@@ -125,6 +125,17 @@ struct TideWindow: Identifiable, Equatable, Sendable {
 
     var duration: TimeInterval { endAt.timeIntervalSince(startAt) }
 
+    /// The tide is in it at this moment.
+    func isOpen(at now: Date) -> Bool { startAt <= now && now < endAt }
+
+    /// The same window made again. Ids differ: each derivation mints new ones.
+    /// To the second, as the store matches them.
+    func isSameSpan(as other: TideWindow) -> Bool {
+        spotId == other.spotId
+            && startAt.timeIntervalSince1970.rounded() == other.startAt.timeIntervalSince1970.rounded()
+            && endAt.timeIntervalSince1970.rounded() == other.endAt.timeIntervalSince1970.rounded()
+    }
+
     /// MET Norway's step from about the third day on. Before that it is hourly.
     static let widestForecastStep: TimeInterval = 6 * 3600
 

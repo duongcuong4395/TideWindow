@@ -48,8 +48,13 @@ struct WindowDerivationService: WindowDerivationServicing {
         }
 
         let now = clock.now
+        // From before now, or the window the tide is in at this moment is not
+        // made, and the refresh that follows deletes it (R-2.3.1 lists it until
+        // it ends). R-2.1.1 also needs the extreme BEFORE a window to bracket
+        // it, and the longest gap it accepts between two is sixteen hours.
         let horizon = DateInterval(
-            start: now, duration: Double(horizonDays) * 86_400
+            start: now.addingTimeInterval(-2 * 86_400),
+            end: now.addingTimeInterval(Double(horizonDays) * 86_400)
         )
 
         // AC4 / AC10: bail before doing work if the caller already lost interest.
@@ -59,11 +64,9 @@ struct WindowDerivationService: WindowDerivationServicing {
 
         let extremes = try await predictions.extremes(
             stationId: stationId,
-            // R-2.1.1 needs the extreme BEFORE the horizon starts to bracket a
-            // window that begins near `now`, and the one after it to close the
-            // final segment. Without the padding the first and last windows of
-            // every refresh silently vanish.
-            from: now.addingTimeInterval(-2 * 86_400),
+            // Past the end as well, for the extreme that closes the final
+            // segment. Without it the last window of every refresh vanishes.
+            from: horizon.start,
             to: horizon.end.addingTimeInterval(2 * 86_400)
         )
 
@@ -82,6 +85,6 @@ struct WindowDerivationService: WindowDerivationServicing {
             extremes: extremes, rule: rule, spotId: spot.id,
             coordinate: Coordinate(latitude: spot.latitude, longitude: spot.longitude),
             horizon: horizon
-        )
+        ).filter { $0.endAt > now }
     }
 }

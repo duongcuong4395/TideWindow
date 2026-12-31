@@ -438,10 +438,11 @@ final class WindowsViewModel {
         var armed = try? await windowRepository.armedWindow()
         if armed?.spotId != spot.id { armed = nil }
 
-        // R-2.1.1 only makes windows that have not begun. The one the user is
-        // standing in is missing for that reason, not because the tide changed.
+        // The user may be standing in it by now. A new rule that would not make
+        // it is about the next one, so it stays until it ends.
         // Unless it is another station's: scored before the spot was edited.
-        if let underWay = armed, underWay.startAt < clock.now, underWay.scoredAt >= spot.updatedAt {
+        if let underWay = armed, underWay.startAt < clock.now, underWay.scoredAt >= spot.updatedAt,
+           windows.contains(where: { $0.isSameSpan(as: underWay) }) == false {
             windows.append(underWay)
         }
 

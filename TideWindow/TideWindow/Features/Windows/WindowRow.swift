@@ -34,12 +34,18 @@ struct WindowRow: View {
     private var isAnswer: Bool { isFirst && isGo }
 
     var body: some View {
-        card
-        .contentShape(.rect)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(accessibilityLabel)
-        .accessibilityValue(accessibilityValue)
-        .accessibilityHint(String(localized: "windows.row.hint"))
+        // Drawn again when the window opens and when it ends: the list may be on
+        // screen at that moment, with no refresh to do it. The date comes from
+        // the schedule: with `.now` and no last date, "Open now" stayed on after
+        // the end.
+        TimelineView(.explicit([.distantPast, window.startAt, window.endAt, .distantFuture])) { context in
+            card(now: context.date)
+                .contentShape(.rect)
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel(accessibilityLabel)
+                .accessibilityValue(accessibilityValue(now: context.date))
+                .accessibilityHint(String(localized: "windows.row.hint"))
+        }
         .onAppear { fillTrack() }
         // A refresh replaces the saved list in place, so the row never reappears.
         .onChange(of: window.score) { fillTrack() }
@@ -48,9 +54,9 @@ struct WindowRow: View {
     // MARK: - Card
 
     @ViewBuilder
-    private var card: some View {
+    private func card(now: Date) -> some View {
         if isAnswer {
-            columns
+            columns(now: now)
                 .padding(.bottom, Spacing.s)
                 .background(alignment: .bottom) {
                     WaveShape(amplitude: 4, wavelength: 110, phase: 0.2)
@@ -61,11 +67,11 @@ struct WindowRow: View {
                 .clipShape(.rect(cornerRadius: AppTheme.Radius.card))
                 .onDeepWater()
         } else {
-            columns.surfaceTier(.raised)
+            columns(now: now).surfaceTier(.raised)
         }
     }
 
-    private var columns: some View {
+    private func columns(now: Date) -> some View {
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.s))
             : AnyLayout(HStackLayout(alignment: .top, spacing: Spacing.m))
@@ -73,7 +79,7 @@ struct WindowRow: View {
         return layout {
             ScoreGauge(score: window.score, level: trackFraction, isAnswer: isAnswer)
             VStack(alignment: .leading, spacing: Spacing.s) {
-                header
+                header(now: now)
                 track
                 rationale
             }
@@ -87,7 +93,7 @@ struct WindowRow: View {
     /// The name over the time. Side by side, the gauge left the name so little
     /// room that "Bodega Head North Jetty" lost its end, and at AX5 the time
     /// range lost its own. A window is a span: both ends have to be there.
-    private var header: some View {
+    private func header(now: Date) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
                 if window.status == .armed || window.status == .running {
@@ -117,7 +123,7 @@ struct WindowRow: View {
                 PartialBadge(confidence: window.confidence)
             }
 
-            Text(timeRange)
+            Text(when(now: now))
                 // Monospaced because these sit in a column and are read down it;
                 // proportional digits make the column ragged.
                 .font(AppFonts.numeric(Font.subheadline))
@@ -205,6 +211,13 @@ struct WindowRow: View {
         return "\(window.startAt.formatted(formatter))–\(window.endAt.formatted(formatter))"
     }
 
+    /// An open window can be used now, and a time range alone leaves the user to
+    /// work that out.
+    func when(now: Date) -> String {
+        guard window.isOpen(at: now) else { return timeRange }
+        return String(format: String(localized: "windows.open_now.format"), timeRange)
+    }
+
     // MARK: - Accessibility
 
     /// VoiceOver reads the verdict and the score as words, because the visual
@@ -214,10 +227,10 @@ struct WindowRow: View {
         "\(ranked.spotName), \(window.verdict.localizedDescription)"
     }
 
-    var accessibilityValue: String {
+    func accessibilityValue(now: Date) -> String {
         String(
             format: String(localized: "windows.row.a11y_value"),
-            window.score, timeRange, SpokenWind.expand(window.rationale)
+            window.score, when(now: now), SpokenWind.expand(window.rationale)
         )
     }
 }

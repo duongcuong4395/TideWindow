@@ -60,11 +60,9 @@ struct WindowDerivationServiceTests {
         #expect(windows.allSatisfy { $0.status == .derived })
     }
 
-    /// The fetch window is padded either side of the horizon. R-2.1.1 needs the
-    /// extreme BEFORE the horizon starts to bracket a window beginning near
-    /// `now` — without it the first and last windows of every refresh silently
-    /// vanish, which looks like a data gap rather than a bug.
-    @Test("The fetch range is padded beyond the horizon")
+    /// G3. R-2.3.1 lists a window until it ENDS, and a window that is not made
+    /// here is deleted by the refresh. It takes the extreme before `now` too.
+    @Test("A window that is open now is made")
     func fetchRangeIsPadded() async throws {
         // Extremes strictly BEFORE the horizon start, bracketing a falling
         // segment that reaches into it.
@@ -80,10 +78,20 @@ struct WindowDerivationServiceTests {
             for: makeSpot(), rule: makeRule(), horizonDays: 7
         )
 
-        // The segment starts before `now`, so the derived window is clipped out
-        // by the horizon post-condition — but the EXTREMES were still fetched,
-        // which is what the padding guarantees.
-        #expect(windows.isEmpty, "a window starting before now is outside the horizon")
+        #expect(windows.map(\.startAt) == [epoch.addingTimeInterval(-3600)])
+    }
+
+    @Test("A window that has ended is not made, and neither is one ending right now", arguments: [-1.0, 0])
+    func endedIsNotMade(hours: Double) async throws {
+        let over = [
+            TideExtreme(id: UUID(), timestamp: epoch.addingTimeInterval((hours - 6) * 3600),
+                        heightMeters: 1.8, kind: .high, datum: "MLLW", fetchedAt: epoch),
+            TideExtreme(id: UUID(), timestamp: epoch.addingTimeInterval(hours * 3600),
+                        heightMeters: 0.2, kind: .low, datum: "MLLW", fetchedAt: epoch),
+        ]
+        let (sut, _) = makeSUT(extremes: over)
+
+        #expect(try await sut.deriveWindows(for: makeSpot(), rule: makeRule(), horizonDays: 7).isEmpty)
     }
 
     // MARK: - AC4 / AC10 cancellation

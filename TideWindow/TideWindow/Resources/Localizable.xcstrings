@@ -3613,6 +3613,18 @@
         }
       }
     },
+    "windows.open_now.format": {
+      "comment": "Time line of a window row while the window is open. The argument is its time range.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open now · %@"
+          }
+        }
+      }
+    },
     "windows.partial.badge": {
       "extractionState": "manual",
       "localizations": {

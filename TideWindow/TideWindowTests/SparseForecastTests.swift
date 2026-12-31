@@ -164,7 +164,7 @@ struct SparseForecastTests {
         let gusty = try await rows(windows: [2], samples: [Self.sample(at: 3, wind: 9, gust: 14)])
         for (window, ending) in [(sustained[0], "wind 9 knots from northwest"), (gusty[0], "gust 14 knots from northwest")] {
             let row = WindowRow(ranked: RankedWindow(window: window, spotName: "Alpha"), isFirst: true)
-            #expect(row.accessibilityValue.hasSuffix(", \(ending)"), "got \(row.accessibilityValue)")
+            #expect(row.accessibilityValue(now: Self.epoch).hasSuffix(", \(ending)"), "got \(row.accessibilityValue(now: Self.epoch))")
         }
     }
 

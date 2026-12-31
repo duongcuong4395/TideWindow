@@ -32,6 +32,10 @@ struct RankedWindow: Equatable, Sendable, Identifiable {
         TimeZone(identifier: timeZoneIdentifier) ?? .gmt
     }
 
+    /// What the day header names. One that began last night and is still open
+    /// belongs to today.
+    func day(now: Date) -> Date { window.isOpen(at: now) ? now : window.startAt }
+
     init(window: TideWindow, spotName: String, timeZoneIdentifier: String = "GMT") {
         self.window = window
         self.spotName = spotName
