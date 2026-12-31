@@ -57,7 +57,7 @@ struct WindowTimelineProvider: TimelineProvider {
 }
 
 struct TideWindowWidget: Widget {
-    let kind = "TideWindowNextWindow"
+    let kind = WindowTimeline.kind
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: WindowTimelineProvider()) { entry in

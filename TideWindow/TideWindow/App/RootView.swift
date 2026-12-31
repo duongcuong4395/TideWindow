@@ -143,6 +143,7 @@ struct RootView: View {
                     dependencies.data.windowsDidChange()
                 }
                 dependencies.lifecycle.didBecomeActive()
+                dependencies.reloadWidget()
                 Task {
                     // A Live Activity can be dismissed, or its window voided,
                     // while the app is away.

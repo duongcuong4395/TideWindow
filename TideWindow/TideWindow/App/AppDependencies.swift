@@ -16,6 +16,7 @@
 
 import Foundation
 import Observation
+import WidgetKit
 
 @Observable
 @MainActor
@@ -51,6 +52,9 @@ final class AppDependencies {
     let accessPoints: any AccessPointRepository
     let liveActivities: any LiveActivityCoordinating
     let notifications: any NotificationScheduling
+    /// The widget keeps what it last read, for up to a day, until it is told to
+    /// read again (§17.7).
+    @ObservationIgnored let reloadWidget: () -> Void
 
     /// No parameter may default to a mock. A forgotten argument then compiles,
     /// and `live()` ships the mock: that is how every user became Pro (G1).
@@ -72,7 +76,10 @@ final class AppDependencies {
         entitlement: any EntitlementService,
         purchases: any PurchaseService,
         placeSearch: any PlaceSearchService = MapKitPlaceSearchService(),
-        settings: UserSettingsStore? = nil
+        settings: UserSettingsStore? = nil,
+        reloadWidget: @escaping () -> Void = {
+            WidgetCenter.shared.reloadTimelines(ofKind: WindowTimeline.kind)
+        }
     ) {
         self.settings = settings ?? UserSettingsStore()
         self.clock = clock
@@ -94,6 +101,8 @@ final class AppDependencies {
         self.entitlements = EntitlementStore(service: entitlement)
         self.lifecycle = AppLifecycle(clock: clock)
         self.placeSearch = placeSearch
+        self.reloadWidget = reloadWidget
+        self.data.onChange = reloadWidget
         self.settings.onLeadMinutesChanged = { [weak self] in self?.updateReminder() }
     }
 

@@ -42,21 +42,28 @@ final class AppDataStore {
     /// caller remember that is how one of them gets forgotten.
     private(set) var rulesRevision = 0
 
+    /// The widget is another process and observes nothing here. It has to be told.
+    @ObservationIgnored var onChange: () -> Void = {}
+
     func spotsDidChange() {
+        defer { onChange() }
         spotsRevision &+= 1
         // A spot's station binding changes its windows (R-2.1.1 re-run).
         windowsRevision &+= 1
     }
 
     func windowsDidChange() {
+        defer { onChange() }
         windowsRevision &+= 1
     }
 
     func scoresWereSaved() {
+        defer { onChange() }
         savedScoresRevision &+= 1
     }
 
     func rulesDidChange() {
+        defer { onChange() }
         rulesRevision &+= 1
         // R-2.2.1: the rule IS the scoring input. A rule that changed without
         // invalidating windows leaves the list showing scores computed against

@@ -35,6 +35,9 @@ struct WindowEntry: TimelineEntry, Equatable {
 
 enum WindowTimeline {
 
+    /// The widget's name for the system, and what the app asks it to redraw by.
+    static let kind = "TideWindowNextWindow"
+
     /// AC1. 48 hours at 30-minute steps.
     static let horizon: TimeInterval = 48 * 3600
     static let step: TimeInterval = 30 * 60

@@ -1,8 +1,9 @@
 //
 //  WidgetWindowStore.swift
-//  TideWindowWidget
+//  TideWindow
 //
-//  E03-F02 §24.2 — the App Group read side.
+//  E03-F02 §24.2 — the App Group read side. In the APP target and compiled into
+//  the extension, so that what it leaves out can be tested.
 //
 //  "No network at render time" (AC1) is not a performance nicety: a widget
 //  timeline is built by the system at moments the app does not control and may
@@ -29,8 +30,10 @@ struct SharedStoreWindowSource: WidgetWindowSource {
             // fix a problem they do not have, while hiding the one they do.
             throw WidgetStoreError.sharedStoreUnavailable
         }
-        let context = ModelContext(container)
+        return try Self.read(ModelContext(container))
+    }
 
+    static func read(_ context: ModelContext) throws -> (windows: [RankedWindow], hasSpots: Bool) {
         let spots = try context.fetch(FetchDescriptor<PersistedSpot>())
         let active = spots.filter { $0.statusRaw == SpotStatus.active.rawValue }
         guard active.isEmpty == false else { return ([], false) }
@@ -39,7 +42,9 @@ struct SharedStoreWindowSource: WidgetWindowSource {
         let spotsById = Dictionary(active.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
 
         let windows: [RankedWindow] = persisted.compactMap { row -> RankedWindow? in
-            guard let spot = spotsById[row.spotId] else { return nil }
+            // Scored before the spot was last edited: these may be another
+            // station's tides. The Windows list leaves them out as well.
+            guard let spot = spotsById[row.spotId], row.scoredAt >= spot.updatedAt else { return nil }
             // R-2.3.1's day grouping is in the SPOT'S STATION zone. A spot with
             // no bound station has no zone to group by, and GMT is the ranking
             // type's own documented default rather than the device's — the

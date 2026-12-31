@@ -134,6 +134,7 @@ targets:
       - path: TideWindow/Activity/TideWindowActivityAttributes.swift
       - path: TideWindow/Widget/WindowTimeline.swift
       - path: TideWindow/Widget/WidgetWindowRow.swift
+      - path: TideWindow/Widget/WidgetWindowStore.swift
       # E03-F02: the widget reads the SAME store the app writes (§24.2), so the
       # persistence and domain types have to exist in this process too. All
       # Foundation/SwiftData only — verified, not assumed: an extension that
