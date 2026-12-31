@@ -309,6 +309,62 @@ struct RuleEditorViewModelTests {
         #expect(viewModel.firstFailure == .cutoffNotAboveComfort)
     }
 
+    // MARK: - G14, limits that can be taken away again
+
+    /// `nil` is "any height" to the scoring. The editor could only ever set a
+    /// number, so a limit once touched was there for good.
+    @Test("A height limit can be switched off, and saves as none")
+    func heightLimitsCanBeRemoved() async {
+        let spot = makeSpot()
+        let (viewModel, rules) = makeViewModel(entitlement: .pro, spot: spot, rule: RulePresets.deepMinusTide())
+        await viewModel.load()
+        #expect(viewModel.draft?.heightMaxMeters == 0)
+
+        viewModel.limitHighestHeight(false)
+        viewModel.limitLowestHeight(true)
+        viewModel.limitLowestHeight(false)
+
+        #expect(await viewModel.save())
+        let saved = try? await rules.rule(forSpot: spot.id)
+        #expect(saved != nil && saved?.heightMinMeters == nil && saved?.heightMaxMeters == nil)
+    }
+
+    @Test("A limit switched on is never the wrong side of the other", arguments: [-1.5, 0, 0.4, 4.2])
+    func newLimitIsValid(other: Double) async {
+        let spot = makeSpot()
+        let (viewModel, _) = makeViewModel(entitlement: .pro, spot: spot, rule: preset())
+        await viewModel.load()
+
+        viewModel.update { $0.heightMaxMeters = other }
+        viewModel.limitLowestHeight(true)
+        #expect(viewModel.draft?.heightMinMeters != nil && viewModel.validationFailures.isEmpty)
+
+        viewModel.update { $0.heightMinMeters = other; $0.heightMaxMeters = nil }
+        viewModel.limitHighestHeight(true)
+        #expect(viewModel.draft?.heightMaxMeters != nil && viewModel.validationFailures.isEmpty)
+    }
+
+    /// 0.1 added three times is 0.30000000000000004, which is above 0.3.
+    @Test("Two limits that read the same are the same")
+    func stepsAddUp() {
+        let up = (0..<3).reduce(0.0) { sum, _ in RuleEditorViewModel.tenths(sum + 0.1) }
+        let down = (0..<30).reduce(3.0) { sum, _ in RuleEditorViewModel.tenths(sum - 0.1) }
+        #expect(up == 0.3)
+        #expect(String(format: "%.1f", down) == "0.0", "not -0.0")
+    }
+
+    @Test("A free user cannot switch a limit on or off")
+    func freeUserCannotSwitchLimits() async {
+        let spot = makeSpot()
+        let (viewModel, _) = makeViewModel(entitlement: .free, spot: spot, rule: RulePresets.deepMinusTide())
+        await viewModel.load()
+        let before = viewModel.draft
+
+        viewModel.limitHighestHeight(false)
+        viewModel.limitLowestHeight(true)
+        #expect(viewModel.draft == before)
+    }
+
     // MARK: - R-4.1.1
 
     /// An edited rule stops being a preset. Without this it keeps claiming a

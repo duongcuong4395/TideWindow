@@ -47,6 +47,8 @@ struct ThresholdStepper: View {
                 Text(formatted)
                     .font(AppFonts.body.monospacedDigit())
                     .foregroundStyle(isEnabled ? AppColors.textPrimary : AppColors.textSecondary)
+                    // "-2.0 m" broke before its unit.
+                    .fixedSize()
 
                 Stepper(
                     // The setter is a CLOSURE LITERAL, not `onChange` passed

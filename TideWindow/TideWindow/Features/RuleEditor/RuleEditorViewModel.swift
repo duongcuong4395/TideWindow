@@ -162,6 +162,23 @@ final class RuleEditorViewModel {
         recomputePreview()
     }
 
+    /// A rule without a height limit is not the same as one at 0 m, so each
+    /// limit can be taken away. One switched on starts on the right side of the
+    /// other: turning a switch must not be an error.
+    func limitLowestHeight(_ isOn: Bool) {
+        update { $0.heightMinMeters = isOn ? min(0, $0.heightMaxMeters ?? 0) : nil }
+    }
+
+    func limitHighestHeight(_ isOn: Bool) {
+        update { $0.heightMaxMeters = isOn ? max(3, $0.heightMinMeters ?? 3) : nil }
+    }
+
+    /// To the tenth the screen shows. Steps of 0.1 do not add up exactly, and
+    /// two limits that both read "0.3 m" must be equal.
+    static func tenths(_ metres: Double) -> Double {
+        (metres * 10).rounded() / 10 + 0   // `+ 0` turns "-0.0 m" into "0.0 m"
+    }
+
     private func recomputePreview() {
         guard let draft else { return }
         preview = RulePreviewUseCase.preview(

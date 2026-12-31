@@ -48,6 +48,9 @@ struct RuleEditorView: View {
                     Button(String(localized: "rule_editor.discard.keep"), role: .cancel) {}
                 }
         }
+        // PRD §16.5. Dragged down, the sheet threw the changes away unasked.
+        // Cancel is the way out that asks.
+        .interactiveDismissDisabled(viewModel?.isDirty == true)
         .task { await start() }
     }
 
@@ -90,47 +93,60 @@ struct RuleEditorView: View {
     @ViewBuilder
     private var form: some View {
         if let viewModel, let draft = viewModel.draft {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Spacing.l) {
-                    if viewModel.isEditable == false { lockedNotice }
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: Spacing.l) {
+                        if viewModel.isEditable == false { lockedNotice }
 
-                    preview(viewModel)
-                    stageSection(viewModel, draft)
-                    gustSection(viewModel, draft)
+                        preview(viewModel)
+                        stageSection(viewModel, draft)
+                        gustSection(viewModel, draft).id(RuleValidation.Failure.cutoffNotAboveComfort)
 
-                    if viewModel.showsAllConditions {
-                        heightSection(viewModel, draft)
-                        directionSection(viewModel, draft)
-                        conditionSection(viewModel, draft)
-                    } else {
-                        // A DISCLOSURE, not a primary action. As a full-width
-                        // SecondaryButtonStyle box it was the largest mass on
-                        // the screen — the least important control dominating
-                        // it, which is exactly what FW-13 asks about. Seen in
-                        // the first capture.
-                        Button {
-                            withAnimation(
-                                AppMotion.respecting(AppSpring.card, reduceMotion: reduceMotion)
-                            ) {
-                                viewModel.showsAllConditions = true
+                        if viewModel.showsAllConditions {
+                            heightSection(viewModel, draft).id(RuleValidation.Failure.heightBandInverted)
+                            directionSection(viewModel, draft)
+                            conditionSection(viewModel, draft)
+                        } else {
+                            // A DISCLOSURE, not a primary action. As a full-width
+                            // SecondaryButtonStyle box it was the largest mass on
+                            // the screen — the least important control dominating
+                            // it, which is exactly what FW-13 asks about. Seen in
+                            // the first capture.
+                            Button {
+                                withAnimation(
+                                    AppMotion.respecting(AppSpring.card, reduceMotion: reduceMotion)
+                                ) {
+                                    viewModel.showsAllConditions = true
+                                }
+                            } label: {
+                                HStack(spacing: Spacing.xs) {
+                                    Text("rule_editor.reveal.more")
+                                    Image(systemName: "chevron.down")
+                                        .font(AppFonts.footnote)
+                                }
+                                .font(AppFonts.body)
+                                .foregroundStyle(AppColors.accent)
                             }
-                        } label: {
-                            HStack(spacing: Spacing.xs) {
-                                Text("rule_editor.reveal.more")
-                                Image(systemName: "chevron.down")
-                                    .font(AppFonts.footnote)
-                            }
-                            .font(AppFonts.body)
-                            .foregroundStyle(AppColors.accent)
+                            .accessibilityHint(Text("rule_editor.reveal.hint"))
                         }
-                        .accessibilityHint(Text("rule_editor.reveal.hint"))
-                    }
 
-                    Spacer(minLength: 0)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(Spacing.l)
                 }
-                .padding(Spacing.l)
+                .onChange(of: shakeToken) { showFailure(viewModel.firstFailure, with: proxy) }
             }
         }
+    }
+
+    /// Save is in the bar at the top, so what is wrong may be off the screen:
+    /// a refused save looked like a dead button.
+    private func showFailure(_ failure: RuleValidation.Failure?, with proxy: ScrollViewProxy) {
+        guard let failure else { return }
+        withAnimation(AppMotion.respecting(AppSpring.card, reduceMotion: reduceMotion)) {
+            proxy.scrollTo(failure, anchor: .center)
+        }
+        AccessibilityNotification.Announcement(failure.reason).post()
     }
 
     /// AC4. The preset stays VISIBLE and read-only — a `.free` user is shown
@@ -218,7 +234,7 @@ struct RuleEditorView: View {
     }
 
     private func gustSection(_ viewModel: RuleEditorViewModel, _ draft: WindowRule) -> some View {
-        section("rule_editor.section.gust") {
+        section("rule_editor.section.gust", failure: .cutoffNotAboveComfort) {
             ThresholdStepper(
                 title: String(localized: "rule_editor.gust.comfort"),
                 value: draft.gustComfortKnots,
@@ -232,34 +248,44 @@ struct RuleEditorView: View {
                 format: String(localized: "rule_editor.knots.format"),
                 range: 0...80, isEnabled: viewModel.isEditable
             ) { value in viewModel.update { $0.gustCutoffKnots = value } }
-
-            // AC2. Inline and beside the field it names — a validation message
-            // in a toast is gone before the user has read which field it meant.
-            if let failure = viewModel.firstFailure, failure == .cutoffNotAboveComfort {
-                Text(verbatim: failure.reason)
-                    .font(AppFonts.footnote)
-                    .foregroundStyle(AppColors.warning)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .shakeOnError(token: shakeToken, reduceMotion: reduceMotion)
-            }
         }
     }
 
     private func heightSection(_ viewModel: RuleEditorViewModel, _ draft: WindowRule) -> some View {
-        section("rule_editor.section.height") {
-            ThresholdStepper(
-                title: String(localized: "rule_editor.height.min"),
-                value: draft.heightMinMeters ?? 0,
-                format: String(localized: "rule_editor.metres.format"),
-                step: 0.1, range: -2...6, isEnabled: viewModel.isEditable
-            ) { value in viewModel.update { $0.heightMinMeters = value } }
+        section("rule_editor.section.height", failure: .heightBandInverted) {
+            heightLimit(
+                "rule_editor.height.lowest", stepper: String(localized: "rule_editor.height.min"),
+                value: draft.heightMinMeters, isEnabled: viewModel.isEditable,
+                onToggle: { viewModel.limitLowestHeight($0) },
+                onChange: { value in viewModel.update { $0.heightMinMeters = value } }
+            )
+            heightLimit(
+                "rule_editor.height.highest", stepper: String(localized: "rule_editor.height.max"),
+                value: draft.heightMaxMeters, isEnabled: viewModel.isEditable,
+                onToggle: { viewModel.limitHighestHeight($0) },
+                onChange: { value in viewModel.update { $0.heightMaxMeters = value } }
+            )
+        }
+    }
 
+    /// The stepper is there only while there is a limit. It used to show 0 and
+    /// 3 m for a rule that had none.
+    @ViewBuilder
+    private func heightLimit(
+        _ titleKey: LocalizedStringKey, stepper title: String, value: Double?, isEnabled: Bool,
+        onToggle: @escaping (Bool) -> Void, onChange: @escaping (Double) -> Void
+    ) -> some View {
+        Toggle(titleKey, isOn: Binding(get: { value != nil }, set: { onToggle($0) }))
+            .font(AppFonts.body)
+            .foregroundStyle(isEnabled ? AppColors.textPrimary : AppColors.textSecondary)
+            .tint(AppColors.primary)
+            .disabled(isEnabled == false)
+        if let value {
             ThresholdStepper(
-                title: String(localized: "rule_editor.height.max"),
-                value: draft.heightMaxMeters ?? 3,
+                title: title, value: value,
                 format: String(localized: "rule_editor.metres.format"),
-                step: 0.1, range: -2...6, isEnabled: viewModel.isEditable
-            ) { value in viewModel.update { $0.heightMaxMeters = value } }
+                step: 0.1, range: -2...6, isEnabled: isEnabled
+            ) { onChange(RuleEditorViewModel.tenths($0)) }
         }
     }
 
@@ -288,14 +314,24 @@ struct RuleEditorView: View {
                     .foregroundStyle(AppColors.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .fixedSize(horizontal: false, vertical: true)
-            }
+            } else {
+                // A width means nothing until there is a direction.
+                ThresholdStepper(
+                    title: String(localized: "rule_editor.arc.width"),
+                    value: draft.bearingArcDegrees,
+                    format: String(localized: "rule_editor.degrees.format"),
+                    step: 5, range: 15...360, isEnabled: viewModel.isEditable
+                ) { value in viewModel.update { $0.bearingArcDegrees = value } }
 
-            ThresholdStepper(
-                title: String(localized: "rule_editor.arc.width"),
-                value: draft.bearingArcDegrees,
-                format: String(localized: "rule_editor.degrees.format"),
-                step: 5, range: 15...360, isEnabled: viewModel.isEditable
-            ) { value in viewModel.update { $0.bearingArcDegrees = value } }
+                // The dial can only choose, so there has to be a way back.
+                Button("rule_editor.arc.clear") {
+                    viewModel.update { $0.preferredBearingDegrees = nil }
+                }
+                .font(AppFonts.body)
+                .foregroundStyle(viewModel.isEditable ? AppColors.accent : AppColors.textSecondary)
+                .frame(maxWidth: .infinity, minHeight: AppTheme.minimumTapTarget)
+                .disabled(viewModel.isEditable == false)
+            }
         }
     }
 
@@ -324,19 +360,41 @@ struct RuleEditorView: View {
         }
     }
 
+    /// - Parameter failure: what can be wrong in this section, if anything.
     private func section(
-        _ titleKey: LocalizedStringKey, @ViewBuilder content: () -> some View
+        _ titleKey: LocalizedStringKey, failure: RuleValidation.Failure? = nil,
+        @ViewBuilder content: () -> some View
     ) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
+        // Looked for among all the failures. By the first alone, a wrong gust
+        // limit hid that the heights were wrong too.
+        let failing = viewModel?.validationFailures.first { $0 == failure }
+        return VStack(alignment: .leading, spacing: Spacing.s) {
             Text(titleKey)
                 .font(AppFonts.footnote.weight(.semibold))
                 .foregroundStyle(AppColors.primary)
                 .textCase(nil)
             content()
+
+            // AC2. Inline and beside the field it names — a validation message
+            // in a toast is gone before the user has read which field it meant.
+            if let failing {
+                Text(verbatim: failing.reason)
+                    .font(AppFonts.footnote)
+                    .foregroundStyle(AppColors.warning)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .shakeOnError(token: shakeToken, reduceMotion: reduceMotion)
+            }
         }
         .padding(Spacing.l)
         .frame(maxWidth: .infinity, alignment: .leading)
         .surfaceTier(.raised)
+        .overlay {
+            // ERR-VAL-001's border, over the tier's own hairline.
+            if failing != nil {
+                RoundedRectangle(cornerRadius: AppTheme.Radius.card)
+                    .strokeBorder(AppColors.warning, lineWidth: AppTheme.hairline)
+            }
+        }
     }
 
     // MARK: - Toolbar

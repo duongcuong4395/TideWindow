@@ -2177,6 +2177,18 @@
         }
       }
     },
+    "rule_editor.arc.clear": {
+      "comment": "Under the compass once a direction is chosen. Takes the preference away again.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accept any direction"
+          }
+        }
+      }
+    },
     "rule_editor.arc.hint": {
       "comment": "Shown under the compass when no wind direction is set. The dial is deliberately inert-looking in that state, so this says it is a control.",
       "extractionState": "manual",
@@ -2329,6 +2341,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "Never above"
+          }
+        }
+      }
+    },
+    "rule_editor.height.highest": {
+      "comment": "Switch: whether the rule has an upper height limit. The limit appears below it when on.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Highest height"
+          }
+        }
+      }
+    },
+    "rule_editor.height.lowest": {
+      "comment": "Switch: whether the rule has a lower height limit. The limit appears below it when on.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lowest height"
           }
         }
       }
