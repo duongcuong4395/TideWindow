@@ -163,9 +163,10 @@ struct WidgetWindowRow: View {
                 Text(Self.when(ranked))
                     .font(.caption2)
                     .foregroundStyle(Color.secondary)
-                    .lineLimit(1)
-                    // On a line of its own it shrinks to fit rather than lose
-                    // its end, and is still larger than at the default size.
+                    // Where the tile has one row there is height to spare, and
+                    // a 12-hour time with its zone does not fit on one line.
+                    .lineLimit(isCompact || dynamicTypeSize.isAccessibilitySize ? 2 : 1)
+                    .multilineTextAlignment(.leading)
                     .minimumScaleFactor(isStacked ? 0.3 : 0.7)
 
                 if isStacked == false { Spacer(minLength: 2) }
@@ -199,13 +200,18 @@ struct WidgetWindowRow: View {
     /// The day it starts, then the times as the app's own list writes them. Two
     /// days of windows with times alone leave today and tomorrow looking alike.
     /// A weekday and not "Today": an entry can stay up past midnight.
-    static func when(_ ranked: RankedWindow, locale: Locale = .autoupdatingCurrent) -> String {
+    static func when(
+        _ ranked: RankedWindow, locale: Locale = .autoupdatingCurrent, device: TimeZone = .autoupdatingCurrent
+    ) -> String {
         var day = Date.FormatStyle.dateTime.weekday(.abbreviated).locale(locale)
         day.timeZone = ranked.timeZone
         var time = Date.FormatStyle.dateTime.hour().minute().locale(locale)
         time.timeZone = ranked.timeZone
         let start = ranked.window.startAt
-        return "\(start.formatted(day)) \(start.formatted(time))–\(ranked.window.endAt.formatted(time))"
+        return ranked.timeZone.naming(
+            "\(start.formatted(day)) \(start.formatted(time))–\(ranked.window.endAt.formatted(time))",
+            at: start, device: device
+        )
     }
 }
 

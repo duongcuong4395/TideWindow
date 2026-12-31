@@ -56,6 +56,7 @@ struct MeasurementText: View {
     /// this is never the time something was measured.
     var predictedFor: Date?
     var timeZoneIdentifier: String?
+    var deviceTimeZone = TimeZone.autoupdatingCurrent
     /// Off when the reading beside it already shows the same time. The time is
     /// spoken either way, because each reading is its own element (AP-05).
     var showsTime = true
@@ -107,10 +108,11 @@ struct MeasurementText: View {
         // a different thing — it appends a time-zone SYMBOL to the output — and
         // reaching for it is the mistake this comment exists to stop repeating.
         var formatter = Date.FormatStyle.dateTime.hour().minute()
-        if let timeZoneIdentifier, let zone = TimeZone(identifier: timeZoneIdentifier) {
-            formatter.timeZone = zone
+        guard let timeZoneIdentifier, let zone = TimeZone(identifier: timeZoneIdentifier) else {
+            return predictedFor.formatted(formatter)
         }
-        return predictedFor.formatted(formatter)
+        formatter.timeZone = zone
+        return zone.naming(predictedFor.formatted(formatter), at: predictedFor, device: deviceTimeZone)
     }
 
     /// Spelled out rather than abbreviated: VoiceOver reads "m" as the letter

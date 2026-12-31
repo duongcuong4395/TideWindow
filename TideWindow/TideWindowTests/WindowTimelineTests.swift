@@ -189,7 +189,9 @@ struct WindowTimelineTests {
     ])
     func rowSaysTheDay(offset: Double, duration: Double, zone: String, expected: String) {
         let window = ranked(offsetHours: offset, durationHours: duration, score: 80, zone: zone)
-        #expect(WidgetWindowRow.when(window, locale: Locale(identifier: "en_GB")) == expected)
+        #expect(WidgetWindowRow.when(
+            window, locale: Locale(identifier: "en_GB"), device: window.timeZone
+        ) == expected)
     }
 
     // MARK: - AC5

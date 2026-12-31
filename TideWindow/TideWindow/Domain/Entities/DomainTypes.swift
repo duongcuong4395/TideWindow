@@ -163,3 +163,22 @@ enum UnitSystem: String, Codable, CaseIterable, Sendable {
 enum Entitlement: String, Codable, Sendable {
     case free, pro
 }
+
+// MARK: - Time zones
+
+extension TimeZone {
+    /// PRD §20.6. Times are the station's. Where the phone's clock reads
+    /// something else, a time without its zone would pass for the phone's own.
+    ///
+    /// By what the clocks read, not by name: New York and Nassau agree.
+    func naming(
+        _ time: String, at date: Date, device: TimeZone = .autoupdatingCurrent
+    ) -> String {
+        guard secondsFromGMT(for: date) != device.secondsFromGMT(for: date) else { return time }
+        // American English knows the zones nearly every station is in by name.
+        // Most other regions write "GMT-8" for the "PST" on a local tide table.
+        var name = Date.FormatStyle(locale: Locale(identifier: "en_US")).timeZone(.specificName(.short))
+        name.timeZone = self
+        return "\(time) \(date.formatted(name))"
+    }
+}

@@ -71,12 +71,15 @@ final class OutcomeViewModel {
     func load() async {
         guard spotId == nil, let window = try? await windows.window(id: windowId) else { return }
         let spot = try? await spots.fetch(id: window.spotId)
-        var zone: TimeZone?
+        var zone = TimeZone.gmt
         if let stationId = spot?.stationId, let station = try? await stationIndex.station(id: stationId) {
-            zone = TimeZone(identifier: station.timeZoneIdentifier)
+            zone = TimeZone(identifier: station.timeZoneIdentifier) ?? .gmt
         }
-        timeSpan = (window.startAt..<window.endAt).formatted(
-            Date.IntervalFormatStyle(date: .abbreviated, time: .shortened, timeZone: zone ?? .gmt)
+        timeSpan = zone.naming(
+            (window.startAt..<window.endAt).formatted(
+                Date.IntervalFormatStyle(date: .abbreviated, time: .shortened, timeZone: zone)
+            ),
+            at: window.startAt
         )
         spotName = spot?.name
         // Nil only for a window armed before this was recorded.

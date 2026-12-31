@@ -113,7 +113,7 @@ struct SpotDetailView: View {
             if let notice = arm?.liveActivityNotice { liveActivityNotice(notice) }
             if isArmed(loaded) {
                 if let lead = arm?.scheduledLeadMinutes { activityStartFootnote(lead) }
-                if let date = arm?.activityWaitsUntil { activityWaitsFootnote(date) }
+                if let date = arm?.activityWaitsUntil { activityWaitsFootnote(date, loaded) }
             }
             if arm?.invalidatedNotice != nil { invalidatedFootnote }
             // §15.4 says "pinned below the CURVE", and that is literal: directly
@@ -434,11 +434,14 @@ struct SpotDetailView: View {
 
     /// Before iOS 26, too early for one. An empty Lock Screen after arming would
     /// otherwise look like a failure.
-    private func activityWaitsFootnote(_ date: Date) -> some View {
+    private func activityWaitsFootnote(_ date: Date, _ loaded: SpotDetailContent) -> some View {
         Text(
             String(
                 format: String(localized: "spot_detail.activity_waits.format"),
-                date.formatted(.dateTime.weekday().day().month(.abbreviated).hour().minute())
+                TideCurveCanvas.time(
+                    date, zone: loaded.station?.timeZoneIdentifier,
+                    style: .dateTime.weekday().day().month(.abbreviated).hour().minute()
+                )
             )
         )
         .font(AppFonts.footnote)
@@ -545,15 +548,6 @@ struct SpotDetailView: View {
         return Measurement(value: meters, unit: UnitLength.meters)
             .converted(to: .kilometers)
             .formatted(.measurement(width: .abbreviated, usage: .road))
-    }
-
-    static func time(_ date: Date?, zone: String?) -> String? {
-        guard let date else { return nil }
-        var formatter = Date.FormatStyle.dateTime.hour().minute()
-        if let zone, let timeZone = TimeZone(identifier: zone) {
-            formatter.timeZone = timeZone
-        }
-        return date.formatted(formatter)
     }
 }
 

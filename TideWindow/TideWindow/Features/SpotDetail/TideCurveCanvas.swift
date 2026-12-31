@@ -260,13 +260,13 @@ struct TideCurveCanvas: View {
     }
 
     static func time(
-        _ date: Date, zone: String?, style: Date.FormatStyle = .dateTime.hour().minute()
+        _ date: Date, zone: String?, style: Date.FormatStyle = .dateTime.hour().minute(),
+        device: TimeZone = .autoupdatingCurrent
     ) -> String {
+        guard let zone, let timeZone = TimeZone(identifier: zone) else { return date.formatted(style) }
         var style = style
-        if let zone, let timeZone = TimeZone(identifier: zone) {
-            style.timeZone = timeZone
-        }
-        return date.formatted(style)
+        style.timeZone = timeZone
+        return timeZone.naming(date.formatted(style), at: date, device: device)
     }
 
     /// The time being read. A hairline, not a handle: §12 says direct

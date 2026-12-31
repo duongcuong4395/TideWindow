@@ -24,6 +24,7 @@ struct WindowRow: View {
     /// Position 1 in the ranked list. It is what earns the accent — see
     /// `trackColor`.
     let isFirst: Bool
+    var deviceTimeZone = TimeZone.autoupdatingCurrent
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -208,7 +209,10 @@ struct WindowRow: View {
     private var timeRange: String {
         var formatter = Date.FormatStyle.dateTime.hour().minute()
         formatter.timeZone = ranked.timeZone
-        return "\(window.startAt.formatted(formatter))–\(window.endAt.formatted(formatter))"
+        return ranked.timeZone.naming(
+            "\(window.startAt.formatted(formatter))–\(window.endAt.formatted(formatter))",
+            at: window.startAt, device: deviceTimeZone
+        )
     }
 
     /// An open window can be used now, and a time range alone leaves the user to
