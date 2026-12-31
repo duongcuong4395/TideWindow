@@ -86,4 +86,13 @@ enum WindowTimeline {
 
     /// AC2's CTA.
     static let addSpotURL = URL(string: "tidewindow://spot/add")
+
+    /// Where a tap beside the rows goes. A row's `Link` covers only its text,
+    /// which on the small widget leaves most of the tile outside it. With
+    /// several rows there is no single answer, and the app opens on its list.
+    static func tapURL(for entry: WindowEntry, showing rows: Int) -> URL? {
+        if entry.isEmpty { return entry.hasSpots ? nil : addSpotURL }
+        let shown = entry.windows.prefix(rows)
+        return shown.count == 1 ? shown.first.flatMap(url(for:)) : nil
+    }
 }

@@ -33,6 +33,12 @@ struct WindowWidgetView: View {
     private var family: WidgetFamily { forcedFamily ?? environmentFamily }
 
     var body: some View {
+        content
+            .widgetURL(WindowTimeline.tapURL(for: entry, showing: rowCount))
+    }
+
+    @ViewBuilder
+    private var content: some View {
         if entry.isEmpty {
             emptyState
         } else {
@@ -103,17 +109,15 @@ struct WindowWidgetView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         } else {
-            Link(destination: WindowTimeline.addSpotURL ?? fallbackURL) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("widget.add_spot.headline", bundle: .main)
-                        .font(.headline)
-                        .foregroundStyle(Color.primary)
-                    Text("widget.add_spot.body", bundle: .main)
-                        .font(.caption)
-                        .foregroundStyle(Color.secondary)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("widget.add_spot.headline", bundle: .main)
+                    .font(.headline)
+                    .foregroundStyle(Color.primary)
+                Text("widget.add_spot.body", bundle: .main)
+                    .font(.caption)
+                    .foregroundStyle(Color.secondary)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
     }
 }
@@ -121,6 +125,11 @@ struct WindowWidgetView: View {
 struct WidgetWindowRow: View {
     let ranked: RankedWindow
     let isCompact: Bool
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// At accessibility sizes the small tile is too narrow for the time and the
+    /// score side by side: the time was cut to its first word.
+    private var isStacked: Bool { isCompact && dynamicTypeSize.isAccessibilitySize }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
@@ -136,24 +145,30 @@ struct WidgetWindowRow: View {
                 // direction exists to reject, and which also destroyed the
                 // partial marker's meaning by colouring everything around it.
                 .foregroundStyle(Color.primary)
-                .lineLimit(1)
+                // The small tile has one row and room to spare.
+                .lineLimit(isCompact && isStacked == false ? 2 : 1)
+                .multilineTextAlignment(.leading)
                 // A spot name is user-authored and can be any length. Scaling
                 // beats truncating here: "Bode…" identifies nothing, and the
                 // spot name is the only thing that says WHICH window this is.
                 .minimumScaleFactor(0.7)
 
-            HStack(spacing: 4) {
+            let line = isStacked
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 4))
+            line {
                 // AC6 RTL: `Text(_:style:)` and the interval formatter mirror
                 // with the layout because they are text. No arrows, no manually
                 // placed leading/trailing glyphs — the Live Activity learned
                 // this the same way.
-                Text(timeRange)
+                Text(Self.when(ranked))
                     .font(.caption2)
                     .foregroundStyle(Color.secondary)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    // On a line of its own it shrinks to fit rather than lose
+                    // its end, and is still larger than at the default size.
+                    .minimumScaleFactor(isStacked ? 0.3 : 0.7)
 
-                Spacer(minLength: 2)
+                if isStacked == false { Spacer(minLength: 2) }
 
                 score
             }
@@ -181,12 +196,16 @@ struct WidgetWindowRow: View {
         }
     }
 
-    private var timeRange: String {
-        let formatter = DateIntervalFormatter()
-        formatter.dateStyle = .none
-        formatter.timeStyle = .short
-        formatter.timeZone = ranked.timeZone
-        return formatter.string(from: ranked.window.startAt, to: ranked.window.endAt)
+    /// The day it starts, then the times as the app's own list writes them. Two
+    /// days of windows with times alone leave today and tomorrow looking alike.
+    /// A weekday and not "Today": an entry can stay up past midnight.
+    static func when(_ ranked: RankedWindow, locale: Locale = .autoupdatingCurrent) -> String {
+        var day = Date.FormatStyle.dateTime.weekday(.abbreviated).locale(locale)
+        day.timeZone = ranked.timeZone
+        var time = Date.FormatStyle.dateTime.hour().minute().locale(locale)
+        time.timeZone = ranked.timeZone
+        let start = ranked.window.startAt
+        return "\(start.formatted(day)) \(start.formatted(time))–\(ranked.window.endAt.formatted(time))"
     }
 }
 

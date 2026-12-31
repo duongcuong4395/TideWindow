@@ -157,6 +157,41 @@ struct WindowTimelineTests {
         }
     }
 
+    /// G23. The small widget shows one row and its `Link` covers only the text:
+    /// a tap on the rest of the tile opened the list.
+    @Test("With one window showing, a tap anywhere opens it")
+    func tapAnywhereOpensTheOnlyRow() {
+        let windows = [ranked(offsetHours: 1, score: 90), ranked(offsetHours: 2, score: 70)]
+        let entry = WindowTimeline.entries(from: windows, start: epoch, hasSpots: true)[0]
+
+        #expect(WindowTimeline.tapURL(for: entry, showing: 1) == WindowTimeline.url(for: windows[0]))
+        #expect(WindowTimeline.tapURL(for: entry, showing: 3) == nil, "two rows: beside them is neither")
+    }
+
+    @Test("Without spots a tap anywhere adds one; without windows it only opens the app")
+    func tapOnTheEmptyStates() {
+        let noSpots = WindowEntry(date: epoch, windows: [], hasSpots: false)
+        let noWindows = WindowEntry(date: epoch, windows: [], hasSpots: true)
+
+        #expect(WindowTimeline.tapURL(for: noSpots, showing: 1) == WindowTimeline.addSpotURL)
+        #expect(WindowTimeline.tapURL(for: noWindows, showing: 1) == nil)
+    }
+
+    // MARK: - The day
+
+    /// G45. `epoch` is 00:06 on Thursday 6 August 2026 in California.
+    @Test("A row says which day, in the station's zone", arguments: [
+        (1.0, 2.0, "America/Los_Angeles", "Thu 01:06–03:06"),
+        (25.0, 2.0, "America/Los_Angeles", "Fri 01:06–03:06"),
+        (22.0, 4.0, "America/Los_Angeles", "Thu 22:06–02:06"),
+        (-2.0, 4.0, "America/Los_Angeles", "Wed 22:06–02:06"),
+        (22.0, 1.0, "America/New_York", "Fri 01:06–02:06"),
+    ])
+    func rowSaysTheDay(offset: Double, duration: Double, zone: String, expected: String) {
+        let window = ranked(offsetHours: offset, durationHours: duration, score: 80, zone: zone)
+        #expect(WidgetWindowRow.when(window, locale: Locale(identifier: "en_GB")) == expected)
+    }
+
     // MARK: - AC5
 
     /// A `.tideOnly` score is a different claim from a full one. The timeline
